@@ -3,15 +3,17 @@
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 
-type OptionData = {
+export type OptionData = {
   id: string
   label: string
+  label_am?: string | null
   score_weight: number
   is_disqualifier: boolean
 }
 
 type RowState = {
   label: string
+  label_am: string
   score: string
   disqualifier: boolean
 }
@@ -24,6 +26,7 @@ function OptionRow({ option }: { option: OptionData }) {
 
   const [row, setRow] = useState<RowState>({
     label: option.label,
+    label_am: option.label_am ?? "",
     score: String(option.score_weight),
     disqualifier: option.is_disqualifier,
   })
@@ -35,10 +38,21 @@ function OptionRow({ option }: { option: OptionData }) {
 
   const changed =
     row.label !== option.label ||
+    row.label_am !== (option.label_am ?? "") ||
     row.score !== String(option.score_weight) ||
     row.disqualifier !== option.is_disqualifier
 
   async function save() {
+    if (!row.label.trim()) {
+      setMessage({ kind: "error", text: "English answer is required." })
+      return
+    }
+
+    if (!row.label_am.trim()) {
+      setMessage({ kind: "error", text: "Amharic answer is required." })
+      return
+    }
+
     setBusy(true)
     setMessage(null)
 
@@ -47,7 +61,8 @@ function OptionRow({ option }: { option: OptionData }) {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          label: row.label,
+          label: row.label.trim(),
+          label_am: row.label_am.trim(),
           scoreWeight: row.score,
           isDisqualifier: row.disqualifier,
         }),
@@ -99,21 +114,37 @@ function OptionRow({ option }: { option: OptionData }) {
 
   return (
     <div className="rounded-xl border border-slate-200 p-4">
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="min-w-[200px] flex-1 text-sm">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-12 items-end">
+        <label className="sm:col-span-1 lg:col-span-4 text-sm">
           <span className="mb-1 block text-xs font-medium text-slate-500">
-            Answer
+            Answer (English) <span className="text-red-500">*</span>
           </span>
           <input
             value={row.label}
             onChange={(event) =>
               setRow({ ...row, label: event.target.value })
             }
+            required
             className={`${inputClass} w-full`}
           />
         </label>
 
-        <label className="w-24 text-sm">
+        <label className="sm:col-span-1 lg:col-span-4 text-sm">
+          <span className="mb-1 block text-xs font-medium text-slate-500">
+            Answer (Amharic / አማርኛ) <span className="text-red-500">*</span>
+          </span>
+          <input
+            value={row.label_am}
+            onChange={(event) =>
+              setRow({ ...row, label_am: event.target.value })
+            }
+            required
+            placeholder="አማርኛ ትርጉም..."
+            className={`${inputClass} w-full`}
+          />
+        </label>
+
+        <label className="lg:col-span-2 text-sm">
           <span className="mb-1 block text-xs font-medium text-slate-500">
             Score
           </span>
@@ -128,36 +159,38 @@ function OptionRow({ option }: { option: OptionData }) {
           />
         </label>
 
-        <label className="flex items-center gap-2 pb-2 text-sm text-slate-700">
-          <input
-            type="checkbox"
-            checked={row.disqualifier}
-            onChange={(event) =>
-              setRow({ ...row, disqualifier: event.target.checked })
-            }
-            className="h-4 w-4 rounded border-slate-300"
-          />
-          Disqualifier
-        </label>
+        <div className="lg:col-span-2 flex flex-col gap-2">
+          <label className="flex items-center gap-2 text-sm text-slate-700">
+            <input
+              type="checkbox"
+              checked={row.disqualifier}
+              onChange={(event) =>
+                setRow({ ...row, disqualifier: event.target.checked })
+              }
+              className="h-4 w-4 rounded border-slate-300"
+            />
+            Disqualifier
+          </label>
 
-        <div className="flex gap-2 pb-0.5">
-          <button
-            type="button"
-            onClick={save}
-            disabled={busy || !changed}
-            className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            Save
-          </button>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={save}
+              disabled={busy || !changed || !row.label.trim() || !row.label_am.trim()}
+              className="rounded-xl bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Save
+            </button>
 
-          <button
-            type="button"
-            onClick={remove}
-            disabled={busy}
-            className="rounded-xl border border-rose-200 px-4 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 disabled:opacity-40"
-          >
-            Delete
-          </button>
+            <button
+              type="button"
+              onClick={remove}
+              disabled={busy}
+              className="rounded-xl border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 disabled:opacity-40"
+            >
+              Delete
+            </button>
+          </div>
         </div>
       </div>
 
@@ -184,12 +217,23 @@ function NewOptionRow({
   const router = useRouter()
 
   const [label, setLabel] = useState("")
+  const [labelAm, setLabelAm] = useState("")
   const [score, setScore] = useState("0")
   const [disqualifier, setDisqualifier] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
 
   async function add() {
+    if (!label.trim()) {
+      setError("Answer in English is required.")
+      return
+    }
+
+    if (!labelAm.trim()) {
+      setError("Answer in Amharic is required.")
+      return
+    }
+
     setBusy(true)
     setError("")
 
@@ -197,7 +241,8 @@ function NewOptionRow({
       const form = new FormData()
       form.set("assessment_id", assessmentId)
       form.set("question_id", questionId)
-      form.set("label", label)
+      form.set("label", label.trim())
+      form.set("label_am", labelAm.trim())
       form.set("score_weight", score)
 
       if (disqualifier) {
@@ -219,6 +264,7 @@ function NewOptionRow({
       }
 
       setLabel("")
+      setLabelAm("")
       setScore("0")
       setDisqualifier(false)
       router.refresh()
@@ -231,20 +277,34 @@ function NewOptionRow({
 
   return (
     <div className="rounded-xl border border-dashed border-violet-300 bg-violet-50/40 p-4">
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="min-w-[200px] flex-1 text-sm">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-12 items-end">
+        <label className="sm:col-span-1 lg:col-span-4 text-sm">
           <span className="mb-1 block text-xs font-medium text-slate-500">
-            New answer
+            New answer (English) <span className="text-red-500">*</span>
           </span>
           <input
             value={label}
             onChange={(event) => setLabel(event.target.value)}
             placeholder="e.g. Yes"
+            required
             className={`${inputClass} w-full`}
           />
         </label>
 
-        <label className="w-24 text-sm">
+        <label className="sm:col-span-1 lg:col-span-4 text-sm">
+          <span className="mb-1 block text-xs font-medium text-slate-500">
+            New answer (Amharic / አማርኛ) <span className="text-red-500">*</span>
+          </span>
+          <input
+            value={labelAm}
+            onChange={(event) => setLabelAm(event.target.value)}
+            placeholder="ምሳሌ፡ አዎ"
+            required
+            className={`${inputClass} w-full`}
+          />
+        </label>
+
+        <label className="lg:col-span-2 text-sm">
           <span className="mb-1 block text-xs font-medium text-slate-500">
             Score
           </span>
@@ -257,24 +317,26 @@ function NewOptionRow({
           />
         </label>
 
-        <label className="flex items-center gap-2 pb-2 text-sm text-slate-700">
-          <input
-            type="checkbox"
-            checked={disqualifier}
-            onChange={(event) => setDisqualifier(event.target.checked)}
-            className="h-4 w-4 rounded border-slate-300"
-          />
-          Disqualifier
-        </label>
+        <div className="lg:col-span-2 flex flex-col gap-2">
+          <label className="flex items-center gap-2 text-sm text-slate-700">
+            <input
+              type="checkbox"
+              checked={disqualifier}
+              onChange={(event) => setDisqualifier(event.target.checked)}
+              className="h-4 w-4 rounded border-slate-300"
+            />
+            Disqualifier
+          </label>
 
-        <button
-          type="button"
-          onClick={add}
-          disabled={busy || !label.trim()}
-          className="mb-0.5 rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          + Add
-        </button>
+          <button
+            type="button"
+            onClick={add}
+            disabled={busy || !label.trim() || !labelAm.trim()}
+            className="rounded-xl bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            + Add Option
+          </button>
+        </div>
       </div>
 
       {error && <p className="mt-2 text-xs font-medium text-rose-600">{error}</p>}
@@ -296,7 +358,7 @@ export default function OptionsEditor({
       <h2 className="text-lg font-semibold text-slate-900">Answer options</h2>
 
       <p className="mt-1 mb-5 text-sm text-slate-500">
-        Change the wording or score of each answer and press Save on that row.
+        Both English and Amharic answers are required. Change the wording or score of each answer and press Save on that row.
         New scores apply to answers given from now on. Answers students have
         already given keep the score they were given at the time.
       </p>

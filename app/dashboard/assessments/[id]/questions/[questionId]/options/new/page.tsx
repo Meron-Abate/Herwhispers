@@ -91,9 +91,16 @@ export default async function NewOptionPage({
               ?
             </div>
 
-            <p className="text-base font-semibold leading-6 text-slate-900">
-              {question.prompt}
-            </p>
+            <div>
+              <p className="text-base font-semibold leading-6 text-slate-900">
+                {question.prompt}
+              </p>
+              {question.prompt_am && (
+                <p className="mt-1 text-sm text-slate-500">
+                  {question.prompt_am}
+                </p>
+              )}
+            </div>
 
           </div>
 
@@ -142,7 +149,7 @@ export default async function NewOptionPage({
                   htmlFor="label"
                   className="mb-2 block text-sm font-semibold text-slate-800"
                 >
-                  Answer Label
+                  Answer Label (English)
                   <span className="ml-1 text-red-500">*</span>
                 </label>
 
@@ -156,7 +163,34 @@ export default async function NewOptionPage({
                 />
 
                 <p className="mt-2 text-xs text-slate-400">
-                  This is the answer students will see.
+                  This is the answer students using English will see.
+                </p>
+
+              </div>
+
+              {/* Label Amharic */}
+
+              <div>
+
+                <label
+                  htmlFor="label_am"
+                  className="mb-2 block text-sm font-semibold text-slate-800"
+                >
+                  Answer Label (Amharic / አማርኛ)
+                  <span className="ml-1 text-red-500">*</span>
+                </label>
+
+                <input
+                  id="label_am"
+                  name="label_am"
+                  type="text"
+                  required
+                  placeholder="ምሳሌ፡ የመጀመሪያ ዲግሪ ተማሪ"
+                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm shadow-sm outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-slate-400 focus:ring-4 focus:ring-slate-100"
+                />
+
+                <p className="mt-2 text-xs text-slate-400">
+                  Required. Amharic translation for students selecting Amharic language.
                 </p>
 
               </div>

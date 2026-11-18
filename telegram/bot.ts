@@ -9,6 +9,7 @@ import {
 
 import {
   getOrCreateStudent as fetchOrCreateStudent,
+  updateStudentLanguage,
 } from "@/lib/students"
 
 import {
@@ -37,7 +38,10 @@ import {
 
 import {
   mainMenuKeyboard,
+  languageKeyboard,
 } from "@/telegram/keyboards/mainMenu"
+
+import { t } from "./i18n"
 
 export const bot = new Bot(
   process.env.TELEGRAM_BOT_TOKEN!
@@ -94,7 +98,12 @@ function forgetStudent(telegramId: number) {
   studentCache.delete(String(telegramId))
 }
 
-async function getOrCreateStudent(data: { telegramId: bigint }) {
+async function getOrCreateStudent(data: {
+  telegramId: bigint
+  firstName?: string
+  lastName?: string
+  username?: string
+}) {
   const key = data.telegramId.toString()
   const cached = studentCache.get(key)
 
@@ -129,21 +138,26 @@ const CHECK_ON = "☑"
 
 function multiChoiceKeyboard(
   question: any,
-  selectedOptionIds: Set<string>
+  selectedOptionIds: Set<string>,
+  lang: string = "en"
 ) {
   const keyboard = new InlineKeyboard()
+  const tr = t(lang)
 
   for (const option of question.answer_options) {
     const marker = selectedOptionIds.has(option.id)
       ? CHECK_ON
       : CHECK_OFF
 
+    const label =
+      lang === "am" && option.label_am ? option.label_am : option.label
+
     keyboard
-      .text(`${marker} ${option.label}`, `multi:${option.id}`)
+      .text(`${marker} ${label}`, `multi:${option.id}`)
       .row()
   }
 
-  keyboard.text("Continue", `multi_continue:${question.id}`)
+  keyboard.text(tr.btnContinue, `multi_continue:${question.id}`)
 
   return keyboard
 }
@@ -176,17 +190,8 @@ function selectedFromMessage(ctx: any): Set<string> {
 | Send Question
 |--------------------------------------------------------------------------
 |
-| This function checks the question type.
-|
-| SINGLE_CHOICE:
-|   Student selects one answer.
-|
-| MULTIPLE_CHOICE:
-|   Student can select multiple answers and then
-|   press Continue.
-|
-| NUMBER:
-|   Number input will be handled separately.
+| This function checks the question type and renders text in the student's
+| preferred language (English or Amharic).
 |
 */
 
@@ -194,17 +199,19 @@ async function sendQuestion(
   ctx: any,
   campaign: any,
   questionIndex: number,
-  attempt: any
+  attempt: any,
+  lang: string = "en"
 ) {
-  const questions =
-    campaign.assessments.questions
-
-  const question =
-    questions[questionIndex]
+  const tr = t(lang)
+  const questions = campaign.assessments.questions
+  const question = questions[questionIndex]
 
   if (!question) {
     return
   }
+
+  const promptText =
+    lang === "am" && question.prompt_am ? question.prompt_am : question.prompt
 
   /*
   |--------------------------------------------------------------------------
@@ -212,29 +219,25 @@ async function sendQuestion(
   |--------------------------------------------------------------------------
   */
 
-  if (
-    question.type ===
-    "SINGLE_CHOICE"
-  ) {
-    const keyboard =
-      new InlineKeyboard()
+  if (question.type === "SINGLE_CHOICE") {
+    const keyboard = new InlineKeyboard()
 
-    for (
-      const option of question.answer_options
-    ) {
+    for (const option of question.answer_options) {
+      const label =
+        lang === "am" && option.label_am ? option.label_am : option.label
+
       keyboard
         .text(
-          `${RADIO_OFF} ${option.label}`,
+          `${RADIO_OFF} ${label}`,
           `answer:${option.id}`
         )
         .row()
     }
 
     await ctx.reply(
-      `${questionIndex + 1}. ${question.prompt}`,
+      `${questionIndex + 1}. ${promptText}`,
       {
-        reply_markup:
-          keyboard,
+        reply_markup: keyboard,
       }
     )
 
@@ -247,38 +250,28 @@ async function sendQuestion(
   |--------------------------------------------------------------------------
   */
 
-  if (
-    question.type ===
-    "MULTIPLE_CHOICE"
-  ) {
+  if (question.type === "MULTIPLE_CHOICE") {
     const selectedAnswers =
       attempt.assessment_answers.filter(
-        (answer: any) =>
-          answer.question_id ===
-          question.id
+        (answer: any) => answer.question_id === question.id
       )
 
-    const selectedOptionIds =
-      new Set(
-        selectedAnswers
-          .map(
-            (answer: any) =>
-              answer.answer_option_id
-          )
-          .filter(Boolean)
-      )
+    const selectedOptionIds = new Set(
+      selectedAnswers
+        .map((answer: any) => answer.answer_option_id)
+        .filter(Boolean)
+    )
 
-    const keyboard =
-      multiChoiceKeyboard(
-        question,
-        selectedOptionIds as Set<string>
-      )
+    const keyboard = multiChoiceKeyboard(
+      question,
+      selectedOptionIds as Set<string>,
+      lang
+    )
 
     await ctx.reply(
-      `${questionIndex + 1}. ${question.prompt}\n\nSelect all that apply, then press Continue.`,
+      `${questionIndex + 1}. ${promptText}\n\n${tr.multiSelectInstruction}`,
       {
-        reply_markup:
-          keyboard,
+        reply_markup: keyboard,
       }
     )
 
@@ -291,12 +284,9 @@ async function sendQuestion(
   |--------------------------------------------------------------------------
   */
 
-  if (
-    question.type ===
-    "NUMBER"
-  ) {
+  if (question.type === "NUMBER") {
     await ctx.reply(
-      `${questionIndex + 1}. ${question.prompt}\n\nPlease enter a number.`
+      `${questionIndex + 1}. ${promptText}\n\n${tr.numberInstruction}`
     )
 
     return
@@ -308,9 +298,7 @@ async function sendQuestion(
   |--------------------------------------------------------------------------
   */
 
-  await ctx.reply(
-    `${questionIndex + 1}. ${question.prompt}`
-  )
+  await ctx.reply(`${questionIndex + 1}. ${promptText}`)
 }
 
 /*
@@ -322,13 +310,15 @@ async function sendQuestion(
 async function sendFirstQuestion(
   ctx: any,
   campaign: any,
-  attempt: any
+  attempt: any,
+  lang: string = "en"
 ) {
   await sendQuestion(
     ctx,
     campaign,
     0,
-    attempt
+    attempt,
+    lang
   )
 }
 
@@ -338,23 +328,86 @@ async function sendFirstQuestion(
 |--------------------------------------------------------------------------
 */
 
-bot.command(
-  "start",
-  async (ctx) => {
-    if (ctx.from) {
-      forgetStudent(ctx.from.id)
-      await clearBotState(BigInt(ctx.from.id))
-    }
+bot.command("start", async (ctx) => {
+  if (ctx.from) {
+    forgetStudent(ctx.from.id)
+    await clearBotState(BigInt(ctx.from.id))
 
+    const student = await getOrCreateStudent({
+      telegramId: BigInt(ctx.from.id),
+      firstName: ctx.from.first_name,
+      lastName: ctx.from.last_name,
+      username: ctx.from.username,
+    })
+
+    // If student has already chosen a language, show welcome & main menu
+    // with a prominent Language Switch button.
+    // If it's their first time without an explicit choice, prompt language.
     await ctx.reply(
-      "Welcome to HerWhispers.",
+      "Please choose your preferred language / እባክዎ ቋንቋዎን ይምረጡ:",
       {
-        reply_markup:
-          mainMenuKeyboard(),
+        reply_markup: languageKeyboard(),
       }
     )
   }
-)
+})
+
+/*
+|--------------------------------------------------------------------------
+| /language or /lang command
+|--------------------------------------------------------------------------
+*/
+
+bot.command(["language", "lang"], async (ctx) => {
+  await ctx.reply(
+    "Please choose your preferred language / እባክዎ ቋንቋዎን ይምረጡ:",
+    {
+      reply_markup: languageKeyboard(),
+    }
+  )
+})
+
+/*
+|--------------------------------------------------------------------------
+| Language Change button callback
+|--------------------------------------------------------------------------
+*/
+
+bot.callbackQuery("change_language", async (ctx) => {
+  try {
+    await ctx.answerCallbackQuery()
+  } catch {}
+
+  await ctx.reply(
+    "Please choose your preferred language / እባክዎ ቋንቋዎን ይምረጡ:",
+    {
+      reply_markup: languageKeyboard(),
+    }
+  )
+})
+
+/*
+|--------------------------------------------------------------------------
+| Set Language Callback (set_lang:en / set_lang:am)
+|--------------------------------------------------------------------------
+*/
+
+bot.callbackQuery(/^set_lang:(en|am)$/, async (ctx) => {
+  try {
+    await ctx.answerCallbackQuery()
+  } catch {}
+
+  const lang = ctx.match[1]
+  const telegramId = BigInt(ctx.from.id)
+
+  await updateStudentLanguage(telegramId, lang)
+  forgetStudent(ctx.from.id)
+
+  const tr = t(lang)
+  await ctx.reply(tr.languageSet, {
+    reply_markup: mainMenuKeyboard(lang),
+  })
+})
 
 /*
 |--------------------------------------------------------------------------
@@ -367,14 +420,14 @@ const MAX_TEXT_LENGTH = 3000
 async function sendCategoryPicker(
   ctx: any,
   prefix: "hq_cat" | "story_cat",
-  prompt: string
+  prompt: string,
+  lang: string = "en"
 ) {
+  const tr = t(lang)
   const categories = await getActiveHealthCategories()
 
   if (categories.length === 0) {
-    await ctx.reply(
-      "This feature is not available right now. Please try again later."
-    )
+    await ctx.reply(tr.featureNotAvailable)
     return
   }
 
@@ -387,44 +440,50 @@ async function sendCategoryPicker(
   await ctx.reply(prompt, { reply_markup: keyboard })
 }
 
-bot.callbackQuery(
-  "doctor_question",
-  async (ctx) => {
-    try {
-      await ctx.answerCallbackQuery()
-    } catch {
-      // Ignore old Telegram callbacks.
-    }
+bot.callbackQuery("doctor_question", async (ctx) => {
+  try {
+    await ctx.answerCallbackQuery()
+  } catch {}
 
-    await sendCategoryPicker(
-      ctx,
-      "hq_cat",
-      "What is your question about? Choose a category:"
-    )
-  }
-)
+  const student = await getOrCreateStudent({
+    telegramId: BigInt(ctx.from.id),
+  })
+  const lang = student?.language || "en"
+  const tr = t(lang)
 
-bot.callbackQuery(
-  /^hq_cat:(.+)$/,
-  async (ctx) => {
-    try {
-      await ctx.answerCallbackQuery()
-    } catch {
-      // Ignore old Telegram callbacks.
-    }
+  await sendCategoryPicker(
+    ctx,
+    "hq_cat",
+    lang === "am"
+      ? "ጥያቄዎ ስለምንድን ነው? እባክዎ ምድብ ይምረጡ:"
+      : "What is your question about? Choose a category:",
+    lang
+  )
+})
 
-    await setBotState(BigInt(ctx.from.id), "health_question", {
-      category_id: ctx.match[1],
-    })
+bot.callbackQuery(/^hq_cat:(.+)$/, async (ctx) => {
+  try {
+    await ctx.answerCallbackQuery()
+  } catch {}
 
-    await ctx.reply(
-      "Please type your health question in one message.\n\n" +
-        "Your name and Telegram details are never shared with the doctor. " +
-        "The answer will be sent to you here in this chat.\n\n" +
-        "Send /start to cancel."
-    )
-  }
-)
+  const student = await getOrCreateStudent({
+    telegramId: BigInt(ctx.from.id),
+  })
+  const lang = student?.language || "en"
+
+  await setBotState(BigInt(ctx.from.id), "health_question", {
+    category_id: ctx.match[1],
+  })
+
+  await ctx.reply(
+    lang === "am"
+      ? "እባክዎ የጤና ጥያቄዎን በአንድ መልእክት ይጻፉ።\n\nስምዎ እና የቴሌግራም መረጃዎ ለዶክተሩ አይገለጽም። መልሱ እዚሁ በቻት ይላክልዎታል።\n\nለመሰረዝ /start ይላኩ።"
+      : "Please type your health question in one message.\n\n" +
+          "Your name and Telegram details are never shared with the doctor. " +
+          "The answer will be sent to you here in this chat.\n\n" +
+          "Send /start to cancel."
+  )
+})
 
 /*
 |--------------------------------------------------------------------------
@@ -432,43 +491,48 @@ bot.callbackQuery(
 |--------------------------------------------------------------------------
 */
 
-bot.callbackQuery(
-  "anonymous_story",
-  async (ctx) => {
-    try {
-      await ctx.answerCallbackQuery()
-    } catch {
-      // Ignore old Telegram callbacks.
-    }
+bot.callbackQuery("anonymous_story", async (ctx) => {
+  try {
+    await ctx.answerCallbackQuery()
+  } catch {}
 
-    await sendCategoryPicker(
-      ctx,
-      "story_cat",
-      "Choose the category that best fits your story:"
-    )
-  }
-)
+  const student = await getOrCreateStudent({
+    telegramId: BigInt(ctx.from.id),
+  })
+  const lang = student?.language || "en"
 
-bot.callbackQuery(
-  /^story_cat:(.+)$/,
-  async (ctx) => {
-    try {
-      await ctx.answerCallbackQuery()
-    } catch {
-      // Ignore old Telegram callbacks.
-    }
+  await sendCategoryPicker(
+    ctx,
+    "story_cat",
+    lang === "am"
+      ? "ለታሪክዎ የሚስማማውን ምድብ ይምረጡ:"
+      : "Choose the category that best fits your story:",
+    lang
+  )
+})
 
-    await setBotState(BigInt(ctx.from.id), "anonymous_story", {
-      category_id: ctx.match[1],
-    })
+bot.callbackQuery(/^story_cat:(.+)$/, async (ctx) => {
+  try {
+    await ctx.answerCallbackQuery()
+  } catch {}
 
-    await ctx.reply(
-      "Please type your story in one message.\n\n" +
-        "It is saved anonymously: we do not store your name, username or Telegram ID with it.\n\n" +
-        "Send /start to cancel."
-    )
-  }
-)
+  const student = await getOrCreateStudent({
+    telegramId: BigInt(ctx.from.id),
+  })
+  const lang = student?.language || "en"
+
+  await setBotState(BigInt(ctx.from.id), "anonymous_story", {
+    category_id: ctx.match[1],
+  })
+
+  await ctx.reply(
+    lang === "am"
+      ? "እባክዎ ታሪክዎን በአንድ መልእክት ይጻፉ።\n\nታሪኩ ማንነትዎ ሳይገለጽ ይቀመጣል: ስምዎ ወይም የቴሌግራም አድራሻዎ አይመዘገብም።\n\nለመሰረዝ /start ይላኩ።"
+      : "Please type your story in one message.\n\n" +
+          "It is saved anonymously: we do not store your name, username or Telegram ID with it.\n\n" +
+          "Send /start to cancel."
+  )
+})
 
 /*
 |--------------------------------------------------------------------------
@@ -476,37 +540,31 @@ bot.callbackQuery(
 |--------------------------------------------------------------------------
 */
 
-bot.callbackQuery(
-  /^hq_reply:(.+)$/,
-  async (ctx) => {
-    try {
-      await ctx.answerCallbackQuery()
-    } catch {
-      // Ignore old Telegram callbacks.
-    }
+bot.callbackQuery(/^hq_reply:(.+)$/, async (ctx) => {
+  try {
+    await ctx.answerCallbackQuery()
+  } catch {}
 
-    const telegramId = BigInt(ctx.from.id)
-    const doctor = await findDoctorByTelegramId(telegramId)
+  const telegramId = BigInt(ctx.from.id)
+  const doctor = await findDoctorByTelegramId(telegramId)
 
-    if (!doctor) {
-      await ctx.reply("You are not registered as a doctor.")
-      return
-    }
-
-    await setBotState(telegramId, "doctor_reply", {
-      question_id: ctx.match[1],
-      doctor_id: doctor.id,
-    })
-
-    await ctx.reply(
-      "Type your answer in one message and it will be sent to the student."
-    )
+  if (!doctor) {
+    await ctx.reply("You are not registered as a doctor.")
+    return
   }
-)
+
+  await setBotState(telegramId, "doctor_reply", {
+    question_id: ctx.match[1],
+    doctor_id: doctor.id,
+  })
+
+  await ctx.reply(
+    "Type your answer in one message and it will be sent to the student."
+  )
+})
 
 /**
  * Assigns a doctor to a question and sends it to them on Telegram.
- * Meant to be called from a dashboard action once assignment exists.
  */
 export async function assignAndNotifyDoctor(
   questionId: string,
@@ -540,12 +598,16 @@ export async function assignAndNotifyDoctor(
 
 bot.on("message:text", async (ctx) => {
   const telegramId = BigInt(ctx.from.id)
+  const student = await getOrCreateStudent({ telegramId })
+  const lang = student?.language || "en"
+  const tr = t(lang)
+
   const state = await getBotState(telegramId)
 
   if (!state) {
     await ctx.reply(
-      "Please choose an option from the menu.",
-      { reply_markup: mainMenuKeyboard() }
+      lang === "am" ? "እባክዎ ከማውጫው ውስጥ አንዱን ይምረጡ።" : "Please choose an option from the menu.",
+      { reply_markup: mainMenuKeyboard(lang) }
     )
     return
   }
@@ -554,16 +616,12 @@ bot.on("message:text", async (ctx) => {
   const data = state.data as Record<string, string>
 
   if (text.length > MAX_TEXT_LENGTH) {
-    await ctx.reply(
-      `That message is too long. Please keep it under ${MAX_TEXT_LENGTH} characters.`
-    )
+    await ctx.reply(tr.textTooLong)
     return
   }
 
   try {
     if (state.state === "health_question") {
-      const student = await getOrCreateStudent({ telegramId })
-
       await createHealthQuestion({
         studentId: student.id,
         categoryId: data.category_id,
@@ -572,10 +630,9 @@ bot.on("message:text", async (ctx) => {
 
       await clearBotState(telegramId)
 
-      await ctx.reply(
-        "Thank you. Your question has been received. A doctor will be assigned and the answer will be sent to you here.",
-        { reply_markup: mainMenuKeyboard() }
-      )
+      await ctx.reply(tr.questionSubmitted, {
+        reply_markup: mainMenuKeyboard(lang),
+      })
       return
     }
 
@@ -587,10 +644,9 @@ bot.on("message:text", async (ctx) => {
 
       await clearBotState(telegramId)
 
-      await ctx.reply(
-        "Thank you for sharing. Your story was saved anonymously.",
-        { reply_markup: mainMenuKeyboard() }
-      )
+      await ctx.reply(tr.storySubmitted, {
+        reply_markup: mainMenuKeyboard(lang),
+      })
       return
     }
 
@@ -617,8 +673,7 @@ bot.on("message:text", async (ctx) => {
     }
   } catch (error) {
     console.error("TEXT HANDLER ERROR:", error)
-
-    await ctx.reply("Something went wrong. Please try again.")
+    await ctx.reply(tr.genericError)
   }
 })
 
@@ -628,173 +683,103 @@ bot.on("message:text", async (ctx) => {
 |--------------------------------------------------------------------------
 */
 
-bot.callbackQuery(
-  "get_pad_support",
-  async (ctx) => {
-    try {
-      await ctx.answerCallbackQuery()
-    } catch {
-      // Ignore old Telegram callbacks.
+bot.callbackQuery("get_pad_support", async (ctx) => {
+  try {
+    await ctx.answerCallbackQuery()
+  } catch {}
+
+  forgetStudent(ctx.from.id)
+
+  try {
+    const telegramId = BigInt(ctx.from.id)
+
+    const student = await getOrCreateStudent({
+      telegramId,
+      firstName: ctx.from.first_name,
+      lastName: ctx.from.last_name,
+      username: ctx.from.username,
+    })
+
+    const lang = student?.language || "en"
+    const tr = t(lang)
+
+    const campaign = await getActiveCampaign()
+
+    if (!campaign) {
+      await ctx.reply(tr.noActiveCampaign)
+      return
     }
 
-    forgetStudent(ctx.from.id)
+    const completedParticipant = await prisma.participants.findFirst({
+      where: {
+        student_id: student.id,
+        campaign_id: campaign.id,
+      },
+      include: {
+        qr_codes: true,
+      },
+    })
 
-    try {
-      /*
-      |--------------------------------------------------------------------------
-      | Find or create student
-      |--------------------------------------------------------------------------
-      */
-
-      const telegramId =
-        BigInt(ctx.from.id)
-
-      const student =
-        await getOrCreateStudent({
-          telegramId,
-        })
-
-      /*
-      |--------------------------------------------------------------------------
-      | Get active campaign
-      |--------------------------------------------------------------------------
-      */
-
-      const campaign =
-        await getActiveCampaign()
-
-      if (!campaign) {
-        await ctx.reply(
-          "There is currently no active campaign."
-        )
-
-        return
-      }
-
-      /*
-      |--------------------------------------------------------------------------
-      | Check if registration is already completed
-      |--------------------------------------------------------------------------
-      */
-
-      const completedParticipant =
-        await prisma.participants.findFirst({
-          where: {
-            student_id:
-              student.id,
-            campaign_id:
-              campaign.id,
-          },
-          include: {
-            qr_codes: true,
-          },
-        })
-
-      if (
-        completedParticipant &&
-        completedParticipant.qr_codes
-      ) {
-        const qrBuffer = await QRCode.toBuffer(
-          completedParticipant.qr_codes.qr_token,
-          {
-            width: 400,
-            margin: 2,
-            errorCorrectionLevel: "H",
-          }
-        )
-
-        await ctx.replyWithPhoto(
-          new InputFile(
-            qrBuffer,
-            `herwhispers-${completedParticipant.participant_code}.png`
-          ),
-          {
-            caption:
-              `Your registration for this campaign is already completed.\n\n` +
-              `Participant Code: ${completedParticipant.participant_code}\n\n` +
-              `Here is your QR code for distribution.`,
-          }
-        )
-
-        return
-      }
-
-      /*
-      |--------------------------------------------------------------------------
-      | Check for existing unfinished attempt
-      |--------------------------------------------------------------------------
-      */
-
-      const existingAttempt =
-        await getAssessmentAttempt(
-          student.id,
-          campaign.id
-        )
-
-      if (
-        existingAttempt &&
-        existingAttempt.assessment_answers
-          .length > 0
-      ) {
-        const keyboard =
-          new InlineKeyboard()
-            .text(
-              "Start Again",
-              "restart_assessment"
-            )
-
-        await ctx.reply(
-          "You have an unfinished registration for this campaign.\n\nIf you start again, your previous answers will be cleared.",
-          {
-            reply_markup:
-              keyboard,
-          }
-        )
-
-        return
-      }
-
-      /*
-      |--------------------------------------------------------------------------
-      | Create assessment attempt
-      |--------------------------------------------------------------------------
-      */
-
-      let attempt =
-        existingAttempt
-
-      if (!attempt) {
-        attempt =
-          await createAssessmentAttempt(
-            student.id,
-            campaign.id,
-            campaign.assessments.id
-          )
-      }
-
-      /*
-      |--------------------------------------------------------------------------
-      | Start assessment
-      |--------------------------------------------------------------------------
-      */
-
-      await sendFirstQuestion(
-        ctx,
-        campaign,
-        attempt
-      )
-    } catch (error) {
-      console.error(
-        "GET PAD SUPPORT ERROR:",
-        error
+    if (completedParticipant && completedParticipant.qr_codes) {
+      const qrBuffer = await QRCode.toBuffer(
+        completedParticipant.qr_codes.qr_token,
+        {
+          width: 400,
+          margin: 2,
+          errorCorrectionLevel: "H",
+        }
       )
 
-      await ctx.reply(
-        "Something went wrong while starting your registration. Please try again."
+      await ctx.replyWithPhoto(
+        new InputFile(
+          qrBuffer,
+          `herwhispers-${completedParticipant.participant_code}.png`
+        ),
+        {
+          caption: tr.alreadyCompleted(completedParticipant.participant_code),
+        }
+      )
+
+      return
+    }
+
+    const existingAttempt = await getAssessmentAttempt(
+      student.id,
+      campaign.id
+    )
+
+    if (
+      existingAttempt &&
+      existingAttempt.assessment_answers.length > 0
+    ) {
+      const keyboard = new InlineKeyboard().text(
+        tr.btnStartAgain,
+        "restart_assessment"
+      )
+
+      await ctx.reply(tr.unfinishedRegistration, {
+        reply_markup: keyboard,
+      })
+
+      return
+    }
+
+    let attempt = existingAttempt
+
+    if (!attempt) {
+      attempt = await createAssessmentAttempt(
+        student.id,
+        campaign.id,
+        campaign.assessments.id
       )
     }
+
+    await sendFirstQuestion(ctx, campaign, attempt, lang)
+  } catch (error) {
+    console.error("GET PAD SUPPORT ERROR:", error)
+    await ctx.reply("Something went wrong while starting your registration. Please try again.")
   }
-)
+})
 
 /*
 |--------------------------------------------------------------------------
@@ -802,214 +787,130 @@ bot.callbackQuery(
 |--------------------------------------------------------------------------
 */
 
-bot.callbackQuery(
-  "restart_assessment",
-  async (ctx) => {
-    try {
-      await ctx.answerCallbackQuery()
-    } catch {
-      // Ignore old Telegram callbacks.
+bot.callbackQuery("restart_assessment", async (ctx) => {
+  try {
+    await ctx.answerCallbackQuery()
+  } catch {}
+
+  forgetStudent(ctx.from.id)
+
+  try {
+    const telegramId = BigInt(ctx.from.id)
+
+    const student = await getOrCreateStudent({
+      telegramId,
+    })
+
+    const lang = student?.language || "en"
+    const tr = t(lang)
+
+    const campaign = await getActiveCampaign()
+
+    if (!campaign) {
+      await ctx.reply(tr.noActiveCampaign)
+      return
     }
 
-    forgetStudent(ctx.from.id)
+    const completedParticipant = await prisma.participants.findFirst({
+      where: {
+        student_id: student.id,
+        campaign_id: campaign.id,
+      },
+      include: {
+        qr_codes: true,
+      },
+    })
 
-    try {
-      const telegramId =
-        BigInt(ctx.from.id)
-
-      const student =
-        await getOrCreateStudent({
-          telegramId,
-        })
-
-      const campaign =
-        await getActiveCampaign()
-
-      if (!campaign) {
-        await ctx.reply(
-          "There is currently no active campaign."
-        )
-
-        return
-      }
-
-      /*
-      |--------------------------------------------------------------------------
-      | Make sure the student hasn't already completed registration
-      |--------------------------------------------------------------------------
-      */
-
-      const completedParticipant =
-        await prisma.participants.findFirst({
-          where: {
-            student_id:
-              student.id,
-            campaign_id:
-              campaign.id,
-          },
-          include: {
-            qr_codes: true,
-          },
-        })
-
-      if (
-        completedParticipant &&
-        completedParticipant.qr_codes
-      ) {
-        await ctx.reply(
-          "Your registration for this campaign is already completed."
-        )
-
-        return
-      }
-
-      /*
-      |--------------------------------------------------------------------------
-      | Find existing attempt
-      |--------------------------------------------------------------------------
-      */
-
-      const attempt =
-        await getAssessmentAttempt(
-          student.id,
-          campaign.id
-        )
-
-      /*
-      |--------------------------------------------------------------------------
-      | If no attempt exists, create one
-      |--------------------------------------------------------------------------
-      */
-
-      if (!attempt) {
-        const newAttempt =
-          await createAssessmentAttempt(
-            student.id,
-            campaign.id,
-            campaign.assessments.id
-          )
-
-        await sendFirstQuestion(
-          ctx,
-          campaign,
-          newAttempt
-        )
-
-        return
-      }
-
-      /*
-      |--------------------------------------------------------------------------
-      | Reset existing attempt
-      |--------------------------------------------------------------------------
-      */
-
-      const resetAttempt =
-        await resetAssessmentAttempt(
-          attempt.id
-        )
-
-      await sendFirstQuestion(
-        ctx,
-        campaign,
-        resetAttempt
-      )
-    } catch (error) {
-      console.error(
-        "RESTART ASSESSMENT ERROR:",
-        error
-      )
-
-      await ctx.reply(
-        "Something went wrong while restarting your registration. Please try again."
-      )
+    if (completedParticipant && completedParticipant.qr_codes) {
+      await ctx.reply(tr.alreadyCompleted(completedParticipant.participant_code))
+      return
     }
+
+    const attempt = await getAssessmentAttempt(student.id, campaign.id)
+
+    if (!attempt) {
+      const newAttempt = await createAssessmentAttempt(
+        student.id,
+        campaign.id,
+        campaign.assessments.id
+      )
+
+      await sendFirstQuestion(ctx, campaign, newAttempt, lang)
+      return
+    }
+
+    const resetAttempt = await resetAssessmentAttempt(attempt.id)
+    await sendFirstQuestion(ctx, campaign, resetAttempt, lang)
+  } catch (error) {
+    console.error("RESTART ASSESSMENT ERROR:", error)
+    await ctx.reply("Something went wrong while restarting your registration. Please try again.")
   }
-)
+})
 
 /*
 |--------------------------------------------------------------------------
 | Multiple Choice Answer
 |--------------------------------------------------------------------------
-|
-| This handler is ONLY used for questions whose
-| database type is MULTIPLE_CHOICE.
-|
 */
 
-bot.callbackQuery(
-  /^multi:([^:]+)$/,
-  async (ctx) => {
-    // Acknowledge first so the tap feels instant.
-    ctx.answerCallbackQuery().catch(() => {})
+bot.callbackQuery(/^multi:([^:]+)$/, async (ctx) => {
+  ctx.answerCallbackQuery().catch(() => {})
 
-    try {
-      const optionId = ctx.match[1]
-      const campaign = await getActiveCampaign()
+  try {
+    const optionId = ctx.match[1]
+    const campaign = await getActiveCampaign()
 
-      const question = campaign?.assessments.questions.find(
-        (q: any) =>
-          q.answer_options.some((o: any) => o.id === optionId)
+    const question = campaign?.assessments.questions.find((q: any) =>
+      q.answer_options.some((o: any) => o.id === optionId)
+    )
+
+    if (!campaign || !question) {
+      await ctx.reply(
+        "This answer is no longer available. Please start the registration again."
       )
-
-      if (!campaign || !question) {
-        await ctx.reply(
-          "This answer is no longer available. Please start the registration again."
-        )
-        return
-      }
-
-      if (question.type !== "MULTIPLE_CHOICE") {
-        return
-      }
-
-      // Update the buttons straight away and save in parallel.
-      const selected = selectedFromMessage(ctx)
-
-      if (selected.has(optionId)) {
-        selected.delete(optionId)
-      } else {
-        selected.add(optionId)
-      }
-
-      const updateButtons = ctx
-        .editMessageReplyMarkup({
-          reply_markup: multiChoiceKeyboard(question, selected),
-        })
-        .catch((error) => {
-          console.error(
-            "Could not update multiple-choice buttons:",
-            error
-          )
-        })
-
-      const save = (async () => {
-        const student = await getOrCreateStudent({
-          telegramId: BigInt(ctx.from.id),
-        })
-
-        const attempt = await getAssessmentAttempt(
-          student.id,
-          campaign.id
-        )
-
-        if (!attempt || attempt.submitted_at) {
-          return
-        }
-
-        await toggleMultipleChoiceAnswer(
-          attempt.id,
-          question.id,
-          optionId
-        )
-      })()
-
-      await Promise.all([updateButtons, save])
-    } catch (error) {
-      console.error("MULTIPLE CHOICE ERROR:", error)
+      return
     }
+
+    if (question.type !== "MULTIPLE_CHOICE") {
+      return
+    }
+
+    const student = await getOrCreateStudent({
+      telegramId: BigInt(ctx.from.id),
+    })
+    const lang = student?.language || "en"
+
+    const selected = selectedFromMessage(ctx)
+
+    if (selected.has(optionId)) {
+      selected.delete(optionId)
+    } else {
+      selected.add(optionId)
+    }
+
+    const updateButtons = ctx
+      .editMessageReplyMarkup({
+        reply_markup: multiChoiceKeyboard(question, selected, lang),
+      })
+      .catch((error) => {
+        console.error("Could not update multiple-choice buttons:", error)
+      })
+
+    const save = (async () => {
+      const attempt = await getAssessmentAttempt(student.id, campaign.id)
+
+      if (!attempt || attempt.submitted_at) {
+        return
+      }
+
+      await toggleMultipleChoiceAnswer(attempt.id, question.id, optionId)
+    })()
+
+    await Promise.all([updateButtons, save])
+  } catch (error) {
+    console.error("MULTIPLE CHOICE ERROR:", error)
   }
-)
+})
 
 /*
 |--------------------------------------------------------------------------
@@ -1017,91 +918,81 @@ bot.callbackQuery(
 |--------------------------------------------------------------------------
 */
 
-bot.callbackQuery(
-  /^multi_continue:([^:]+)$/,
-  async (ctx) => {
-    ctx.answerCallbackQuery().catch(() => {})
+bot.callbackQuery(/^multi_continue:([^:]+)$/, async (ctx) => {
+  ctx.answerCallbackQuery().catch(() => {})
 
-    try {
-      const questionId = ctx.match[1]
+  try {
+    const questionId = ctx.match[1]
 
-      const student = await getOrCreateStudent({
-        telegramId: BigInt(ctx.from.id),
-      })
+    const student = await getOrCreateStudent({
+      telegramId: BigInt(ctx.from.id),
+    })
+    const lang = student?.language || "en"
+    const tr = t(lang)
 
-      const campaign = await getActiveCampaign()
+    const campaign = await getActiveCampaign()
 
-      if (!campaign) {
-        await ctx.reply("There is currently no active campaign.")
-        return
-      }
+    if (!campaign) {
+      await ctx.reply(tr.noActiveCampaign)
+      return
+    }
 
-      const attempt = await getAssessmentAttempt(
-        student.id,
-        campaign.id
-      )
+    const attempt = await getAssessmentAttempt(student.id, campaign.id)
 
-      if (!attempt || attempt.submitted_at) {
-        await ctx.reply(
-          "Your registration could not be found or is already completed."
-        )
-        return
-      }
+    if (!attempt || attempt.submitted_at) {
+      await ctx.reply(tr.registrationNotFound)
+      return
+    }
 
-      const questions = campaign.assessments.questions
+    const questions = campaign.assessments.questions
+    const questionIndex = questions.findIndex(
+      (question: any) => question.id === questionId
+    )
 
-      const questionIndex = questions.findIndex(
-        (question: any) => question.id === questionId
-      )
+    if (questionIndex === -1) {
+      await ctx.reply(tr.answerNotAvailable)
+      return
+    }
 
-      if (questionIndex === -1) {
-        await ctx.reply("This question could not be found.")
-        return
-      }
+    if (questions[questionIndex].type !== "MULTIPLE_CHOICE") {
+      return
+    }
 
-      if (questions[questionIndex].type !== "MULTIPLE_CHOICE") {
-        return
-      }
+    const hasSelection = attempt.assessment_answers.some(
+      (answer) => answer.question_id === questionId
+    )
 
-      const hasSelection = attempt.assessment_answers.some(
-        (answer) => answer.question_id === questionId
-      )
-
-      if (!hasSelection) {
-        await ctx
-          .answerCallbackQuery({
-            text: "Please select at least one option.",
-            show_alert: true,
-          })
-          .catch(() => {})
-
-        return
-      }
-
-      // Lock the answered message so it cannot be continued twice.
-      ctx
-        .editMessageReplyMarkup({
-          reply_markup: new InlineKeyboard(),
+    if (!hasSelection) {
+      await ctx
+        .answerCallbackQuery({
+          text: tr.selectAtLeastOne,
+          show_alert: true,
         })
         .catch(() => {})
 
-      const nextQuestionIndex = questionIndex + 1
-
-      if (nextQuestionIndex >= questions.length) {
-        await finishRegistration(ctx, attempt.id)
-        return
-      }
-
-      await sendQuestion(ctx, campaign, nextQuestionIndex, attempt)
-    } catch (error) {
-      console.error("MULTIPLE CHOICE CONTINUE ERROR:", error)
-
-      await ctx.reply(
-        "Something went wrong while continuing the assessment. Please try again."
-      )
+      return
     }
+
+    // Lock the answered message so it cannot be continued twice.
+    ctx
+      .editMessageReplyMarkup({
+        reply_markup: new InlineKeyboard(),
+      })
+      .catch(() => {})
+
+    const nextQuestionIndex = questionIndex + 1
+
+    if (nextQuestionIndex >= questions.length) {
+      await finishRegistration(ctx, attempt.id, lang)
+      return
+    }
+
+    await sendQuestion(ctx, campaign, nextQuestionIndex, attempt, lang)
+  } catch (error) {
+    console.error("MULTIPLE CHOICE CONTINUE ERROR:", error)
+    await ctx.reply("Something went wrong while continuing the assessment. Please try again.")
   }
-)
+})
 
 /*
 |--------------------------------------------------------------------------
@@ -1109,141 +1000,110 @@ bot.callbackQuery(
 |--------------------------------------------------------------------------
 */
 
-bot.callbackQuery(
-  /^answer:([^:]+)$/,
-  async (ctx) => {
-    ctx.answerCallbackQuery().catch(() => {})
-
-    try {
-      const optionId = ctx.match[1]
-
-      const student = await getOrCreateStudent({
-        telegramId: BigInt(ctx.from.id),
-      })
-
-      const campaign = await getActiveCampaign()
-
-      if (!campaign) {
-        await ctx.reply("There is currently no active campaign.")
-        return
-      }
-
-      const questions = campaign.assessments.questions
-
-      const questionIndex = questions.findIndex((q: any) =>
-        q.answer_options.some((o: any) => o.id === optionId)
-      )
-
-      if (questionIndex === -1) {
-        await ctx.reply(
-          "This answer is no longer available. Please start the registration again."
-        )
-        return
-      }
-
-      const question = questions[questionIndex]
-
-      if (question.type !== "SINGLE_CHOICE") {
-        return
-      }
-
-      const attempt = await getAssessmentAttempt(
-        student.id,
-        campaign.id
-      )
-
-      if (!attempt || attempt.submitted_at) {
-        await ctx.reply(
-          "Your registration could not be found or is already completed."
-        )
-        return
-      }
-
-      const alreadyAnswered = attempt.assessment_answers.some(
-        (answer) => answer.question_id === question.id
-      )
-
-      if (alreadyAnswered) {
-        return
-      }
-
-      // Show the chosen radio and drop the other buttons straight
-      // away while the answer is saved.
-      const chosen = question.answer_options.find(
-        (option: any) => option.id === optionId
-      )
-
-      if (!chosen) {
-        await ctx.reply("This answer could not be found.")
-        return
-      }
-
-      const showChoice = ctx
-        .editMessageReplyMarkup({
-          reply_markup: new InlineKeyboard().text(
-            `${RADIO_ON} ${chosen.label}`,
-            "noop"
-          ),
-        })
-        .catch(() => {})
-
-      await Promise.all([
-        showChoice,
-        saveSingleChoiceAnswer(attempt.id, question.id, optionId),
-      ])
-
-      const nextQuestionIndex = questionIndex + 1
-
-      if (nextQuestionIndex >= questions.length) {
-        await finishRegistration(ctx, attempt.id)
-        return
-      }
-
-      await sendQuestion(ctx, campaign, nextQuestionIndex, attempt)
-    } catch (error) {
-      console.error("ANSWER CALLBACK ERROR:", error)
-
-      await ctx.reply(
-        "Something went wrong while processing your answer. Please try again."
-      )
-    }
-  }
-)
-
-bot.callbackQuery("noop", (ctx) =>
+bot.callbackQuery(/^answer:([^:]+)$/, async (ctx) => {
   ctx.answerCallbackQuery().catch(() => {})
-)
+
+  try {
+    const optionId = ctx.match[1]
+
+    const student = await getOrCreateStudent({
+      telegramId: BigInt(ctx.from.id),
+    })
+    const lang = student?.language || "en"
+    const tr = t(lang)
+
+    const campaign = await getActiveCampaign()
+
+    if (!campaign) {
+      await ctx.reply(tr.noActiveCampaign)
+      return
+    }
+
+    const questions = campaign.assessments.questions
+    const questionIndex = questions.findIndex((q: any) =>
+      q.answer_options.some((o: any) => o.id === optionId)
+    )
+
+    if (questionIndex === -1) {
+      await ctx.reply(tr.answerNotAvailable)
+      return
+    }
+
+    const question = questions[questionIndex]
+
+    if (question.type !== "SINGLE_CHOICE") {
+      return
+    }
+
+    const attempt = await getAssessmentAttempt(student.id, campaign.id)
+
+    if (!attempt || attempt.submitted_at) {
+      return
+    }
+
+    const alreadyAnswered = attempt.assessment_answers.some(
+      (answer) => answer.question_id === question.id
+    )
+
+    if (alreadyAnswered) {
+      return
+    }
+
+    // Update the button marker instantly
+    const selectedKeyboard = new InlineKeyboard()
+    for (const option of question.answer_options) {
+      const isSelected = option.id === optionId
+      const marker = isSelected ? RADIO_ON : RADIO_OFF
+      const label =
+        lang === "am" && option.label_am ? option.label_am : option.label
+
+      selectedKeyboard
+        .text(`${marker} ${label}`, `answer:${option.id}`)
+        .row()
+    }
+
+    ctx
+      .editMessageReplyMarkup({
+        reply_markup: selectedKeyboard,
+      })
+      .catch(() => {})
+
+    await saveSingleChoiceAnswer(attempt.id, question.id, optionId)
+
+    const nextQuestionIndex = questionIndex + 1
+
+    if (nextQuestionIndex >= questions.length) {
+      await finishRegistration(ctx, attempt.id, lang)
+      return
+    }
+
+    await sendQuestion(ctx, campaign, nextQuestionIndex, attempt, lang)
+  } catch (error) {
+    console.error("ANSWER CALLBACK ERROR:", error)
+    await ctx.reply("Something went wrong while processing your answer. Please try again.")
+  }
+})
 
 /*
 |--------------------------------------------------------------------------
 | Finish Registration
 |--------------------------------------------------------------------------
 |
-| This is used when the student answers the final
-| assessment question.
+| Localized completion message and QR code image.
 |
 */
 
 async function finishRegistration(
   ctx: any,
-  attemptId: string
+  attemptId: string,
+  lang: string = "en"
 ) {
+  const tr = t(lang)
+
   try {
-    const registration =
-      await completeRegistration(
-        attemptId
-      )
+    const registration = await completeRegistration(attemptId)
 
-    /*
-    |--------------------------------------------------------------------------
-    | Eligible
-    |--------------------------------------------------------------------------
-    */
-
-    if (
-      registration.result ===
-      "ELIGIBLE"
-    ) {
+    if (registration.result === "ELIGIBLE") {
       const qrBuffer = await QRCode.toBuffer(
         registration.qrCode.qr_token,
         {
@@ -1259,67 +1119,36 @@ async function finishRegistration(
           `herwhispers-${registration.participant.participant_code}.png`
         ),
         {
-          caption:
-            `Your registration is complete.\n\n` +
-            `You are eligible for menstrual product support.\n\n` +
-            `Participant Code: ${registration.participant.participant_code}\n\n` +
-            `Please keep this QR code safe. Show it during distribution to receive your support.`,
+          caption: tr.registrationComplete(registration.participant.participant_code),
         }
       )
 
       return
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Not Eligible
-    |--------------------------------------------------------------------------
-    */
-
-    if (
-      registration.result ===
-      "NOT_ELIGIBLE"
-    ) {
+    if (registration.result === "NOT_ELIGIBLE") {
       await ctx.reply(
-        `Your registration has been completed, but you are not eligible for this campaign.\n\nReason: ${
-          registration.reason ||
-          "You did not meet the eligibility requirements."
-        }`
+        tr.registrationStatus(
+          lang === "am" ? "ብቁ አይደሉም" : "NOT_ELIGIBLE",
+          registration.reason
+        )
       )
 
       return
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Needs Review
-    |--------------------------------------------------------------------------
-    */
-
-    if (
-      registration.result ===
-      "NEEDS_REVIEW"
-    ) {
+    if (registration.result === "NEEDS_REVIEW") {
       await ctx.reply(
-        `Your registration has been submitted and needs further review.\n\nReason: ${
-          registration.reason ||
-          "Your assessment could not be automatically verified."
-        }`
+        tr.registrationStatus(
+          lang === "am" ? "ግምገማ ያስፈልገዋል" : "NEEDS_REVIEW",
+          registration.reason
+        )
       )
 
       return
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Already Registered
-    |--------------------------------------------------------------------------
-    */
-
-    if (
-      registration.result ===
-      "ALREADY_REGISTERED"
-    ) {
+    if (registration.result === "ALREADY_REGISTERED") {
       if (registration.qrCode?.qr_token) {
         const qrBuffer = await QRCode.toBuffer(
           registration.qrCode.qr_token,
@@ -1336,28 +1165,21 @@ async function finishRegistration(
             `herwhispers-${registration.participant.participant_code}.png`
           ),
           {
-            caption:
-              `Your registration for this campaign is already completed.\n\n` +
-              `Participant Code: ${registration.participant.participant_code}\n\n` +
-              `Here is your QR code for distribution.`,
+            caption: tr.alreadyCompleted(registration.participant.participant_code),
           }
         )
       } else {
         await ctx.reply(
-          "Your registration for this campaign is already completed."
+          lang === "am"
+            ? "ለዚህ ዘመቻ ምዝገባዎ አስቀድሞ ተጠናቋል።"
+            : "Your registration for this campaign is already completed."
         )
       }
 
       return
     }
   } catch (error) {
-    console.error(
-      "FINISH REGISTRATION ERROR:",
-      error
-    )
-
-    await ctx.reply(
-      "Something went wrong while completing your registration. Please try again."
-    )
+    console.error("FINISH REGISTRATION ERROR:", error)
+    await ctx.reply(tr.genericError)
   }
 }

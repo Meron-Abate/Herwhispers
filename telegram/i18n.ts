@@ -1,0 +1,79 @@
+export type SupportedLanguage = "en" | "am";
+
+export const translations = {
+  en: {
+    welcome: "Welcome to HerWhispers.",
+    chooseLanguage: "Please choose your preferred language / እባክዎ ቋንቋዎን ይምረጡ:",
+    languageSet: "Language set to English. Welcome!",
+    btnDoctor: "🩺 Doctor / Health Question",
+    btnStory: "📖 Share Anonymous Story",
+    btnPadSupport: "🌸 Get Pad Support",
+    btnChangeLanguage: "🌐 Language / ቋንቋ",
+    noActiveCampaign: "There is currently no active campaign.",
+    alreadyCompleted: (code: string) =>
+      `Your registration for this campaign is already completed.\n\nParticipant Code: ${code}\n\nHere is your QR code for distribution.`,
+    unfinishedRegistration:
+      "You have an unfinished registration for this campaign.\n\nIf you start again, your previous answers will be cleared.",
+    btnStartAgain: "Start Again",
+    multiSelectInstruction: "Select all that apply, then press Continue.",
+    numberInstruction: "Please enter a number.",
+    btnContinue: "Continue ➡️",
+    prefixSelected: "Selected: ",
+    selectAtLeastOne: "Please select at least one option before continuing.",
+    answerNotAvailable: "This answer is no longer available. Please start the registration again.",
+    registrationNotFound: "Your registration could not be found. Please start again.",
+    genericError: "Something went wrong. Please try again.",
+    registrationComplete: (code: string) =>
+      `🎉 Registration Complete!\n\nParticipant Code: ${code}\n\nHere is your QR code for distribution.`,
+    registrationStatus: (status: string, reason?: string | null) =>
+      `Thank you for completing the registration.\n\nStatus: ${status}${reason ? `\nReason: ${reason}` : ""}`,
+    selectCategory: "Please choose a category:",
+    featureNotAvailable: "This feature is not available right now. Please try again later.",
+    enterQuestionPrompt: "Please type your health question below (max 3000 characters):",
+    enterStoryPrompt: "Please share your anonymous story below (max 3000 characters):",
+    questionSubmitted: "✅ Thank you! Your health question has been received. A doctor will answer soon.",
+    storySubmitted: "✅ Thank you for sharing your story! It will be reviewed by our team.",
+    textTooLong: "Your message is too long. Please keep it under 3000 characters.",
+    cancelled: "Action cancelled. Returning to main menu.",
+  },
+  am: {
+    welcome: "እንኳን ወደ ኸር ዊስፐርስ (HerWhispers) በደህና መጡ።",
+    chooseLanguage: "እባክዎ ቋንቋዎን ይምረጡ / Please choose your preferred language:",
+    languageSet: "ቋንቋዎ ወደ አማርኛ ተቀይሯል። እንኳን ደህና መጡ!",
+    btnDoctor: "🩺 የዶክተር / የጤና ጥያቄ",
+    btnStory: "📖 ታሪክ ያጋሩ",
+    btnPadSupport: "🌸 የሞዴስ ድጋፍ ያግኙ",
+    btnChangeLanguage: "🌐 ቋንቋ / Language",
+    noActiveCampaign: "በአሁኑ ጊዜ ምንም ንቁ ዘመቻ የለም።",
+    alreadyCompleted: (code: string) =>
+      `ለዚህ ዘመቻ ምዝገባዎ አስቀድሞ ተጠናቋል።\n\nየተሳታፊ ኮድ: ${code}\n\nየእርስዎ የQR ኮድ ይህ ነው:`,
+    unfinishedRegistration:
+      "ያልተጠናቀቀ ምዝገባ አለዎት።\n\nእንደገና ከጀመሩ፣ የቀደሙት መልሶችዎ ይሰረዛሉ።",
+    btnStartAgain: "እንደገና ጀምር",
+    multiSelectInstruction: "የሚፈልጉትን ሁሉ ይምረጡ፣ ከዚያ 'ቀጥል' የሚለውን ይጫኑ።",
+    numberInstruction: "እባክዎ ቁጥር ያስገቡ።",
+    btnContinue: "ቀጥል ➡️",
+    prefixSelected: "ተመርጧል: ",
+    selectAtLeastOne: "እባክዎ ከመቀጠልዎ በፊት ቢያንስ አንድ ምርጫ ይምረጡ።",
+    answerNotAvailable: "ይህ መልስ በአሁኑ ጊዜ አይገኝም። እባክዎ ምዝገባውን እንደገና ይጀምሩ።",
+    registrationNotFound: "ምዝገባዎ ሊገኝ አልቻለም። እባክዎ እንደገና ይጀምሩ።",
+    genericError: "ስህተት ተከስቷል። እባክዎ እንደገና ይሞክሩ።",
+    registrationComplete: (code: string) =>
+      `🎉 ምዝገባዎ በተሳካ ሁኔታ ተጠናቋል!\n\nየተሳታፊ ኮድ: ${code}\n\nየእርስዎ የQR ኮድ ይህ ነው:`,
+    registrationStatus: (status: string, reason?: string | null) =>
+      `ምዝገባውን ስላጠናቀቁ እናመሰግናለን።\n\nሁኔታ: ${status}${reason ? `\nምክንያት: ${reason}` : ""}`,
+    selectCategory: "እባክዎ ምድብ ይምረጡ:",
+    featureNotAvailable: "ይህ አገልግሎት በአሁኑ ጊዜ አይገኝም። እባክዎ ትንሽ ቆይተው እንደገና ይሞክሩ።",
+    enterQuestionPrompt: "እባክዎ የጤና ጥያቄዎን ከታች ይጻፉ (ከ3000 ፊደላት ያልበለጠ):",
+    enterStoryPrompt: "እባክዎ የማይገለጽ ታሪክዎን ከታች ይጻፉ (ከ3000 ፊደላት ያልበለጠ):",
+    questionSubmitted: "✅ እናመሰግናለን! የጤና ጥያቄዎ ደርሶናል። ዶክተር በቅርቡ ይመልስልዎታል።",
+    storySubmitted: "✅ ታሪክዎን ስላጋሩን እናመሰግናለን! በቡድናችን ተገምግሞ ይለጠፋል።",
+    textTooLong: "መልእክትዎ በጣም ረጅም ነው። እባክዎ ከ3000 ፊደላት በታች ያድርጉት።",
+    cancelled: "ተሰርዟል። ወደ ዋናው ማውጫ በመመለስ ላይ...",
+  },
+};
+
+export function t(lang: string | undefined | null) {
+  const l = (lang === "am" ? "am" : "en") as SupportedLanguage;
+  return translations[l];
+}

@@ -21,6 +21,8 @@ export async function POST(request: Request) {
       formData.get("assessment_id") ?? ""
     ).trim()
 
+    const prompt_am =
+      String(formData.get("prompt_am") ?? "").trim()
     const prompt = String(
       formData.get("prompt") ?? ""
     ).trim()
@@ -48,7 +50,16 @@ export async function POST(request: Request) {
     if (!prompt) {
       return NextResponse.json(
         {
-          error: "Question text is required.",
+          error: "Question text (English) is required.",
+        },
+        { status: 400 }
+      )
+    }
+
+    if (!prompt_am) {
+      return NextResponse.json(
+        {
+          error: "Question text (Amharic) is required.",
         },
         { status: 400 }
       )
@@ -135,6 +146,7 @@ export async function POST(request: Request) {
       data: {
         assessment_id: assessmentId,
         prompt,
+        prompt_am,
         type: type as
           | "SINGLE_CHOICE"
           | "MULTIPLE_CHOICE"
@@ -152,10 +164,7 @@ export async function POST(request: Request) {
       303
     )
   } catch (error) {
-    console.error(
-      "QUESTION CREATION ERROR:",
-      error
-    )
+    console.error("QUESTION CREATION ERROR:", error)
 
     return NextResponse.json(
       {

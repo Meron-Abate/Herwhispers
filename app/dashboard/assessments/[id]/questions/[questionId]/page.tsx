@@ -86,6 +86,17 @@ export default async function QuestionDetailPage({
             {question.prompt}
           </h2>
 
+          {question.prompt_am && (
+            <div className="mt-3 rounded-lg border border-slate-100 bg-slate-50 p-3">
+              <span className="mb-1 block text-xs font-medium text-slate-400">
+                Amharic / አማርኛ
+              </span>
+              <p className="text-sm font-medium text-slate-700">
+                {question.prompt_am}
+              </p>
+            </div>
+          )}
+
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
 
             <div className="rounded-lg bg-gray-50 p-4">
@@ -164,6 +175,12 @@ export default async function QuestionDetailPage({
                     <p className="font-medium text-gray-900">
                       {option.label}
                     </p>
+
+                    {option.label_am && (
+                      <p className="text-sm text-slate-500">
+                        {option.label_am}
+                      </p>
+                    )}
 
                     <p className="mt-1 text-xs text-gray-500">
                       Score: {option.score_weight}

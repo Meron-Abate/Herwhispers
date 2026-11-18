@@ -61,20 +61,21 @@ export default async function EditQuestionPage({
           </h1>
 
           <p className="mt-2 text-sm text-gray-600">
-            Update the question text, question type, or required status.
+            Update the question text, Amharic translation, question type, or required status.
           </p>
         </div>
 
-<EditQuestionForm
-  assessmentId={id}
-  question={{
-    id: question.id,
-    prompt: question.prompt,
-    type: question.type,
-    is_required: question.is_required,
-    order_index: question.order_index,
-  }}
-/>
+        <EditQuestionForm
+          assessmentId={id}
+          question={{
+            id: question.id,
+            prompt: question.prompt,
+            prompt_am: question.prompt_am,
+            type: question.type,
+            is_required: question.is_required,
+            order_index: question.order_index,
+          }}
+        />
 
         {question.type !== "NUMBER" && (
           <OptionsEditor
@@ -83,6 +84,7 @@ export default async function EditQuestionPage({
             options={question.answer_options.map((option) => ({
               id: option.id,
               label: option.label,
+              label_am: option.label_am,
               score_weight: option.score_weight,
               is_disqualifier: option.is_disqualifier,
             }))}

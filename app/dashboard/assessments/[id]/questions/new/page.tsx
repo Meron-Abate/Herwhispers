@@ -1,4 +1,3 @@
-
 import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
 import { prisma } from "@/lib/prisma"
@@ -20,6 +19,7 @@ async function createQuestion(formData: FormData) {
 
   const assessmentId = String(formData.get("assessmentId") || "")
   const prompt = String(formData.get("prompt") || "").trim()
+  const promptAm = String(formData.get("prompt_am") || "").trim()
   const type = String(formData.get("type") || "SINGLE_CHOICE")
   const isRequired = formData.get("isRequired") === "on"
 
@@ -28,7 +28,11 @@ async function createQuestion(formData: FormData) {
   }
 
   if (!prompt) {
-    throw new Error("Question text is required.")
+    throw new Error("Question text (English) is required.")
+  }
+
+  if (!promptAm) {
+    throw new Error("Question text (Amharic) is required.")
   }
 
   if (
@@ -70,6 +74,7 @@ async function createQuestion(formData: FormData) {
     data: {
       assessment_id: assessmentId,
       prompt,
+      prompt_am: promptAm,
       type,
       order_index: nextOrderIndex,
       is_required: isRequired,
@@ -152,25 +157,50 @@ export default async function NewQuestionPage({
 
             <div className="space-y-7 p-6 md:p-8">
 
-              {/* Question */}
+              {/* Question (English) */}
               <div>
                 <label
                   htmlFor="prompt"
                   className="block text-sm font-bold text-slate-800"
                 >
-                  Question
+                  Question (English)
+                  <span className="ml-1 text-red-500">*</span>
                 </label>
 
                 <p className="mt-1 text-sm text-slate-500">
-                  Write the question exactly as the student should see it.
+                  Write the question exactly as the student should see it in English.
                 </p>
 
                 <textarea
                   id="prompt"
                   name="prompt"
-                  rows={4}
+                  rows={3}
                   required
                   placeholder="Example: What is your current level of study?"
+                  className="mt-3 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-400 focus:ring-2 focus:ring-slate-100"
+                />
+              </div>
+
+              {/* Question (Amharic) */}
+              <div>
+                <label
+                  htmlFor="prompt_am"
+                  className="block text-sm font-bold text-slate-800"
+                >
+                  Question (Amharic / አማርኛ)
+                  <span className="ml-1 text-red-500">*</span>
+                </label>
+
+                <p className="mt-1 text-sm text-slate-500">
+                  Required. Students who select Amharic will see this wording.
+                </p>
+
+                <textarea
+                  id="prompt_am"
+                  name="prompt_am"
+                  rows={3}
+                  required
+                  placeholder="ምሳሌ፡ አሁን በምን የትምህርት ደረጃ ላይ ይገኛሉ?"
                   className="mt-3 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-400 focus:ring-2 focus:ring-slate-100"
                 />
               </div>
@@ -238,7 +268,7 @@ export default async function NewQuestionPage({
 
                 <p className="mt-1 text-sm leading-6 text-blue-700">
                   For Single Choice and Multiple Choice questions, you can add
-                  the answer options after creating the question.
+                  the answer options (in both English and Amharic) after creating the question.
                 </p>
               </div>
             </div>
@@ -266,4 +296,3 @@ export default async function NewQuestionPage({
     </div>
   )
 }
-

@@ -35,13 +35,28 @@ export async function PUT(
     const body = await request.json()
 
     const prompt = String(body.prompt ?? "").trim()
+    const prompt_am =
+      body.prompt_am !== undefined
+        ? String(body.prompt_am ?? "").trim()
+        : undefined
     const type = String(body.type ?? "").trim()
     const isRequired = Boolean(body.isRequired)
 
     if (!prompt) {
       return NextResponse.json(
         {
-          error: "Question prompt is required.",
+          error: "Question prompt (English) is required.",
+        },
+        {
+          status: 400,
+        }
+      )
+    }
+
+    if (prompt_am !== undefined && !prompt_am) {
+      return NextResponse.json(
+        {
+          error: "Question prompt (Amharic) is required.",
         },
         {
           status: 400,
@@ -85,6 +100,7 @@ export async function PUT(
       },
       data: {
         prompt,
+        ...(prompt_am !== undefined ? { prompt_am } : {}),
         type: type as
           | "SINGLE_CHOICE"
           | "MULTIPLE_CHOICE"

@@ -6,6 +6,7 @@ import { useState } from "react"
 type QuestionData = {
   id: string
   prompt: string
+  prompt_am?: string | null
   type: "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "NUMBER"
   is_required: boolean
   order_index: number
@@ -19,6 +20,7 @@ export default function EditQuestionForm({
   assessmentId: string
 }) {
   const [prompt, setPrompt] = useState(question.prompt)
+  const [promptAm, setPromptAm] = useState(question.prompt_am ?? "")
   const [type, setType] = useState(question.type)
   const [isRequired, setIsRequired] = useState(question.is_required)
   const [saving, setSaving] = useState(false)
@@ -28,6 +30,16 @@ export default function EditQuestionForm({
     event: React.FormEvent<HTMLFormElement>
   ) {
     event.preventDefault()
+
+    if (!prompt.trim()) {
+      setError("Question (English) is required.")
+      return
+    }
+
+    if (!promptAm.trim()) {
+      setError("Question (Amharic / አማርኛ) is required.")
+      return
+    }
 
     setSaving(true)
     setError("")
@@ -41,7 +53,8 @@ export default function EditQuestionForm({
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            prompt,
+            prompt: prompt.trim(),
+            prompt_am: promptAm.trim(),
             type,
             isRequired,
           }),
@@ -73,17 +86,42 @@ export default function EditQuestionForm({
             htmlFor="prompt"
             className="mb-2 block text-sm font-medium text-gray-900"
           >
-            Question
+            Question (English)
+            <span className="ml-1 text-red-500">*</span>
           </label>
 
           <textarea
             id="prompt"
             value={prompt}
             onChange={(event) => setPrompt(event.target.value)}
-            rows={4}
+            rows={3}
             required
+            placeholder="Enter question in English..."
             className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-gray-900 focus:ring-1 focus:ring-gray-900"
           />
+        </div>
+
+        <div>
+          <label
+            htmlFor="promptAm"
+            className="mb-2 block text-sm font-medium text-gray-900"
+          >
+            Question (Amharic / አማርኛ)
+            <span className="ml-1 text-red-500">*</span>
+          </label>
+
+          <textarea
+            id="promptAm"
+            value={promptAm}
+            onChange={(event) => setPromptAm(event.target.value)}
+            rows={3}
+            required
+            placeholder="ጥያቄውን በአማርኛ እዚህ ያስገቡ..."
+            className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-gray-900 focus:ring-1 focus:ring-gray-900"
+          />
+          <p className="mt-1 text-xs text-gray-500">
+            Required. Students who select Amharic will see this wording.
+          </p>
         </div>
 
         <div>

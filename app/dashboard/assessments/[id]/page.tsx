@@ -130,9 +130,21 @@ export default async function AssessmentPage({
                 {assessment.title}
               </h1>
 
+              {assessment.title_am && (
+                <p className="mt-1 text-lg font-medium text-slate-600">
+                  {assessment.title_am}
+                </p>
+              )}
+
               {assessment.description && (
                 <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-500 md:text-base">
                   {assessment.description}
+                </p>
+              )}
+
+              {assessment.description_am && (
+                <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-400 md:text-base">
+                  {assessment.description_am}
                 </p>
               )}
 
@@ -344,6 +356,12 @@ export default async function AssessmentPage({
                           {question.prompt}
                         </h3>
 
+                        {question.prompt_am && (
+                          <p className="mt-1 text-sm text-slate-500">
+                            {question.prompt_am}
+                          </p>
+                        )}
+
                         <div className="mt-2 flex flex-wrap items-center gap-2">
 
                           <span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
@@ -405,9 +423,16 @@ export default async function AssessmentPage({
                                 <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-500">
                                   •
                                 </div>
-                                <span className="truncate text-sm font-medium text-slate-700">
-                                  {option.label}
-                                </span>
+                                <div className="min-w-0">
+                                  <span className="truncate text-sm font-medium text-slate-700 block">
+                                    {option.label}
+                                  </span>
+                                  {option.label_am && (
+                                    <span className="truncate text-xs text-slate-400 block">
+                                      {option.label_am}
+                                    </span>
+                                  )}
+                                </div>
                                 {option.is_disqualifier && (
                                   <span className="shrink-0 rounded-full bg-red-50 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-red-600">
                                     Disqualifier

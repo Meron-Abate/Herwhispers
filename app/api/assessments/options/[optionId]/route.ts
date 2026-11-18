@@ -28,12 +28,25 @@ export async function PUT(
     const body = await request.json()
 
     const label = String(body.label ?? "").trim()
-    const scoreWeight = Number(body.scoreWeight)
-    const isDisqualifier = Boolean(body.isDisqualifier)
+    const label_am =
+      body.label_am !== undefined
+        ? String(body.label_am ?? "").trim()
+        : body.labelAm !== undefined
+        ? String(body.labelAm ?? "").trim()
+        : undefined
+    const scoreWeight = Number(body.scoreWeight ?? body.score_weight)
+    const isDisqualifier = Boolean(body.isDisqualifier ?? body.is_disqualifier)
 
     if (!label) {
       return NextResponse.json(
-        { error: "Answer label is required." },
+        { error: "Answer label (English) is required." },
+        { status: 400 }
+      )
+    }
+
+    if (label_am !== undefined && !label_am) {
+      return NextResponse.json(
+        { error: "Answer label (Amharic) is required." },
         { status: 400 }
       )
     }
@@ -51,6 +64,7 @@ export async function PUT(
       },
       data: {
         label,
+        ...(label_am !== undefined ? { label_am } : {}),
         score_weight: scoreWeight,
         is_disqualifier: isDisqualifier,
       },

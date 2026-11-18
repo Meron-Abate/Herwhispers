@@ -1,10 +1,20 @@
 import { InlineKeyboard } from "grammy";
+import { t } from "../i18n";
 
-export function mainMenuKeyboard() {
+export function mainMenuKeyboard(lang: string = "en") {
+  const tr = t(lang);
   return new InlineKeyboard()
-    .text(" Doctor / Health Question", "doctor_question")
+    .text(tr.btnDoctor, "doctor_question")
     .row()
-    .text(" Share Anonymous Story", "anonymous_story")
+    .text(tr.btnStory, "anonymous_story")
     .row()
-    .text(" Get Pad Support", "get_pad_support");
+    .text(tr.btnPadSupport, "get_pad_support")
+    .row()
+    .text(tr.btnChangeLanguage, "change_language");
+}
+
+export function languageKeyboard() {
+  return new InlineKeyboard()
+    .text("🇬🇧 English", "set_lang:en")
+    .text("🇪🇹 አማርኛ", "set_lang:am");
 }

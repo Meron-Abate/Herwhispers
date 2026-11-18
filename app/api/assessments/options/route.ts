@@ -23,6 +23,9 @@ export async function POST(request: Request) {
       formData.get("label") ?? ""
     ).trim()
 
+    const labelAm =
+      String(formData.get("label_am") ?? "").trim()
+
     const scoreValue = String(
       formData.get("score_weight") ?? "0"
     ).trim()
@@ -42,7 +45,14 @@ export async function POST(request: Request) {
 
     if (!label) {
       return NextResponse.json(
-        { error: "Answer label is required." },
+        { error: "Answer label (English) is required." },
+        { status: 400 }
+      )
+    }
+
+    if (!labelAm) {
+      return NextResponse.json(
+        { error: "Answer label (Amharic) is required." },
         { status: 400 }
       )
     }
@@ -75,6 +85,7 @@ export async function POST(request: Request) {
       data: {
         question_id: questionId,
         label,
+        label_am: labelAm,
         score_weight: scoreWeight,
         is_disqualifier: isDisqualifier,
       },

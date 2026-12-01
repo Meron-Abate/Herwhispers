@@ -14,7 +14,7 @@ export type CategoryStock = {
   expected: number
   /** Stock already assigned to campaigns. */
   assigned: number
-  /** Delivered stock that no campaign has claimed yet. */
+  /** Delivered stock that no campaign has claimed yet. Negative when campaigns were given more than was delivered. */
   unassigned: number
 }
 
@@ -77,7 +77,7 @@ export async function getInventory(db: Prisma.TransactionClient = prisma) {
       delivered,
       expected,
       assigned,
-      unassigned: Math.max(delivered - assigned, 0),
+      unassigned: delivered - assigned,
     }
   })
 

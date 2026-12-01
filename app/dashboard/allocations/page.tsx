@@ -122,8 +122,8 @@ export default async function AllocationsPage() {
                       <td data-label="Given to participants" className="px-6 py-4 text-slate-600">
                         {row.allocated}
                       </td>
-                      <td data-label="Left" className="px-6 py-4 font-semibold text-slate-900">
-                        {Math.max(row.assigned - row.allocated, 0)}
+                      <td data-label="Left" className={`px-6 py-4 font-semibold ${row.assigned < row.allocated ? "text-rose-600" : "text-slate-900"}`}>
+                        {row.assigned - row.allocated}
                       </td>
                     </tr>
                   ))}

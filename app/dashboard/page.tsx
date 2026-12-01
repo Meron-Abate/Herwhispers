@@ -370,17 +370,14 @@ export default async function DashboardPage() {
             </p>
           ) : (
             <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[560px] text-sm">
+              <table className="w-full min-w-[480px] text-sm">
                 <thead>
                   <tr className="rounded-xl bg-slate-50 text-left text-slate-500">
                     <th className="px-4 py-3.5">Campaign</th>
-                    <th className="px-4 py-3.5">Period</th>
                     <th className="px-4 py-3.5">
                       Participants
                     </th>
-                    <th className="px-4 py-3.5">
-                      Products Distributed
-                    </th>
+                    <th className="px-4 py-3.5">Distributed</th>
                     <th className="px-4 py-3.5">Status</th>
                   </tr>
                 </thead>
@@ -391,15 +388,13 @@ export default async function DashboardPage() {
                         <Link
                           href={`/dashboard/campaigns/${campaign.id}/participants`}
                           title={campaign.name}
-                          className="block max-w-[16rem] truncate after:absolute after:inset-0 hover:text-violet-700 hover:underline"
+                          className="block max-w-[13rem] truncate after:absolute after:inset-0 hover:text-violet-700 hover:underline"
                         >
                           {campaign.name}
                         </Link>
-                      </td>
-                      <td className="whitespace-nowrap px-4 py-4 text-slate-500">
-                        {formatDate(campaign.registration_start)}
-                        {" – "}
-                        {formatDate(campaign.registration_end)}
+                        <span className="mt-0.5 block whitespace-nowrap text-xs font-normal text-slate-500">
+                          {formatDate(campaign.registration_start)} – {formatDate(campaign.registration_end)}
+                        </span>
                       </td>
                       <td className="px-4 py-4 text-slate-700">
                         {campaign._count.participants.toLocaleString()}

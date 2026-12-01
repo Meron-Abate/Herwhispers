@@ -42,6 +42,15 @@ export async function createRule(
     return { error: "Minimum score cannot be greater than maximum score." }
   }
 
+  // Rules are checked in priority order, so two rules with the same
+  // priority would make the result depend on database order.
+  const clash = await prisma.eligibility_rules
+    .findFirst({ where: { assessment_id: assessmentId, priority } })
+    .catch(() => null)
+  if (clash) {
+    return { error: `Rule "${clash.name}" already has priority ${priority}. Choose a different number.` }
+  }
+
   const failed = await save(() =>
     prisma.eligibility_rules.create({
       data: {
@@ -59,6 +68,20 @@ export async function createRule(
 
   revalidatePath(`/dashboard/assessments/${assessmentId}`)
   redirect(`/dashboard/assessments/${assessmentId}`)
+}
+
+export async function deleteRule(
+  _prev: FormState,
+  formData: FormData
+): Promise<FormState> {
+  await requireAdmin()
+
+  const id = text(formData, "id")
+  const failed = await save(() => prisma.eligibility_rules.delete({ where: { id } }))
+  if (failed) return failed
+
+  revalidatePath("/dashboard/assessments", "layout")
+  return {}
 }
 
 /** Adds an answer option. Redirects to the assessment when the form sends redirect=1. */

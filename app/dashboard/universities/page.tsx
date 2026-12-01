@@ -33,7 +33,7 @@ export default async function UniversitiesPage() {
         </Link>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+      <div className="card overflow-x-auto">
         <table className="w-full">
           <thead>
             <tr>

@@ -41,21 +41,21 @@ export default async function ParticipantsPage() {
         />
 
         <div className="flex gap-3">
-          <div className="rounded-2xl border border-slate-200/70 bg-white px-5 py-3 shadow-sm">
+          <div className="card px-5 py-3">
             <p className="text-xs font-medium text-slate-500">Total</p>
             <p className="text-xl font-bold text-slate-900">
               {participants.length}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200/70 bg-white px-5 py-3 shadow-sm">
+          <div className="card px-5 py-3">
             <p className="text-xs font-medium text-slate-500">Verified</p>
             <p className="text-xl font-bold text-emerald-600">{verified}</p>
           </div>
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+      <div className="card overflow-x-auto">
         <table className="w-full">
           <thead>
             <tr>

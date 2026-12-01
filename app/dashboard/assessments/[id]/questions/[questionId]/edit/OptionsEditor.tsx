@@ -354,7 +354,7 @@ export default function OptionsEditor({
   options: OptionData[]
 }) {
   return (
-    <div className="mt-6 rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm">
+    <div className="card mt-6 p-6">
       <h2 className="text-lg font-semibold text-slate-900">Answer options</h2>
 
       <p className="mt-1 mb-5 text-sm text-slate-500">

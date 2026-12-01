@@ -29,7 +29,7 @@ export default async function PartnersPage() {
         </Link>
       </div>
 
-      <div className="rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+      <div className="card">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>

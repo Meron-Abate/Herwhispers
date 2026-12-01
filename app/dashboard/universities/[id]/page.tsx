@@ -81,7 +81,7 @@ export default async function UniversityDetailPage({
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-xl border bg-white p-6 shadow-sm">
+        <div className="card p-6">
           <h2 className="mb-4 text-sm font-semibold text-slate-900">
             Details
           </h2>
@@ -111,7 +111,7 @@ export default async function UniversityDetailPage({
           </div>
         </div>
 
-        <div className="rounded-xl border bg-white p-6 shadow-sm">
+        <div className="card p-6">
           <h2 className="mb-4 text-sm font-semibold text-slate-900">
             Students
           </h2>
@@ -125,7 +125,7 @@ export default async function UniversityDetailPage({
           </p>
         </div>
 
-        <div className="rounded-xl border bg-white p-6 shadow-sm">
+        <div className="card p-6">
           <h2 className="mb-4 text-sm font-semibold text-slate-900">
             Linked Assessments
           </h2>
@@ -149,7 +149,7 @@ export default async function UniversityDetailPage({
         </div>
       </div>
 
-      <div className="mt-4 rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+      <div className="card mt-4">
         <div className="border-b px-6 py-4">
           <h2 className="text-sm font-semibold text-slate-900">
             Enrolled Students

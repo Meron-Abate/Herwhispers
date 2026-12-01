@@ -28,7 +28,7 @@ export default function AssignStockForm({
   return (
     <form
       action={formAction}
-      className="rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm"
+      className="card p-6"
     >
       <h2 className="text-lg font-semibold text-slate-900">
         Assign stock to a campaign

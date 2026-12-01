@@ -30,7 +30,7 @@ export default function CampaignForm({
   return (
     <form
       action={formAction}
-      className="space-y-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+      className="card space-y-5 p-6"
     >
       {/* Campaign Name */}
       <div>

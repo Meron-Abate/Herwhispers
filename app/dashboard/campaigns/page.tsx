@@ -46,7 +46,7 @@ created_at: "desc",
         </Link>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+      <div className="card overflow-x-auto">
         <table className="w-full min-w-[1100px] text-left text-sm">
           <thead>
             <tr>

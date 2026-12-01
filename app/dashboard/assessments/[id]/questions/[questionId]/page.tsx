@@ -77,7 +77,7 @@ export default async function QuestionDetailPage({
         </div>
 
         {/* Question */}
-        <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="card mb-6 p-6">
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
             Question
           </p>
@@ -133,7 +133,7 @@ export default async function QuestionDetailPage({
         </div>
 
         {/* Options */}
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="card p-6">
 
           <div className="mb-6 flex items-center justify-between">
             <div>

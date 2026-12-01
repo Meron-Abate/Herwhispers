@@ -57,7 +57,7 @@ export default async function InventoryPage() {
         {categories.map((stock) => (
           <div
             key={stock.category}
-            className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm"
+            className="card p-5"
           >
             <CategoryBadge category={stock.category} />
 
@@ -96,7 +96,7 @@ export default async function InventoryPage() {
       </p>
 
       {/* Campaign assignments */}
-      <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+      <div className="card mt-6 overflow-x-auto">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-4">
           <div>
             <h2 className="text-lg font-semibold text-slate-900">
@@ -165,7 +165,7 @@ export default async function InventoryPage() {
       </div>
 
       {/* Products */}
-      <div className="mt-6 rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+      <div className="card mt-6">
         <div className="border-b border-slate-100 px-6 py-4">
           <h2 className="text-lg font-semibold text-slate-900">Products</h2>
           <p className="mt-1 text-sm text-slate-500">

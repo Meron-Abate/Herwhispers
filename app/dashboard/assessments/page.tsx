@@ -64,7 +64,7 @@ export default async function AssessmentsPage() {
       </div>
 
       {/* Table */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+      <div className="card overflow-hidden">
         {assessments.length === 0 ? (
           <div className="p-8 text-center">
             <h2 className="text-lg font-semibold text-slate-900">

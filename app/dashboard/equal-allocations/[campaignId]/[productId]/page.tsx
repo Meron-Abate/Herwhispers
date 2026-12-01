@@ -71,7 +71,7 @@ export default async function EqualAllocationPage({
         </Link>
       </div>
 
-      <div className="rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+      <div className="card">
         <div className="border-b p-6">
           <h2 className="text-xl font-semibold text-slate-900">
             Equal Allocation

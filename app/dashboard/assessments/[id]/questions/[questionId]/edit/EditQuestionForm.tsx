@@ -79,7 +79,7 @@ export default function EditQuestionForm({
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div className="card p-6">
       <form onSubmit={handleSubmit} className="space-y-6">
         <div>
           <label

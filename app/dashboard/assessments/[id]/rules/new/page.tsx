@@ -88,7 +88,7 @@ export default async function NewRulePage({
           <form
             action="/api/assessments/rules"
             method="POST"
-            className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+            className="card overflow-hidden"
           >
 
             <input

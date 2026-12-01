@@ -28,21 +28,21 @@ export default async function StudentsPage() {
         </div>
 
         <div className="flex gap-3">
-          <div className="rounded-2xl border border-slate-200/70 bg-white px-5 py-3 shadow-sm">
+          <div className="card px-5 py-3">
             <p className="text-xs font-medium text-slate-500">All students</p>
             <p className="text-xl font-bold text-slate-900">
               {students.length}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200/70 bg-white px-5 py-3 shadow-sm">
+          <div className="card px-5 py-3">
             <p className="text-xs font-medium text-slate-500">Participants</p>
             <p className="text-xl font-bold text-emerald-600">
               {students.filter((student) => student.participants.length > 0).length}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200/70 bg-white px-5 py-3 shadow-sm">
+          <div className="card px-5 py-3">
             <p className="text-xs font-medium text-slate-500">Not verified</p>
             <p className="text-xl font-bold text-amber-600">
               {students.filter((student) => student.participants.length === 0).length}
@@ -51,7 +51,7 @@ export default async function StudentsPage() {
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+      <div className="card overflow-x-auto">
         <table className="w-full min-w-[980px]">
           <thead>
             <tr>

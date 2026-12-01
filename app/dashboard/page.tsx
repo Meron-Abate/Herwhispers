@@ -188,7 +188,7 @@ export default async function DashboardPage() {
 
       {/* Campaign row */}
       <div className="mt-4 grid gap-4 xl:grid-cols-5">
-        <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm xl:col-span-3">
+        <div className="card p-6 xl:col-span-3">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold text-slate-900">
               Current Campaign
@@ -284,7 +284,7 @@ export default async function DashboardPage() {
         </div>
 
         {/* Donut */}
-        <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm xl:col-span-2">
+        <div className="card p-6 xl:col-span-2">
           <h2 className="text-lg font-bold text-slate-900">
             Secured vs. Distributed
           </h2>
@@ -358,7 +358,7 @@ export default async function DashboardPage() {
 
       {/* Bottom row */}
       <div className="mt-4 grid gap-4 xl:grid-cols-3">
-        <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm xl:col-span-2">
+        <div className="card p-6 xl:col-span-2">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold text-slate-900">
               Recent Campaigns
@@ -435,7 +435,7 @@ export default async function DashboardPage() {
           )}
         </div>
 
-        <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+        <div className="card p-6">
           <h2 className="text-lg font-bold text-slate-900">
             Quick Actions
           </h2>

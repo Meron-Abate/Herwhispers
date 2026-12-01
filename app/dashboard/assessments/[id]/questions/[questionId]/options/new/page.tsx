@@ -79,7 +79,7 @@ export default async function NewOptionPage({
 
         {/* Question Context */}
 
-        <div className="mt-8 max-w-3xl rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="card mt-8 max-w-3xl p-5">
 
           <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
             Question
@@ -114,7 +114,7 @@ export default async function NewOptionPage({
           <form
             action="/api/assessments/options"
             method="POST"
-            className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+            className="card overflow-hidden"
           >
 
             <input

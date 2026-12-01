@@ -182,7 +182,7 @@ export function VerificationScanner() {
   const isEligible = p?.assessment?.result === "ELIGIBLE"
 
   return (
-    <div className="mb-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div className="card mb-8 p-6">
       <div className="max-w-3xl">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -337,13 +337,13 @@ export function VerificationScanner() {
             </div>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
-              <div className="rounded-lg bg-white p-4 shadow-sm border border-slate-100">
+              <div className="card p-4">
                 <span className="text-xs text-slate-500">Campaign</span>
                 <p className="mt-1 font-semibold text-slate-800">{p.campaign.name}</p>
                 <span className="text-xs text-emerald-600 font-medium">{p.campaign.status}</span>
               </div>
 
-              <div className="rounded-lg bg-white p-4 shadow-sm border border-slate-100">
+              <div className="card p-4">
                 <span className="text-xs text-slate-500">Assessment Score</span>
                 <p className="mt-1 text-xl font-bold text-slate-800">
                   {p.assessment?.total_score ?? "N/A"} pts
@@ -353,7 +353,7 @@ export function VerificationScanner() {
                 </span>
               </div>
 
-              <div className="rounded-lg bg-white p-4 shadow-sm border border-slate-100">
+              <div className="card p-4">
                 <span className="text-xs text-slate-500">QR Code Status</span>
                 <p className="mt-1 font-semibold text-slate-800">
                   {p.qrCode?.revoked_at ? "Revoked" : "Active & Verified"}

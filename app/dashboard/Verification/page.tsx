@@ -48,7 +48,7 @@ export default async function VerificationPage() {
             return (
               <div
                 key={participant.id}
-                className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm flex flex-col justify-between"
+                className="card p-6 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between">

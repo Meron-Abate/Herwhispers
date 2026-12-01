@@ -165,7 +165,7 @@ export default async function AllocationDetailPage({
 
         {/* Summary */}
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="card p-5">
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Allocated quantity
             </p>
@@ -179,7 +179,7 @@ export default async function AllocationDetailPage({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="card p-5">
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Status
             </p>
@@ -189,7 +189,7 @@ export default async function AllocationDetailPage({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="card p-5">
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Created
             </p>
@@ -199,7 +199,7 @@ export default async function AllocationDetailPage({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="card p-5">
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Confirmed
             </p>
@@ -215,7 +215,7 @@ export default async function AllocationDetailPage({
         {/* Details */}
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
           {/* Participant */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <section className="card p-6">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-lg font-bold text-slate-900">
                 Participant
@@ -283,7 +283,7 @@ export default async function AllocationDetailPage({
 
           {/* Campaign + product */}
           <div className="space-y-6">
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <section className="card p-6">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-lg font-bold text-slate-900">
                   Campaign
@@ -331,7 +331,7 @@ export default async function AllocationDetailPage({
               </dl>
             </section>
 
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <section className="card p-6">
               <h2 className="text-lg font-bold text-slate-900">
                 Product
               </h2>
@@ -364,7 +364,7 @@ export default async function AllocationDetailPage({
         </div>
 
         {/* Distribution */}
-        <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="card mt-6 p-6">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-bold text-slate-900">
               Distribution

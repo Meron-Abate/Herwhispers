@@ -49,7 +49,7 @@ function Card({
   children: React.ReactNode
 }) {
   return (
-    <div className="rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm">
+    <div className="card p-6">
       <h2 className="mb-4 text-sm font-semibold text-slate-900">{title}</h2>
       {children}
     </div>
@@ -178,7 +178,7 @@ export default async function ParticipantDetailPage({
         </Card>
       </div>
 
-      <div className="mt-4 overflow-x-auto rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+      <div className="card mt-4 overflow-x-auto">
         <div className="border-b border-slate-100 px-6 py-4">
           <h2 className="text-sm font-semibold text-slate-900">Allocations</h2>
         </div>
@@ -240,7 +240,7 @@ export default async function ParticipantDetailPage({
         )}
       </div>
 
-      <div className="mt-4 overflow-x-auto rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+      <div className="card mt-4 overflow-x-auto">
         <div className="border-b border-slate-100 px-6 py-4">
           <h2 className="text-sm font-semibold text-slate-900">
             Distributions

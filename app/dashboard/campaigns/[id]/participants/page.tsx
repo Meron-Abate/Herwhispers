@@ -91,7 +91,7 @@ export default async function CampaignParticipantsPage({
         {/* Stats */}
         <div className="mt-8 grid gap-4 sm:grid-cols-3">
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="card p-5">
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Participants
             </p>
@@ -101,7 +101,7 @@ export default async function CampaignParticipantsPage({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="card p-5">
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Allocated
             </p>
@@ -117,7 +117,7 @@ export default async function CampaignParticipantsPage({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="card p-5">
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Supported
             </p>
@@ -136,7 +136,7 @@ export default async function CampaignParticipantsPage({
         </div>
 
         {/* Table */}
-        <div className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="card mt-8 overflow-hidden">
 
           <div className="border-b border-slate-200 px-6 py-5">
             <h2 className="text-lg font-bold text-slate-900">

@@ -51,7 +51,7 @@ export default async function HealthPage() {
         Questions ({questions.length})
       </h2>
 
-      <div className="overflow-x-auto rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+      <div className="card overflow-x-auto">
         <table className="w-full">
           <thead>
             <tr>
@@ -165,7 +165,7 @@ export default async function HealthPage() {
 
       <form
         action={createDoctor}
-        className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border bg-white p-4 shadow-sm"
+        className="card mb-4 flex flex-wrap items-end gap-3 p-4"
       >
         <label className="text-sm">
           <span className="mb-1 block text-slate-600">Name</span>
@@ -216,7 +216,7 @@ export default async function HealthPage() {
         the bot first.
       </p>
 
-      <div className="overflow-x-auto rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+      <div className="card overflow-x-auto">
         <table className="w-full">
           <thead>
             <tr>
@@ -300,7 +300,7 @@ export default async function HealthPage() {
         {stories.map((story) => (
           <div
             key={story.id}
-            className="flex flex-col justify-between rounded-xl border bg-white p-5 shadow-sm"
+            className="card flex flex-col justify-between p-5"
           >
             <div>
               <div className="flex items-center justify-between gap-2">

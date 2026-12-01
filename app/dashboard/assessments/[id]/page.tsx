@@ -171,7 +171,7 @@ export default async function AssessmentPage({
 
         <div className="mb-8 grid gap-4 sm:grid-cols-3">
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+          <div className="card p-5 transition hover:shadow-md">
 
             <div className="flex items-center justify-between">
 
@@ -198,7 +198,7 @@ export default async function AssessmentPage({
           </div>
 
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+          <div className="card p-5 transition hover:shadow-md">
 
             <div className="flex items-center justify-between">
 
@@ -225,7 +225,7 @@ export default async function AssessmentPage({
           </div>
 
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+          <div className="card p-5 transition hover:shadow-md">
 
             <div className="flex items-center justify-between">
 
@@ -258,7 +258,7 @@ export default async function AssessmentPage({
         {/* QUESTIONS */}
         {/* ========================================= */}
 
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section className="card overflow-hidden">
 
           {/* Section Header */}
 
@@ -481,7 +481,7 @@ export default async function AssessmentPage({
         {/* ELIGIBILITY RULES */}
         {/* ========================================= */}
 
-        <section className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section className="card mt-8 overflow-hidden">
 
           {/* Header */}
 

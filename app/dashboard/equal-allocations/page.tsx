@@ -59,7 +59,7 @@ export default async function EqualAllocationIndexPage() {
           </p>
         </div>
 
-        <div className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="card mt-8 overflow-hidden">
           <div className="border-b border-slate-200 px-6 py-5">
             <h2 className="text-lg font-bold text-slate-900">
               Campaign Products

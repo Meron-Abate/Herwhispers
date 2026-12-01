@@ -58,7 +58,7 @@ export default async function EditStudentPage({
 
       <form
         action={updateStudent}
-        className="space-y-6 rounded-xl border bg-white p-6 shadow-sm"
+        className="card space-y-6 p-6"
       >
         <input type="hidden" name="id" value={student.id} />
 

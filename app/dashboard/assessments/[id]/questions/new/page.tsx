@@ -147,7 +147,7 @@ export default async function NewQuestionPage({
         <div className="max-w-3xl">
           <form
             action={createQuestion}
-            className="rounded-2xl border border-slate-200 bg-white shadow-sm"
+            className="card"
           >
             <input
               type="hidden"

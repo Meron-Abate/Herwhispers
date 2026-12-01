@@ -4,9 +4,16 @@ import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 import { SESSION_COOKIE, SESSION_DAYS, createSession, isPasswordCorrect } from "@/lib/auth"
 
-/* Only same-site paths, so ?next= can't send someone to another site. */
-const safeNext = (next: unknown) =>
-  typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard"
+/* Only same-site paths, so ?next= can't send someone to another site.
+   Parsing (not prefix checks) also catches "/\\evil.com" and tab tricks. */
+function safeNext(next: unknown) {
+  const base = "http://local.invalid"
+  try {
+    const url = new URL(String(next ?? ""), base)
+    if (url.origin === base) return url.pathname + url.search
+  } catch {}
+  return "/dashboard"
+}
 
 export async function login(formData: FormData) {
   const next = safeNext(formData.get("next"))

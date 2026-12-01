@@ -115,51 +115,53 @@ export default async function InventoryPage() {
           </Link>
         </div>
 
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-100 bg-slate-50/80">
-            <tr>
-              <th className={th}>Campaign</th>
-              <th className={th}>Category</th>
-              <th className={th}>Assigned</th>
-              <th className={th}>Given to participants</th>
-              <th className={th}>Left</th>
-            </tr>
-          </thead>
-
-          <tbody className="divide-y divide-slate-100">
-            {assignments.map((row) => (
-              <tr
-                key={row.campaignProductId}
-                className="transition hover:bg-violet-50/40"
-              >
-                <td className="px-6 py-4 font-medium text-slate-900">
-                  {row.campaignName}
-                </td>
-                <td className="px-6 py-4">
-                  <CategoryBadge category={row.category} />
-                </td>
-                <td className="px-6 py-4 font-semibold text-slate-900">
-                  {row.assigned.toLocaleString()}
-                </td>
-                <td className="px-6 py-4 text-slate-600">{row.allocated}</td>
-                <td className="px-6 py-4 font-semibold text-slate-900">
-                  {Math.max(row.assigned - row.allocated, 0)}
-                </td>
-              </tr>
-            ))}
-
-            {assignments.length === 0 && (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead>
               <tr>
-                <td
-                  colSpan={5}
-                  className="px-6 py-10 text-center text-sm text-slate-500"
-                >
-                  No campaign has been given any stock yet.
-                </td>
+                <th className={th}>Campaign</th>
+                <th className={th}>Category</th>
+                <th className={th}>Assigned</th>
+                <th className={th}>Given to participants</th>
+                <th className={th}>Left</th>
               </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+  
+            <tbody className="divide-y divide-slate-100">
+              {assignments.map((row) => (
+                <tr
+                  key={row.campaignProductId}
+                  className="transition hover:bg-violet-50/40"
+                >
+                  <td className="px-6 py-4 font-medium text-slate-900">
+                    {row.campaignName}
+                  </td>
+                  <td className="px-6 py-4">
+                    <CategoryBadge category={row.category} />
+                  </td>
+                  <td className="px-6 py-4 font-semibold text-slate-900">
+                    {row.assigned.toLocaleString()}
+                  </td>
+                  <td className="px-6 py-4 text-slate-600">{row.allocated}</td>
+                  <td className="px-6 py-4 font-semibold text-slate-900">
+                    {Math.max(row.assigned - row.allocated, 0)}
+                  </td>
+                </tr>
+              ))}
+  
+              {assignments.length === 0 && (
+                <tr>
+                  <td
+                    colSpan={5}
+                    className="px-6 py-10 text-center text-sm text-slate-500"
+                  >
+                    No campaign has been given any stock yet.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Products */}
@@ -174,7 +176,7 @@ export default async function InventoryPage() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-100 bg-slate-50/80">
+            <thead>
               <tr>
                 <th className={th}>Product</th>
                 <th className={th}>Category</th>

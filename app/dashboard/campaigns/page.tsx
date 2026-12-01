@@ -48,15 +48,15 @@ created_at: "desc",
 
       <div className="overflow-x-auto rounded-2xl border border-slate-200/70 bg-white shadow-sm">
         <table className="w-full min-w-[1100px] text-left text-sm">
-          <thead className="border-b border-slate-100 bg-slate-50/80">
+          <thead>
             <tr>
-              <th className="px-6 py-4 font-semibold text-slate-700">Campaign</th>
-              <th className="px-6 py-4 font-semibold text-slate-700">Assessment</th>
-              <th className="px-6 py-4 font-semibold text-slate-700">Registration</th>
-              <th className="px-6 py-4 font-semibold text-slate-700">Distribution Date</th>
-              <th className="px-6 py-4 font-semibold text-slate-700">Participants</th>
-              <th className="px-6 py-4 font-semibold text-slate-700">Status</th>
-              <th className="px-6 py-4 font-semibold text-slate-700">Action</th>
+              <th className="px-6 py-3.5">Campaign</th>
+              <th className="px-6 py-3.5">Assessment</th>
+              <th className="px-6 py-3.5">Registration</th>
+              <th className="px-6 py-3.5">Distribution Date</th>
+              <th className="px-6 py-3.5">Participants</th>
+              <th className="px-6 py-3.5">Status</th>
+              <th className="px-6 py-3.5">Action</th>
             </tr>
           </thead>
 

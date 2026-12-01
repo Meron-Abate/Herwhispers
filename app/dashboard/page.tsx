@@ -380,15 +380,15 @@ export default async function DashboardPage() {
               <table className="w-full min-w-[560px] text-sm">
                 <thead>
                   <tr className="rounded-xl bg-slate-50 text-left text-slate-500">
-                    <th className="px-4 py-3 font-medium">Campaign</th>
-                    <th className="px-4 py-3 font-medium">Period</th>
-                    <th className="px-4 py-3 font-medium">
+                    <th className="px-4 py-3.5">Campaign</th>
+                    <th className="px-4 py-3.5">Period</th>
+                    <th className="px-4 py-3.5">
                       Eligible Students
                     </th>
-                    <th className="px-4 py-3 font-medium">
+                    <th className="px-4 py-3.5">
                       Products Distributed
                     </th>
-                    <th className="px-4 py-3 font-medium">Status</th>
+                    <th className="px-4 py-3.5">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50">

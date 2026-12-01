@@ -53,37 +53,37 @@ export default async function StudentsPage() {
 
       <div className="overflow-x-auto rounded-2xl border border-slate-200/70 bg-white shadow-sm">
         <table className="w-full min-w-[980px]">
-          <thead className="border-b border-slate-100 bg-slate-50/80">
+          <thead>
             <tr>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Name
               </th>
 
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Telegram username
               </th>
 
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Phone
               </th>
 
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 University
               </th>
 
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Status
               </th>
 
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Registration
               </th>
 
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Created
               </th>
 
-              <th className="px-6 py-4 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5 text-right">
                 Actions
               </th>
             </tr>

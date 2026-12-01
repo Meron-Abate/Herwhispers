@@ -135,6 +135,23 @@ body {
     outline: 2px solid var(--color-violet-500);
     outline-offset: 2px;
   }
+  /* Let wide children (tables) scroll instead of stretching the grid. */
+  .grid > * {
+    min-width: 0;
+  }
+  thead {
+    border-bottom: 1px solid var(--color-slate-100);
+    background-color: rgb(248 250 252 / 0.8);
+  }
+  th {
+    text-align: left;
+    white-space: nowrap;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+    color: var(--color-slate-500);
+  }
   tbody tr {
     transition: background-color 0.15s;
   }

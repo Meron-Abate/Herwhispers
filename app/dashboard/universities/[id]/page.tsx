@@ -161,69 +161,71 @@ export default async function UniversityDetailPage({
             No students are enrolled at this university yet.
           </p>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-100 bg-slate-50/80">
-              <tr>
-                <th className="px-6 py-3 font-semibold text-slate-700">
-                  Name
-                </th>
-                <th className="px-6 py-3 font-semibold text-slate-700">
-                  Telegram
-                </th>
-                <th className="px-6 py-3 font-semibold text-slate-700">
-                  Phone
-                </th>
-                <th className="px-6 py-3 font-semibold text-slate-700">
-                  Status
-                </th>
-                <th className="px-6 py-3 font-semibold text-slate-700">
-                  Joined
-                </th>
-              </tr>
-            </thead>
-
-            <tbody className="divide-y divide-slate-100">
-              {university.students.map((student) => {
-                const fullName =
-                  [student.first_name, student.last_name]
-                    .filter(Boolean)
-                    .join(" ") || "Unnamed student"
-
-                return (
-                  <tr key={student.id} className="hover:bg-violet-50/40">
-                    <td className="px-6 py-3">
-                      <Link
-                        href={`/dashboard/students/${student.id}`}
-                        className="font-medium text-slate-900 hover:underline"
-                      >
-                        {fullName}
-                      </Link>
-                    </td>
-                    <td className="px-6 py-3 text-slate-700">
-                      {student.telegram_username
-                        ? `@${student.telegram_username}`
-                        : "—"}
-                    </td>
-                    <td className="px-6 py-3 text-slate-700">
-                      {student.phone ?? "—"}
-                    </td>
-                    <td className="px-6 py-3">
-                      <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
-                        {student.status}
-                      </span>
-                    </td>
-                    <td className="px-6 py-3 text-slate-500">
-                      {student.created_at.toLocaleDateString("en-GB", {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      })}
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr>
+                  <th className="px-6 py-3.5">
+                    Name
+                  </th>
+                  <th className="px-6 py-3.5">
+                    Telegram
+                  </th>
+                  <th className="px-6 py-3.5">
+                    Phone
+                  </th>
+                  <th className="px-6 py-3.5">
+                    Status
+                  </th>
+                  <th className="px-6 py-3.5">
+                    Joined
+                  </th>
+                </tr>
+              </thead>
+  
+              <tbody className="divide-y divide-slate-100">
+                {university.students.map((student) => {
+                  const fullName =
+                    [student.first_name, student.last_name]
+                      .filter(Boolean)
+                      .join(" ") || "Unnamed student"
+  
+                  return (
+                    <tr key={student.id} className="hover:bg-violet-50/40">
+                      <td className="px-6 py-3">
+                        <Link
+                          href={`/dashboard/students/${student.id}`}
+                          className="font-medium text-slate-900 hover:underline"
+                        >
+                          {fullName}
+                        </Link>
+                      </td>
+                      <td className="px-6 py-3 text-slate-700">
+                        {student.telegram_username
+                          ? `@${student.telegram_username}`
+                          : "—"}
+                      </td>
+                      <td className="px-6 py-3 text-slate-700">
+                        {student.phone ?? "—"}
+                      </td>
+                      <td className="px-6 py-3">
+                        <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
+                          {student.status}
+                        </span>
+                      </td>
+                      <td className="px-6 py-3 text-slate-500">
+                        {student.created_at.toLocaleDateString("en-GB", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </div>

@@ -53,21 +53,21 @@ export default async function HealthPage() {
 
       <div className="overflow-x-auto rounded-2xl border border-slate-200/70 bg-white shadow-sm">
         <table className="w-full">
-          <thead className="border-b border-slate-100 bg-slate-50/80">
+          <thead>
             <tr>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Question
               </th>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Category
               </th>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Status
               </th>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Doctor
               </th>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Date
               </th>
             </tr>
@@ -218,21 +218,21 @@ export default async function HealthPage() {
 
       <div className="overflow-x-auto rounded-2xl border border-slate-200/70 bg-white shadow-sm">
         <table className="w-full">
-          <thead className="border-b border-slate-100 bg-slate-50/80">
+          <thead>
             <tr>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Name
               </th>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Specialty
               </th>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Telegram ID
               </th>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Status
               </th>
-              <th className="px-6 py-3.5 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5 text-right">
                 Actions
               </th>
             </tr>

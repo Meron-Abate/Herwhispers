@@ -165,69 +165,71 @@ export default async function PartnerDetailPage({
             This partner has not made any contributions yet.
           </p>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-100 bg-slate-50/80">
-              <tr>
-                <th className="px-6 py-3 font-semibold text-slate-700">
-                  Category
-                </th>
-                <th className="px-6 py-3 font-semibold text-slate-700">
-                  Campaign
-                </th>
-                <th className="px-6 py-3 font-semibold text-slate-700">
-                  Quantity
-                </th>
-                <th className="px-6 py-3 font-semibold text-slate-700">
-                  Type
-                </th>
-                <th className="px-6 py-3 font-semibold text-slate-700">
-                  Delivery
-                </th>
-                <th className="px-6 py-3 font-semibold text-slate-700">
-                  Created
-                </th>
-              </tr>
-            </thead>
-
-            <tbody className="divide-y divide-slate-100">
-              {partner.partner_contributions.map((contribution) => (
-                <tr key={contribution.id} className="hover:bg-violet-50/40">
-                  <td className="px-6 py-3 font-medium text-slate-900">
-                    <CategoryBadge category={contribution.products.category} />
-                  </td>
-                  <td className="px-6 py-3 text-slate-700">
-                    {contribution.campaigns?.name ?? "Shared pool"}
-                  </td>
-                  <td className="px-6 py-3 text-slate-700">
-                    {contribution.quantity.toLocaleString()}
-                  </td>
-                  <td className="px-6 py-3 text-slate-700">
-                    {contribution.contribution_type.replaceAll("_", " ")}
-                  </td>
-                  <td className="px-6 py-3">
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-medium ${
-                        contribution.delivery_status === "DELIVERED"
-                          ? "bg-green-100 text-green-700"
-                          : contribution.delivery_status === "CANCELLED"
-                            ? "bg-red-100 text-red-700"
-                            : "bg-amber-100 text-amber-700"
-                      }`}
-                    >
-                      {contribution.delivery_status.replaceAll("_", " ")}
-                    </span>
-                  </td>
-                  <td className="px-6 py-3 text-slate-500">
-                    {contribution.created_at.toLocaleDateString("en-GB", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })}
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr>
+                  <th className="px-6 py-3.5">
+                    Category
+                  </th>
+                  <th className="px-6 py-3.5">
+                    Campaign
+                  </th>
+                  <th className="px-6 py-3.5">
+                    Quantity
+                  </th>
+                  <th className="px-6 py-3.5">
+                    Type
+                  </th>
+                  <th className="px-6 py-3.5">
+                    Delivery
+                  </th>
+                  <th className="px-6 py-3.5">
+                    Created
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+  
+              <tbody className="divide-y divide-slate-100">
+                {partner.partner_contributions.map((contribution) => (
+                  <tr key={contribution.id} className="hover:bg-violet-50/40">
+                    <td className="px-6 py-3 font-medium text-slate-900">
+                      <CategoryBadge category={contribution.products.category} />
+                    </td>
+                    <td className="px-6 py-3 text-slate-700">
+                      {contribution.campaigns?.name ?? "Shared pool"}
+                    </td>
+                    <td className="px-6 py-3 text-slate-700">
+                      {contribution.quantity.toLocaleString()}
+                    </td>
+                    <td className="px-6 py-3 text-slate-700">
+                      {contribution.contribution_type.replaceAll("_", " ")}
+                    </td>
+                    <td className="px-6 py-3">
+                      <span
+                        className={`rounded-full px-3 py-1 text-xs font-medium ${
+                          contribution.delivery_status === "DELIVERED"
+                            ? "bg-green-100 text-green-700"
+                            : contribution.delivery_status === "CANCELLED"
+                              ? "bg-red-100 text-red-700"
+                              : "bg-amber-100 text-amber-700"
+                        }`}
+                      >
+                        {contribution.delivery_status.replaceAll("_", " ")}
+                      </span>
+                    </td>
+                    <td className="px-6 py-3 text-slate-500">
+                      {contribution.created_at.toLocaleDateString("en-GB", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </div>

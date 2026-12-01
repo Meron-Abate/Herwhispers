@@ -169,26 +169,26 @@ export default async function CampaignParticipantsPage({
             <div className="overflow-x-auto">
               <table className="w-full min-w-[900px] text-left">
 
-                <thead className="bg-slate-50">
+                <thead>
                   <tr>
 
-                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <th className="px-6 py-3.5">
                       Participant
                     </th>
 
-                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <th className="px-6 py-3.5">
                       Student
                     </th>
 
-                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <th className="px-6 py-3.5">
                       University
                     </th>
 
-                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <th className="px-6 py-3.5">
                       Status
                     </th>
 
-                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <th className="px-6 py-3.5">
                       Registered
                     </th>
 

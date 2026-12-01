@@ -108,62 +108,64 @@ export default async function AllocationsPage() {
               </p>
             </div>
 
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-100 bg-slate-50/80">
-                <tr>
-                  {["Campaign", "Category", "Assigned", "Given to participants", "Left"].map(
-                    (heading) => (
-                      <th
-                        key={heading}
-                        className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
-                      >
-                        {heading}
-                      </th>
-                    )
-                  )}
-                </tr>
-              </thead>
-
-              <tbody className="divide-y divide-slate-100">
-                {assignments.map((row) => (
-                  <tr
-                    key={row.campaignProductId}
-                    className="transition hover:bg-violet-50/40"
-                  >
-                    <td className="px-6 py-4 font-medium text-slate-900">
-                      {row.campaignName}
-                    </td>
-                    <td className="px-6 py-4">
-                      <CategoryBadge category={row.category} />
-                    </td>
-                    <td className="px-6 py-4">
-                      <AssignmentRow
-                        campaignProductId={row.campaignProductId}
-                        assigned={row.assigned}
-                        allocated={row.allocated}
-                      />
-                    </td>
-                    <td className="px-6 py-4 text-slate-600">
-                      {row.allocated}
-                    </td>
-                    <td className="px-6 py-4 font-semibold text-slate-900">
-                      {Math.max(row.assigned - row.allocated, 0)}
-                    </td>
-                  </tr>
-                ))}
-
-                {assignments.length === 0 && (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead>
                   <tr>
-                    <td
-                      colSpan={5}
-                      className="px-6 py-10 text-center text-sm text-slate-500"
-                    >
-                      No campaign has been given any stock yet.
-                    </td>
+                    {["Campaign", "Category", "Assigned", "Given to participants", "Left"].map(
+                      (heading) => (
+                        <th
+                          key={heading}
+                          className="px-6 py-3.5"
+                        >
+                          {heading}
+                        </th>
+                      )
+                    )}
                   </tr>
-                )}
-              </tbody>
-            </table>
+                </thead>
+  
+                <tbody className="divide-y divide-slate-100">
+                  {assignments.map((row) => (
+                    <tr
+                      key={row.campaignProductId}
+                      className="transition hover:bg-violet-50/40"
+                    >
+                      <td className="px-6 py-4 font-medium text-slate-900">
+                        {row.campaignName}
+                      </td>
+                      <td className="px-6 py-4">
+                        <CategoryBadge category={row.category} />
+                      </td>
+                      <td className="px-6 py-4">
+                        <AssignmentRow
+                          campaignProductId={row.campaignProductId}
+                          assigned={row.assigned}
+                          allocated={row.allocated}
+                        />
+                      </td>
+                      <td className="px-6 py-4 text-slate-600">
+                        {row.allocated}
+                      </td>
+                      <td className="px-6 py-4 font-semibold text-slate-900">
+                        {Math.max(row.assigned - row.allocated, 0)}
+                      </td>
+                    </tr>
+                  ))}
+  
+                  {assignments.length === 0 && (
+                    <tr>
+                      <td
+                        colSpan={5}
+                        className="px-6 py-10 text-center text-sm text-slate-500"
+                      >
+                        No campaign has been given any stock yet.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
 
@@ -248,38 +250,38 @@ export default async function AllocationsPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[1050px] text-left">
 
-                <thead className="bg-slate-50">
+                <thead>
                   <tr>
 
-                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <th className="px-6 py-3.5">
                       Participant
                     </th>
 
-                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <th className="px-6 py-3.5">
                       Campaign
                     </th>
 
-                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <th className="px-6 py-3.5">
                       Product
                     </th>
 
-                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <th className="px-6 py-3.5">
                       Quantity
                     </th>
 
-                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <th className="px-6 py-3.5">
                       Status
                     </th>
 
-                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <th className="px-6 py-3.5">
                       Created
                     </th>
 
-                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <th className="px-6 py-3.5">
                       Confirmed
                     </th>
 
-                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <th className="px-6 py-3.5">
                       Actions
                     </th>
 

@@ -558,19 +558,19 @@ export default async function AssessmentPage({
 
                   <tr className="border-b border-slate-200 bg-slate-50">
 
-                    <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <th className="px-6 py-3.5">
                       Rule
                     </th>
 
-                    <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <th className="px-6 py-3.5">
                       Score Range
                     </th>
 
-                    <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <th className="px-6 py-3.5">
                       Result
                     </th>
 
-                    <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <th className="px-6 py-3.5">
                       Reason
                     </th>
 

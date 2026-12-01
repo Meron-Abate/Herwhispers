@@ -35,7 +35,7 @@ export default async function ContributionsPage() {
 
       <div className="overflow-x-auto rounded-2xl border border-slate-200/70 bg-white shadow-sm">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-100 bg-slate-50/80">
+          <thead>
             <tr>
               <th className={th}>Partner</th>
               <th className={th}>Category</th>

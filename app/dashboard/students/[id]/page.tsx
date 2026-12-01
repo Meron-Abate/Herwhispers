@@ -204,49 +204,51 @@ export default async function StudentDetailPage({
             This student has not joined any campaigns yet.
           </p>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-100 bg-slate-50/80">
-              <tr>
-                <th className="px-6 py-3 font-semibold text-slate-700">
-                  Campaign
-                </th>
-                <th className="px-6 py-3 font-semibold text-slate-700">
-                  Participant code
-                </th>
-                <th className="px-6 py-3 font-semibold text-slate-700">
-                  Status
-                </th>
-                <th className="px-6 py-3 font-semibold text-slate-700">
-                  Registered
-                </th>
-              </tr>
-            </thead>
-
-            <tbody className="divide-y divide-slate-100">
-              {student.participants.map((participant) => (
-                <tr key={participant.id}>
-                  <td className="px-6 py-3 text-slate-900">
-                    {participant.campaigns.name}
-                  </td>
-                  <td className="px-6 py-3 text-slate-700">
-                    {participant.participant_code}
-                  </td>
-                  <td className="px-6 py-3">
-                    <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 ring-1 ring-inset ring-slate-500/20">
-                      {participant.status}
-                    </span>
-                  </td>
-                  <td className="px-6 py-3 text-slate-500">
-                    {participant.registered_at.toLocaleDateString("en-GB", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })}
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr>
+                  <th className="px-6 py-3.5">
+                    Campaign
+                  </th>
+                  <th className="px-6 py-3.5">
+                    Participant code
+                  </th>
+                  <th className="px-6 py-3.5">
+                    Status
+                  </th>
+                  <th className="px-6 py-3.5">
+                    Registered
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+  
+              <tbody className="divide-y divide-slate-100">
+                {student.participants.map((participant) => (
+                  <tr key={participant.id}>
+                    <td className="px-6 py-3 text-slate-900">
+                      {participant.campaigns.name}
+                    </td>
+                    <td className="px-6 py-3 text-slate-700">
+                      {participant.participant_code}
+                    </td>
+                    <td className="px-6 py-3">
+                      <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 ring-1 ring-inset ring-slate-500/20">
+                        {participant.status}
+                      </span>
+                    </td>
+                    <td className="px-6 py-3 text-slate-500">
+                      {participant.registered_at.toLocaleDateString("en-GB", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </div>

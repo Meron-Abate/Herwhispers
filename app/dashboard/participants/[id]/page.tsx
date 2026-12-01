@@ -188,53 +188,55 @@ export default async function ParticipantDetailPage({
             No products allocated yet.
           </p>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-100 bg-slate-50/80">
-              <tr>
-                <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Product
-                </th>
-                <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Quantity
-                </th>
-                <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Status
-                </th>
-                <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Confirmed
-                </th>
-              </tr>
-            </thead>
-
-            <tbody className="divide-y divide-slate-100">
-              {participant.allocations.map((allocation) => (
-                <tr key={allocation.id}>
-                  <td className="px-6 py-3 text-slate-900">
-                    <div className="flex flex-wrap items-center gap-2">
-                      {allocation.campaign_products.products.name}
-                      <CategoryBadge
-                        category={allocation.campaign_products.products.category}
-                      />
-                    </div>
-                  </td>
-                  <td className="px-6 py-3 font-semibold text-slate-900">
-                    {allocation.quantity}
-                  </td>
-                  <td className="px-6 py-3">
-                    <StatusBadge status={allocation.status} />
-                  </td>
-                  <td className="px-6 py-3 text-slate-500">
-                    {allocation.confirmed_at
-                      ? allocation.confirmed_at.toLocaleDateString(
-                          "en-GB",
-                          dateFormat
-                        )
-                      : "Pending"}
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr>
+                  <th className="px-6 py-3.5">
+                    Product
+                  </th>
+                  <th className="px-6 py-3.5">
+                    Quantity
+                  </th>
+                  <th className="px-6 py-3.5">
+                    Status
+                  </th>
+                  <th className="px-6 py-3.5">
+                    Confirmed
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+  
+              <tbody className="divide-y divide-slate-100">
+                {participant.allocations.map((allocation) => (
+                  <tr key={allocation.id}>
+                    <td className="px-6 py-3 text-slate-900">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {allocation.campaign_products.products.name}
+                        <CategoryBadge
+                          category={allocation.campaign_products.products.category}
+                        />
+                      </div>
+                    </td>
+                    <td className="px-6 py-3 font-semibold text-slate-900">
+                      {allocation.quantity}
+                    </td>
+                    <td className="px-6 py-3">
+                      <StatusBadge status={allocation.status} />
+                    </td>
+                    <td className="px-6 py-3 text-slate-500">
+                      {allocation.confirmed_at
+                        ? allocation.confirmed_at.toLocaleDateString(
+                            "en-GB",
+                            dateFormat
+                          )
+                        : "Pending"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
 
@@ -250,40 +252,42 @@ export default async function ParticipantDetailPage({
             Nothing has been handed out yet.
           </p>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-100 bg-slate-50/80">
-              <tr>
-                <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Quantity
-                </th>
-                <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Status
-                </th>
-                <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Date
-                </th>
-              </tr>
-            </thead>
-
-            <tbody className="divide-y divide-slate-100">
-              {participant.distributions.map((distribution) => (
-                <tr key={distribution.id}>
-                  <td className="px-6 py-3 font-semibold text-slate-900">
-                    {distribution.quantity}
-                  </td>
-                  <td className="px-6 py-3">
-                    <StatusBadge status={distribution.status} />
-                  </td>
-                  <td className="px-6 py-3 text-slate-500">
-                    {distribution.distributed_at.toLocaleDateString(
-                      "en-GB",
-                      dateFormat
-                    )}
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr>
+                  <th className="px-6 py-3.5">
+                    Quantity
+                  </th>
+                  <th className="px-6 py-3.5">
+                    Status
+                  </th>
+                  <th className="px-6 py-3.5">
+                    Date
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+  
+              <tbody className="divide-y divide-slate-100">
+                {participant.distributions.map((distribution) => (
+                  <tr key={distribution.id}>
+                    <td className="px-6 py-3 font-semibold text-slate-900">
+                      {distribution.quantity}
+                    </td>
+                    <td className="px-6 py-3">
+                      <StatusBadge status={distribution.status} />
+                    </td>
+                    <td className="px-6 py-3 text-slate-500">
+                      {distribution.distributed_at.toLocaleDateString(
+                        "en-GB",
+                        dateFormat
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </div>

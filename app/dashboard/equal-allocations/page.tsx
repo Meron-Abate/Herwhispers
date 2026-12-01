@@ -83,7 +83,7 @@ export default async function EqualAllocationIndexPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[1000px] text-left">
-                <thead className="bg-slate-50">
+                <thead>
                   <tr>
                     {[
                       "Campaign",
@@ -97,7 +97,7 @@ export default async function EqualAllocationIndexPage() {
                     ].map((heading) => (
                       <th
                         key={heading}
-                        className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-400"
+                        className="px-6 py-3.5"
                       >
                         {heading}
                       </th>

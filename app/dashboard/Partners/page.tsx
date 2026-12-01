@@ -32,25 +32,25 @@ export default async function PartnersPage() {
       <div className="rounded-2xl border border-slate-200/70 bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-100 bg-slate-50/80">
+            <thead>
               <tr>
-                <th className="px-6 py-4 font-semibold text-slate-700">
+                <th className="px-6 py-3.5">
                   Company
                 </th>
 
-                <th className="px-6 py-4 font-semibold text-slate-700">
+                <th className="px-6 py-3.5">
                   Contact
                 </th>
 
-                <th className="px-6 py-4 font-semibold text-slate-700">
+                <th className="px-6 py-3.5">
                   Contributions
                 </th>
 
-                <th className="px-6 py-4 font-semibold text-slate-700">
+                <th className="px-6 py-3.5">
                   Status
                 </th>
 
-                <th className="px-6 py-4 text-right font-semibold text-slate-700">
+                <th className="px-6 py-3.5 text-right">
                   Actions
                 </th>
               </tr>

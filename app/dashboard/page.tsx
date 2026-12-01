@@ -384,7 +384,7 @@ export default async function DashboardPage() {
                 <tbody className="divide-y divide-slate-50">
                   {campaigns.map((campaign) => (
                     <tr key={campaign.id} className="relative hover:bg-violet-50/40">
-                      <td className="px-4 py-4 font-medium text-slate-900">
+                      <td data-label="Campaign" className="px-4 py-4 font-medium text-slate-900">
                         <Link
                           href={`/dashboard/campaigns/${campaign.id}/participants`}
                           title={campaign.name}
@@ -396,16 +396,16 @@ export default async function DashboardPage() {
                           {formatDate(campaign.registration_start)} – {formatDate(campaign.registration_end)}
                         </span>
                       </td>
-                      <td className="px-4 py-4 text-slate-700">
+                      <td data-label="Participants" className="px-4 py-4 text-slate-700">
                         {campaign._count.participants.toLocaleString()}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-4 text-slate-700">
+                      <td data-label="Distributed" className="whitespace-nowrap px-4 py-4 text-slate-700">
                         {(
                           distributedByCampaign.get(campaign.id) ?? 0
                         ).toLocaleString()}{" "}
                         packs
                       </td>
-                      <td className="px-4 py-4">
+                      <td data-label="Status" className="px-4 py-4">
                         <StatusBadge status={campaign.status} />
                       </td>
                     </tr>

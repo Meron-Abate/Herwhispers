@@ -73,19 +73,19 @@ export default async function HealthPage() {
           <tbody className="divide-y divide-slate-100">
             {questions.map((question) => (
               <tr key={question.id} className="align-top hover:bg-violet-50/40">
-                <td className="max-w-md whitespace-pre-wrap px-6 py-4 text-sm text-slate-900">
+                <td data-label="Question" className="max-w-md whitespace-pre-wrap px-6 py-4 text-sm text-slate-900">
                   {question.question_text}
                 </td>
 
-                <td className="px-6 py-4 text-sm text-slate-600">
+                <td data-label="Category" className="px-6 py-4 text-sm text-slate-600">
                   {question.health_categories.name}
                 </td>
 
-                <td className="px-6 py-4 text-sm">
+                <td data-label="Status" className="px-6 py-4 text-sm">
                   <StatusBadge status={question.status} />
                 </td>
 
-                <td className="px-6 py-4 text-sm">
+                <td data-label="Doctor" className="px-6 py-4 text-sm">
                   {question.status === "ANSWERED" ||
                   question.status === "CLOSED" ? (
                     <span className="text-slate-600">
@@ -107,7 +107,7 @@ export default async function HealthPage() {
                         aria-label="Assign doctor"
                         required
                         defaultValue={question.assigned_doctor_id ?? ""}
-                        className="px-2 py-1.5"
+                        className="py-1.5 pl-3"
                       >
                         <option value="" disabled>
                           Select doctor
@@ -129,7 +129,7 @@ export default async function HealthPage() {
                   )}
                 </td>
 
-                <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-500">
+                <td data-label="Date" className="whitespace-nowrap px-6 py-4 text-sm text-slate-500">
                   {formatDate(question.created_at)}
                 </td>
               </tr>
@@ -182,7 +182,7 @@ export default async function HealthPage() {
           <select
             name="category_id"
             defaultValue=""
-            className="px-3 py-2"
+            className="py-2 pl-3"
           >
             <option value="">Any</option>
             {categories.map((category) => (
@@ -227,21 +227,21 @@ export default async function HealthPage() {
           <tbody className="divide-y divide-slate-100">
             {doctors.map((doctor) => (
               <tr key={doctor.id} className="hover:bg-violet-50/40">
-                <td className="px-6 py-4 text-sm font-medium text-slate-900">
+                <td data-label="Name" className="px-6 py-4 text-sm font-medium text-slate-900">
                   {doctor.full_name}
                 </td>
-                <td className="px-6 py-4 text-sm text-slate-600">
+                <td data-label="Specialty" className="px-6 py-4 text-sm text-slate-600">
                   {doctor.health_categories?.name ?? "Any"}
                 </td>
-                <td className="px-6 py-4 text-sm text-slate-600">
+                <td data-label="Telegram ID" className="px-6 py-4 text-sm text-slate-600">
                   {doctor.telegram_id?.toString() ?? (
                     <span className="text-slate-400">Not set</span>
                   )}
                 </td>
-                <td className="px-6 py-4 text-sm">
+                <td data-label="Status" className="px-6 py-4 text-sm">
                   <StatusBadge status={doctor.is_active ? "Active" : "Inactive"} />
                 </td>
-                <td className="px-6 py-4 text-right text-sm">
+                <td data-label="Actions" className="px-6 py-4 text-right text-sm">
                   <form action={toggleDoctor}>
                     <input type="hidden" name="id" value={doctor.id} />
                     <SubmitButton

@@ -105,23 +105,23 @@ export default async function AllocationsPage() {
                       key={row.campaignProductId}
                       className="transition hover:bg-violet-50/40"
                     >
-                      <td className="px-6 py-4 font-medium text-slate-900">
+                      <td data-label="Campaign" className="px-6 py-4 font-medium text-slate-900">
                         {row.campaignName}
                       </td>
-                      <td className="px-6 py-4">
+                      <td data-label="Category" className="px-6 py-4">
                         <CategoryBadge category={row.category} />
                       </td>
-                      <td className="px-6 py-4">
+                      <td data-label="Assigned" className="px-6 py-4">
                         <AssignmentRow
                           campaignProductId={row.campaignProductId}
                           assigned={row.assigned}
                           allocated={row.allocated}
                         />
                       </td>
-                      <td className="px-6 py-4 text-slate-600">
+                      <td data-label="Given to participants" className="px-6 py-4 text-slate-600">
                         {row.allocated}
                       </td>
-                      <td className="px-6 py-4 font-semibold text-slate-900">
+                      <td data-label="Left" className="px-6 py-4 font-semibold text-slate-900">
                         {Math.max(row.assigned - row.allocated, 0)}
                       </td>
                     </tr>
@@ -272,7 +272,7 @@ export default async function AllocationsPage() {
                       >
 
                         {/* Participant */}
-                        <td className="px-6 py-4">
+                        <td data-label="Participant" className="px-6 py-4">
                           <p className="font-mono text-sm font-bold text-slate-800">
                             {
                               allocation
@@ -298,14 +298,14 @@ export default async function AllocationsPage() {
                         </td>
 
                         {/* Campaign */}
-                        <td className="px-6 py-4">
+                        <td data-label="Campaign" className="px-6 py-4">
                           <p className="max-w-[220px] truncate text-sm font-semibold text-slate-700">
                             {allocation.campaigns.name}
                           </p>
                         </td>
 
                         {/* Product */}
-                        <td className="px-6 py-4">
+                        <td data-label="Product" className="px-6 py-4">
                           <p className="text-sm font-semibold text-slate-800">
                             {
                               allocation
@@ -334,29 +334,29 @@ export default async function AllocationsPage() {
                         </td>
 
                         {/* Quantity */}
-                        <td className="px-6 py-4">
+                        <td data-label="Quantity" className="px-6 py-4">
                           <span className="inline-flex rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-bold text-slate-700">
                             {allocation.quantity}
                           </span>
                         </td>
 
                         {/* Status */}
-                        <td className="px-6 py-4">
+                        <td data-label="Status" className="px-6 py-4">
                           <StatusBadge status={allocation.status} />
                         </td>
 
                         {/* Created */}
-                        <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-500">
+                        <td data-label="Created" className="whitespace-nowrap px-6 py-4 text-sm text-slate-500">
                           {formatDate(allocation.created_at)}
                         </td>
 
-                        <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-500">
+                        <td data-label="Confirmed" className="whitespace-nowrap px-6 py-4 text-sm text-slate-500">
                           {allocation.confirmed_at
                             ? formatDate(allocation.confirmed_at)
                             : "Pending"}
                         </td>
 
-                        <td className="px-6 py-4">
+                        <td data-label="Actions" className="px-6 py-4">
                           <div className="flex items-center gap-2">
                             <Link
                               href={`/dashboard/allocations/${allocation.id}`}

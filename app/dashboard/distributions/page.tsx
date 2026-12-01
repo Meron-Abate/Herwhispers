@@ -84,7 +84,7 @@ export default async function DistributionsPage() {
                   key={distribution.id}
                   className="relative transition hover:bg-violet-50/40"
                 >
-                  <td className="px-6 py-4">
+                  <td data-label="Participant" className="px-6 py-4">
                     <Link
                       href={`/dashboard/participants/${distribution.participant_id}`}
                       className="font-mono text-sm font-semibold text-slate-900 after:absolute after:inset-0 hover:text-violet-700 hover:underline"
@@ -96,7 +96,7 @@ export default async function DistributionsPage() {
                     </p>
                   </td>
 
-                  <td className="px-6 py-4 text-sm text-slate-700">
+                  <td data-label="Campaign" className="px-6 py-4 text-sm text-slate-700">
                     <Link
                       href={`/dashboard/campaigns/${distribution.campaign_id}/participants`}
                       className="relative z-10 hover:text-violet-700 hover:underline"
@@ -105,15 +105,15 @@ export default async function DistributionsPage() {
                     </Link>
                   </td>
 
-                  <td className="px-6 py-4 text-sm font-semibold text-slate-900">
+                  <td data-label="Products received" className="px-6 py-4 text-sm font-semibold text-slate-900">
                     {distribution.quantity ?? "—"}
                   </td>
 
-                  <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-500">
+                  <td data-label="Date" className="whitespace-nowrap px-6 py-4 text-sm text-slate-500">
                     {formatDate(distribution.distributed_at)}
                   </td>
 
-                  <td className="px-6 py-4">
+                  <td data-label="Status" className="px-6 py-4">
                     <StatusBadge status={distribution.status} />
                   </td>
                 </tr>

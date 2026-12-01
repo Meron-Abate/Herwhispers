@@ -197,7 +197,7 @@ export default async function ParticipantDetailPage({
               <tbody className="divide-y divide-slate-100">
                 {participant.allocations.map((allocation) => (
                   <tr key={allocation.id}>
-                    <td className="px-6 py-3 text-slate-900">
+                    <td data-label="Product" className="px-6 py-3 text-slate-900">
                       <div className="flex flex-wrap items-center gap-2">
                         {allocation.campaign_products.products.name}
                         <CategoryBadge
@@ -205,13 +205,13 @@ export default async function ParticipantDetailPage({
                         />
                       </div>
                     </td>
-                    <td className="px-6 py-3 font-semibold text-slate-900">
+                    <td data-label="Quantity" className="px-6 py-3 font-semibold text-slate-900">
                       {allocation.quantity}
                     </td>
-                    <td className="px-6 py-3">
+                    <td data-label="Status" className="px-6 py-3">
                       <StatusBadge status={allocation.status} />
                     </td>
-                    <td className="whitespace-nowrap px-6 py-3 text-slate-500">
+                    <td data-label="Confirmed" className="whitespace-nowrap px-6 py-3 text-slate-500">
                       {allocation.confirmed_at
                         ? formatDate(allocation.confirmed_at)
                         : "Pending"}
@@ -255,13 +255,13 @@ export default async function ParticipantDetailPage({
               <tbody className="divide-y divide-slate-100">
                 {participant.distributions.map((distribution) => (
                   <tr key={distribution.id}>
-                    <td className="px-6 py-3 font-semibold text-slate-900">
+                    <td data-label="Quantity" className="px-6 py-3 font-semibold text-slate-900">
                       {distribution.quantity}
                     </td>
-                    <td className="px-6 py-3">
+                    <td data-label="Status" className="px-6 py-3">
                       <StatusBadge status={distribution.status} />
                     </td>
-                    <td className="whitespace-nowrap px-6 py-3 text-slate-500">
+                    <td data-label="Date" className="whitespace-nowrap px-6 py-3 text-slate-500">
                       {formatDate(distribution.distributed_at)}
                     </td>
                   </tr>

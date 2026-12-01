@@ -228,6 +228,55 @@ body {
   }
 }
 
+/* Phones: table rows become cards. The first cell is the card title,
+   every other cell shows its column name (data-label) above its value. */
+@media (max-width: 639px) {
+  table:has(td[data-label]) {
+    display: block;
+    min-width: 0 !important;
+  }
+  table:has(td[data-label]) thead {
+    display: none;
+  }
+  table:has(td[data-label]) tbody {
+    display: block;
+  }
+  tr:has(> td[data-label]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--color-slate-100);
+  }
+  td[data-label] {
+    display: block;
+    min-width: 0;
+    padding: 0 !important;
+    text-align: left !important;
+  }
+  td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.125rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-slate-400);
+  }
+  td[data-label]:first-child,
+  td[data-label]:has(form, input, select),
+  td[data-label="Actions"],
+  td[data-label="Action"] {
+    grid-column: 1 / -1;
+  }
+  td[data-label]:first-child::before,
+  td[data-label="Actions"]::before,
+  td[data-label="Action"]::before {
+    content: none;
+  }
+}
+
 /* Route changes: old page fades, new one settles in from slightly below. */
 ::view-transition-old(.page) {
   animation: 120ms ease-out both fade-out;

@@ -168,7 +168,7 @@ export default async function UniversityDetailPage({
   
                   return (
                     <tr key={student.id} className="hover:bg-violet-50/40">
-                      <td className="px-6 py-3">
+                      <td data-label="Name" className="px-6 py-3">
                         <Link
                           href={`/dashboard/students/${student.id}`}
                           className="font-medium text-slate-900 hover:underline"
@@ -176,18 +176,18 @@ export default async function UniversityDetailPage({
                           {fullName}
                         </Link>
                       </td>
-                      <td className="px-6 py-3 text-slate-700">
+                      <td data-label="Telegram" className="px-6 py-3 text-slate-700">
                         {student.telegram_username
                           ? `@${student.telegram_username}`
                           : "—"}
                       </td>
-                      <td className="px-6 py-3 text-slate-700">
+                      <td data-label="Phone" className="px-6 py-3 text-slate-700">
                         {student.phone ?? "—"}
                       </td>
-                      <td className="px-6 py-3">
+                      <td data-label="Status" className="px-6 py-3">
                         <StatusBadge status={student.status} />
                       </td>
-                      <td className="whitespace-nowrap px-6 py-3 text-slate-500">
+                      <td data-label="Joined" className="whitespace-nowrap px-6 py-3 text-slate-500">
                         {formatDate(student.created_at)}
                       </td>
                     </tr>

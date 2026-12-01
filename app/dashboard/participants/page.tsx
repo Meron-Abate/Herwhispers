@@ -85,7 +85,7 @@ export default async function ParticipantsPage() {
                   key={participant.id}
                   className="relative transition hover:bg-violet-50/40"
                 >
-                  <td className="px-6 py-4">
+                  <td data-label="Participant" className="px-6 py-4">
                     <div className="flex items-center gap-3">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xs font-bold text-violet-700">
                         {fullName ? initialsOf(fullName) : "•"}
@@ -106,7 +106,7 @@ export default async function ParticipantsPage() {
                     </div>
                   </td>
 
-                  <td className="px-6 py-4 text-sm text-slate-700">
+                  <td data-label="University" className="px-6 py-4 text-sm text-slate-700">
                     {student.universities?.name ? (
                       <span title={student.universities.name} className="block max-w-[16rem] truncate">
                         {student.universities.name}
@@ -116,11 +116,11 @@ export default async function ParticipantsPage() {
                     )}
                   </td>
 
-                  <td className="px-6 py-4 text-sm text-slate-700">
+                  <td data-label="Campaign" className="px-6 py-4 text-sm text-slate-700">
                     {participant.campaigns.name}
                   </td>
 
-                  <td className="px-6 py-4">
+                  <td data-label="Status" className="px-6 py-4">
                     <StatusBadge status={participant.status} />
                   </td>
                 </tr>

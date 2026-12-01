@@ -52,7 +52,7 @@ export default async function UniversitiesPage() {
           <tbody className="divide-y divide-slate-100">
             {universities.map((university) => (
               <tr key={university.id} className="relative hover:bg-violet-50/40">
-                <td className="px-6 py-4 text-sm font-medium text-slate-900">
+                <td data-label="University" className="px-6 py-4 text-sm font-medium text-slate-900">
                   <Link
                     href={`/dashboard/universities/${university.id}`}
                     className="after:absolute after:inset-0 hover:underline"
@@ -61,19 +61,19 @@ export default async function UniversitiesPage() {
                   </Link>
                 </td>
 
-                <td className="px-6 py-4 text-sm text-slate-600">
+                <td data-label="Code" className="px-6 py-4 text-sm text-slate-600">
                   {university.code}
                 </td>
 
-                <td className="px-6 py-4 text-sm text-slate-600">
+                <td data-label="Students" className="px-6 py-4 text-sm text-slate-600">
                   {university.students.length}
                 </td>
 
-                <td className="px-6 py-4 text-sm">
+                <td data-label="Status" className="px-6 py-4 text-sm">
                   <StatusBadge status={university.is_active ? "Active" : "Inactive"} />
                 </td>
 
-                <td className="px-6 py-4 text-sm">
+                <td data-label="Actions" className="px-6 py-4 text-sm">
                   <div className="relative z-10 flex items-center justify-end gap-3">
                     <Link
                       href={`/dashboard/universities/${university.id}/edit`}

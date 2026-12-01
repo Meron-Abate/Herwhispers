@@ -177,20 +177,20 @@ export default async function ProductDetailPage({
               <tbody className="divide-y divide-slate-100">
                 {product.partner_contributions.map((contribution) => (
                   <tr key={contribution.id} className="hover:bg-violet-50/40">
-                    <td className="px-6 py-3 font-medium text-slate-900">
+                    <td data-label="Partner" className="px-6 py-3 font-medium text-slate-900">
                       {contribution.partners.company_name}
                     </td>
-                    <td className="px-6 py-3 text-slate-700">
+                    <td data-label="Campaign" className="px-6 py-3 text-slate-700">
                       {contribution.campaigns?.name ?? "Shared pool"}
                     </td>
-                    <td className="px-6 py-3 text-slate-700">
+                    <td data-label="Quantity" className="px-6 py-3 text-slate-700">
                       {contribution.quantity.toLocaleString()}{" "}
                       {product.unit}
                     </td>
-                    <td className="px-6 py-3">
+                    <td data-label="Delivery" className="px-6 py-3">
                       <StatusBadge status={contribution.delivery_status} />
                     </td>
-                    <td className="whitespace-nowrap px-6 py-3 text-slate-500">
+                    <td data-label="Created" className="whitespace-nowrap px-6 py-3 text-slate-500">
                       {formatDate(contribution.created_at)}
                     </td>
                   </tr>

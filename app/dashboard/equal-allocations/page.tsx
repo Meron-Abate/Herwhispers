@@ -95,7 +95,7 @@ export default async function EqualAllocationIndexPage() {
                         key={campaignProduct.id}
                         className="transition hover:bg-slate-50"
                       >
-                        <td className="px-6 py-4">
+                        <td data-label="Campaign" className="px-6 py-4">
                           <p
                             title={campaignProduct.campaigns.name}
                             className="max-w-[16rem] truncate text-sm font-semibold text-slate-700"
@@ -104,7 +104,7 @@ export default async function EqualAllocationIndexPage() {
                           </p>
                         </td>
 
-                        <td className="px-6 py-4">
+                        <td data-label="Product" className="px-6 py-4">
                           <p
                             title={campaignProduct.products.name}
                             className="max-w-[16rem] truncate text-sm font-semibold text-slate-800"
@@ -122,31 +122,31 @@ export default async function EqualAllocationIndexPage() {
                           </div>
                         </td>
 
-                        <td className="px-6 py-4 text-sm text-slate-600">
+                        <td data-label="Delivered" className="px-6 py-4 text-sm text-slate-600">
                           {preview.contributedQuantity}
                         </td>
 
-                        <td className="px-6 py-4 text-sm text-slate-600">
+                        <td data-label="Allocated" className="px-6 py-4 text-sm text-slate-600">
                           {preview.allocatedQuantity}
                         </td>
 
-                        <td className="px-6 py-4">
+                        <td data-label="Available" className="px-6 py-4">
                           <span className="inline-flex rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-bold text-slate-700">
                             {preview.availableQuantity}
                           </span>
                         </td>
 
-                        <td className="px-6 py-4 text-sm text-slate-600">
+                        <td data-label="Eligible" className="px-6 py-4 text-sm text-slate-600">
                           {preview.eligibleParticipantCount}
                         </td>
 
-                        <td className="px-6 py-4 text-sm text-slate-600">
+                        <td data-label="Per participant" className="px-6 py-4 text-sm text-slate-600">
                           {preview.quantityPerParticipant > 0
                             ? preview.quantityPerParticipant
                             : "—"}
                         </td>
 
-                        <td className="px-6 py-4">
+                        <td data-label="Action" className="px-6 py-4">
                           {canAllocate ? (
                             <Link
                               href={`/dashboard/equal-allocations/${campaignProduct.campaign_id}/${campaignProduct.product_id}`}

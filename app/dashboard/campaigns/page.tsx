@@ -42,7 +42,7 @@ created_at: "desc",
           <tbody className="divide-y divide-slate-100">
             {campaigns.map((campaign) => (
               <tr key={campaign.id} className="relative hover:bg-violet-50/40">
-                <td className="px-6 py-5">
+                <td data-label="Campaign" className="px-6 py-5">
                   <Link
                     href={`/dashboard/campaigns/${campaign.id}/participants`}
                     className="font-medium text-slate-900 after:absolute after:inset-0 hover:text-violet-700 hover:underline"
@@ -54,30 +54,30 @@ created_at: "desc",
                   </div>
                 </td>
 
-                <td className="px-6 py-5 text-slate-600">
+                <td data-label="Assessment" className="px-6 py-5 text-slate-600">
                   {campaign.assessments.title}
                 </td>
 
-                <td className="whitespace-nowrap px-6 py-5 text-slate-600">
+                <td data-label="Registration" className="whitespace-nowrap px-6 py-5 text-slate-600">
                   {formatDate(campaign.registration_start)} –{" "}
                   {formatDate(campaign.registration_end)}
                 </td>
 
-                <td className="whitespace-nowrap px-6 py-5 text-slate-600">
+                <td data-label="Distribution Date" className="whitespace-nowrap px-6 py-5 text-slate-600">
                   {campaign.distribution_date
                     ? formatDate(campaign.distribution_date)
                     : "Not scheduled"}
                 </td>
 
-                <td className="px-6 py-5 text-slate-600">
+                <td data-label="Participants" className="px-6 py-5 text-slate-600">
                   {campaign.participants.length}
                 </td>
 
-                <td className="px-6 py-5">
+                <td data-label="Status" className="px-6 py-5">
                   <StatusBadge status={campaign.status} />
                 </td>
 
-                <td className="relative z-10 px-6 py-5">
+                <td data-label="Action" className="relative z-10 px-6 py-5">
                   {campaign.status === "ACTIVE" ? (
                     <form action={completeCampaign}>
                       <input type="hidden" name="campaignId" value={campaign.id} />

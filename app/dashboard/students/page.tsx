@@ -102,7 +102,7 @@ export default async function StudentsPage() {
 
               return (
                 <tr key={student.id} className="relative hover:bg-violet-50/40">
-                  <td className="px-6 py-4 text-sm">
+                  <td data-label="Name" className="px-6 py-4 text-sm">
                     <div className="flex items-center gap-3">
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">
                         {initials}
@@ -125,7 +125,7 @@ export default async function StudentsPage() {
                     </div>
                   </td>
 
-                  <td className="px-6 py-4 text-sm text-slate-900">
+                  <td data-label="Telegram username" className="px-6 py-4 text-sm text-slate-900">
                     {student.telegram_username ? (
                       `@${student.telegram_username}`
                     ) : (
@@ -133,13 +133,13 @@ export default async function StudentsPage() {
                     )}
                   </td>
 
-                  <td className="px-6 py-4 text-sm text-slate-900">
+                  <td data-label="Phone" className="px-6 py-4 text-sm text-slate-900">
                     {student.phone ?? (
                       <span className="text-slate-400">Not provided</span>
                     )}
                   </td>
 
-                  <td className="px-6 py-4 text-sm text-slate-900">
+                  <td data-label="University" className="px-6 py-4 text-sm text-slate-900">
                     {student.universities?.name ? (
                       <span title={student.universities.name} className="block max-w-[16rem] truncate">
                         {student.universities.name}
@@ -149,11 +149,11 @@ export default async function StudentsPage() {
                     )}
                   </td>
 
-                  <td className="px-6 py-4 text-sm">
+                  <td data-label="Status" className="px-6 py-4 text-sm">
                     <StatusBadge status={student.status} />
                   </td>
 
-                  <td className="px-6 py-4 text-sm">
+                  <td data-label="Registration" className="px-6 py-4 text-sm">
                     <StatusBadge
                       status={
                         student.participants.length > 0
@@ -166,11 +166,11 @@ export default async function StudentsPage() {
                     />
                   </td>
 
-                  <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-500">
+                  <td data-label="Created" className="whitespace-nowrap px-6 py-4 text-sm text-slate-500">
                     {formatDate(student.created_at)}
                   </td>
 
-                  <td className="whitespace-nowrap px-6 py-4 text-sm">
+                  <td data-label="Actions" className="whitespace-nowrap px-6 py-4 text-sm">
                     <div className="relative z-10 flex items-center justify-end gap-3">
                       <Link
                         href={`/dashboard/students/${student.id}/edit`}

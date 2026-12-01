@@ -176,7 +176,7 @@ export default async function CampaignParticipantsPage({
                         className="relative transition hover:bg-slate-50"
                       >
 
-                        <td className="px-6 py-4">
+                        <td data-label="Participant" className="px-6 py-4">
                           <Link
                             href={`/dashboard/participants/${participant.id}`}
                             className="font-mono text-sm font-bold text-slate-800 after:absolute after:inset-0 hover:text-violet-700 hover:underline"
@@ -185,7 +185,7 @@ export default async function CampaignParticipantsPage({
                           </Link>
                         </td>
 
-                        <td className="px-6 py-4">
+                        <td data-label="Student" className="px-6 py-4">
                           <p className="text-sm font-semibold text-slate-800">
                             {participant.students.first_name}{" "}
                             {participant.students.last_name}
@@ -203,17 +203,17 @@ export default async function CampaignParticipantsPage({
                           )}
                         </td>
 
-                        <td className="px-6 py-4 text-sm text-slate-600">
+                        <td data-label="University" className="px-6 py-4 text-sm text-slate-600">
                           <span title={participant.students.universities?.name} className="block max-w-[16rem] truncate">
                             {participant.students.universities?.name ?? "—"}
                           </span>
                         </td>
 
-                        <td className="px-6 py-4">
+                        <td data-label="Status" className="px-6 py-4">
                           <StatusBadge status={participant.status} />
                         </td>
 
-                        <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-500">
+                        <td data-label="Registered" className="whitespace-nowrap px-6 py-4 text-sm text-slate-500">
                           {formatDate(participant.registered_at)}
                         </td>
 

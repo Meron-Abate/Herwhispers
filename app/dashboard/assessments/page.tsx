@@ -123,7 +123,7 @@ export default async function AssessmentsPage() {
   
                   return (
                     <tr key={assessment.id} className="hover:bg-violet-50/40">
-                      <td className="px-6 py-4">
+                      <td data-label="Assessment" className="px-6 py-4">
                         <div>
                           <p className="font-medium text-slate-900">
                             {assessment.title}
@@ -135,41 +135,41 @@ export default async function AssessmentsPage() {
                         </div>
                       </td>
   
-                      <td className="px-6 py-4 text-sm text-slate-700">
+                      <td data-label="Questions" className="px-6 py-4 text-sm text-slate-700">
                         {assessment.questions.length}
                       </td>
   
-                      <td className="px-6 py-4 text-sm text-slate-700">
+                      <td data-label="Campaigns" className="px-6 py-4 text-sm text-slate-700">
                         {assessment.campaigns.length}
                       </td>
   
-                      <td className="px-6 py-4">
+                      <td data-label="Eligible" className="px-6 py-4">
                         <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
                           {counts.eligible}
                         </span>
                       </td>
   
-                      <td className="px-6 py-4">
+                      <td data-label="Not Eligible" className="px-6 py-4">
                         <span className="rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 ring-1 ring-inset ring-rose-600/20">
                           {counts.notEligible}
                         </span>
                       </td>
   
-                      <td className="px-6 py-4">
+                      <td data-label="Needs Review" className="px-6 py-4">
                         <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 ring-1 ring-inset ring-amber-600/20">
                           {counts.needsReview}
                         </span>
                       </td>
   
-                    <td className="px-6 py-4">
+                    <td data-label="Status" className="px-6 py-4">
                       <StatusBadge status={assessment.is_active ? "Active" : "Inactive"} />
                     </td>
   
-                    <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-500">
+                    <td data-label="Created" className="whitespace-nowrap px-6 py-4 text-sm text-slate-500">
                       {formatDate(assessment.created_at)}
                     </td>
   
-                    <td className="px-6 py-4 text-right">
+                    <td data-label="Action" className="px-6 py-4 text-right">
                       <Link
                         href={`/dashboard/assessments/${assessment.id}`}
                         className="text-sm -my-1.5 inline-flex py-1.5 font-medium text-violet-700 hover:text-violet-900"

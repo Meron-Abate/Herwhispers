@@ -45,27 +45,27 @@ export default async function ContributionsPage() {
           <tbody className="divide-y divide-slate-100">
             {contributions.map((c) => (
               <tr key={c.id} className="transition hover:bg-violet-50/40">
-                <td className="px-6 py-4 font-medium text-slate-900">
+                <td data-label="Partner" className="px-6 py-4 font-medium text-slate-900">
                   {c.partners.company_name}
                 </td>
-                <td className="px-6 py-4">
+                <td data-label="Category" className="px-6 py-4">
                   <CategoryBadge category={c.products.category} />
                 </td>
-                <td className="px-6 py-4 font-semibold text-slate-900">
+                <td data-label="Quantity" className="px-6 py-4 font-semibold text-slate-900">
                   {c.quantity.toLocaleString()}
                 </td>
-                <td className="px-6 py-4 text-slate-600">
+                <td data-label="Assigned to" className="px-6 py-4 text-slate-600">
                   {c.campaigns?.name ?? "Shared pool"}
                 </td>
-                <td className="px-6 py-4">
+                <td data-label="Status" className="px-6 py-4">
                   <StatusBadge status={c.delivery_status} />
                 </td>
-                <td className="whitespace-nowrap px-6 py-4 text-slate-500">
+                <td data-label="Date" className="whitespace-nowrap px-6 py-4 text-slate-500">
                   {c.delivered_at
                     ? formatDate(c.delivered_at)
                     : "—"}
                 </td>
-                <td className="px-6 py-4 text-right">
+                <td data-label="Actions" className="px-6 py-4 text-right">
                   {(c.delivery_status === "PENDING" ||
                     c.delivery_status === "PARTIALLY_DELIVERED") && (
                     <form action={markContributionDelivered}>

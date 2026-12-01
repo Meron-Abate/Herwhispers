@@ -494,7 +494,7 @@ export default async function AssessmentPage({
 
                       {/* Rule */}
 
-                      <td className="px-6 py-5">
+                      <td data-label="Rule" className="px-6 py-5">
 
                         <div className="flex items-center gap-3">
 
@@ -521,7 +521,7 @@ export default async function AssessmentPage({
 
                       {/* Score */}
 
-                      <td className="px-6 py-5">
+                      <td data-label="Score Range" className="px-6 py-5">
 
                         <div className="inline-flex items-center rounded-lg bg-slate-50 px-3 py-2">
 
@@ -544,7 +544,7 @@ export default async function AssessmentPage({
 
                       {/* Result */}
 
-                      <td className="px-6 py-5">
+                      <td data-label="Result" className="px-6 py-5">
 
                         <StatusBadge status={rule.result} />
 
@@ -553,7 +553,7 @@ export default async function AssessmentPage({
 
                       {/* Reason */}
 
-                      <td className="max-w-xs px-6 py-5">
+                      <td data-label="Reason" className="max-w-xs px-6 py-5">
 
                         {rule.reason ? (
                           <p className="text-sm leading-5 text-slate-500">

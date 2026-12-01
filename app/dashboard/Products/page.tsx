@@ -122,17 +122,17 @@ export default async function InventoryPage() {
                   key={row.campaignProductId}
                   className="transition hover:bg-violet-50/40"
                 >
-                  <td className="px-6 py-4 font-medium text-slate-900">
+                  <td data-label="Campaign" className="px-6 py-4 font-medium text-slate-900">
                     {row.campaignName}
                   </td>
-                  <td className="px-6 py-4">
+                  <td data-label="Category" className="px-6 py-4">
                     <CategoryBadge category={row.category} />
                   </td>
-                  <td className="px-6 py-4 font-semibold text-slate-900">
+                  <td data-label="Assigned" className="px-6 py-4 font-semibold text-slate-900">
                     {row.assigned.toLocaleString()}
                   </td>
-                  <td className="px-6 py-4 text-slate-600">{row.allocated}</td>
-                  <td className="px-6 py-4 font-semibold text-slate-900">
+                  <td data-label="Given to participants" className="px-6 py-4 text-slate-600">{row.allocated}</td>
+                  <td data-label="Left" className="px-6 py-4 font-semibold text-slate-900">
                     {Math.max(row.assigned - row.allocated, 0)}
                   </td>
                 </tr>
@@ -182,7 +182,7 @@ export default async function InventoryPage() {
                   key={product.id}
                   className="transition hover:bg-violet-50/40"
                 >
-                  <td className="px-6 py-4">
+                  <td data-label="Product" className="px-6 py-4">
                     <Link
                       href={`/dashboard/Products/${product.id}`}
                       className="font-medium text-slate-900 hover:underline"
@@ -197,23 +197,23 @@ export default async function InventoryPage() {
                     )}
                   </td>
 
-                  <td className="px-6 py-4">
+                  <td data-label="Category" className="px-6 py-4">
                     <CategoryBadge category={product.category} />
                   </td>
 
-                  <td className="px-6 py-4 text-slate-600">{product.unit}</td>
+                  <td data-label="Unit" className="px-6 py-4 text-slate-600">{product.unit}</td>
 
-                  <td className="px-6 py-4 text-slate-600">
+                  <td data-label="Donations" className="px-6 py-4 text-slate-600">
                     {product.partner_contributions.length}
                   </td>
 
-                  <td className="px-6 py-4">
+                  <td data-label="Status" className="px-6 py-4">
                     <StatusBadge
                       status={product.is_active ? "ACTIVE" : "INACTIVE"}
                     />
                   </td>
 
-                  <td className="px-6 py-4">
+                  <td data-label="Actions" className="px-6 py-4">
                     <div className="flex items-center justify-end gap-3">
                       <Link
                         href={`/dashboard/Products/${product.id}/edit`}

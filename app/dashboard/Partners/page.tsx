@@ -53,7 +53,7 @@ export default async function PartnersPage() {
             <tbody className="divide-y divide-slate-100">
               {partners.map((partner) => (
                 <tr key={partner.id} className="border-b last:border-b-0 hover:bg-violet-50/40">
-                  <td className="px-6 py-4">
+                  <td data-label="Company" className="px-6 py-4">
                     <div className="font-medium text-slate-900">
                       <Link
                         href={`/dashboard/Partners/${partner.id}`}
@@ -70,19 +70,19 @@ export default async function PartnersPage() {
                     )}
                   </td>
 
-                  <td className="px-6 py-4 text-slate-600">
+                  <td data-label="Contact" className="px-6 py-4 text-slate-600">
                     {partner.contact_person ?? "—"}
                   </td>
 
-                  <td className="px-6 py-4 text-slate-600">
+                  <td data-label="Contributions" className="px-6 py-4 text-slate-600">
                     {partner.partner_contributions.length}
                   </td>
 
-                  <td className="px-6 py-4">
+                  <td data-label="Status" className="px-6 py-4">
                     <StatusBadge status={partner.is_active ? "Active" : "Inactive"} />
                   </td>
 
-                  <td className="px-6 py-4">
+                  <td data-label="Actions" className="px-6 py-4">
                     <div className="flex items-center justify-end gap-3">
                       <Link
                         href={`/dashboard/Partners/${partner.id}/edit`}

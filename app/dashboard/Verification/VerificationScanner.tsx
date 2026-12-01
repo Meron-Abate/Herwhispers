@@ -273,7 +273,7 @@ export function VerificationScanner() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             aria-label="QR token or participant code"
-            placeholder="Or type/paste QR token or code, e.g. HW-26-0001"
+            placeholder="Or type/paste QR token or code, e.g. HW-2026-7F3A9C1B"
             className="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-200"
           />
           <button

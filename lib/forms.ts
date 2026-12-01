@@ -1,7 +1,7 @@
 import { Prisma } from "@prisma/client"
 
 /** What a form's server action returns when it can't save; the form shows it inline. */
-export type FormState = { error?: string; errors?: Record<string, string> }
+export type FormState = { error?: string; errors?: Record<string, string>; notice?: string }
 
 const DB_ERRORS: Record<string, (target: string) => string> = {
   P2002: (target) => `Another record already uses this ${target || "value"}.`,

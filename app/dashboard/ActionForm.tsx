@@ -40,7 +40,7 @@ export function FormError({ message }: { message?: string }) {
   )
 }
 
-/** A form for a server action that returns FormState: shows its error inline and keeps the input. */
+/** A form for a server action that returns FormState: shows its error or notice and keeps the input. */
 export default function ActionForm({
   action,
   className,
@@ -54,8 +54,11 @@ export default function ActionForm({
 
   return (
     <form {...formProps} className={className}>
-      <FormError message={state.error} />
       {children}
+      <div className="basis-full empty:hidden">
+        <FormError message={state.error} />
+        {state.notice && <p role="status" className="text-xs text-slate-500">{state.notice}</p>}
+      </div>
     </form>
   )
 }

@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma"
 import { formatDate } from "@/lib/format"
 import { reviewAttempt } from "@/app/actions/review"
-import InlineActionForm from "@/app/dashboard/InlineActionForm"
+import ActionForm from "@/app/dashboard/ActionForm"
 import SubmitButton from "@/app/dashboard/SubmitButton"
 
 /** Submitted attempts with result NEEDS_REVIEW (including "no rule matched"), oldest first. */
@@ -98,7 +98,7 @@ export default async function ReviewQueue() {
                   <td data-label="Decision" className="px-6 py-4 text-right">
                     <div className="flex justify-end gap-2">
                       {(["ELIGIBLE", "NOT_ELIGIBLE"] as const).map((decision) => (
-                        <InlineActionForm key={decision} action={reviewAttempt}>
+                        <ActionForm key={decision} action={reviewAttempt}>
                           <input type="hidden" name="attempt_id" value={attempt.id} />
                           <input type="hidden" name="decision" value={decision} />
                           {decision === "ELIGIBLE" ? (
@@ -111,7 +111,7 @@ export default async function ReviewQueue() {
                               Reject
                             </SubmitButton>
                           )}
-                        </InlineActionForm>
+                        </ActionForm>
                       ))}
                     </div>
                   </td>

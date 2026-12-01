@@ -9,7 +9,7 @@ import {
   toggleDoctor,
 } from "@/app/actions/health"
 import SubmitButton from "@/app/dashboard/SubmitButton"
-import InlineActionForm from "@/app/dashboard/InlineActionForm"
+import ActionForm from "@/app/dashboard/ActionForm"
 
 export const dynamic = "force-dynamic"
 
@@ -93,7 +93,7 @@ export default async function HealthPage() {
                       {question.doctors?.full_name ?? "—"}
                     </span>
                   ) : (
-                    <InlineActionForm
+                    <ActionForm
                       action={assignHealthQuestion}
                       className="flex flex-wrap items-center gap-2"
                     >
@@ -131,7 +131,7 @@ export default async function HealthPage() {
                       <SubmitButton className="btn btn-primary btn-sm">
                         {question.assigned_doctor_id ? "Reassign" : "Assign"}
                       </SubmitButton>
-                    </InlineActionForm>
+                    </ActionForm>
                   )}
                 </td>
 
@@ -160,7 +160,7 @@ export default async function HealthPage() {
         Doctors ({doctors.length})
       </h2>
 
-      <InlineActionForm
+      <ActionForm
         action={createDoctor}
         className="card mb-4 flex flex-wrap items-end gap-3 p-4"
       >
@@ -200,7 +200,7 @@ export default async function HealthPage() {
         </label>
 
         <SubmitButton>+ Add doctor</SubmitButton>
-      </InlineActionForm>
+      </ActionForm>
 
       <p className="mb-3 text-xs text-slate-500">
         A doctor can only receive questions in Telegram if their Telegram ID is
@@ -248,7 +248,7 @@ export default async function HealthPage() {
                   <StatusBadge status={doctor.is_active ? "Active" : "Inactive"} />
                 </td>
                 <td data-label="Actions" className="px-6 py-4 text-right text-sm">
-                  <InlineActionForm action={toggleDoctor}>
+                  <ActionForm action={toggleDoctor}>
                     <input type="hidden" name="id" value={doctor.id} />
                     <SubmitButton
                       className="font-medium text-slate-900 hover:underline"
@@ -260,7 +260,7 @@ export default async function HealthPage() {
                     >
                       {doctor.is_active ? "Deactivate" : "Activate"}
                     </SubmitButton>
-                  </InlineActionForm>
+                  </ActionForm>
                 </td>
               </tr>
             ))}
@@ -310,15 +310,15 @@ export default async function HealthPage() {
 
               <div className="flex gap-3 text-sm">
                 {story.status !== "APPROVED" && (
-                  <InlineActionForm action={setStoryStatus}>
+                  <ActionForm action={setStoryStatus}>
                     <input type="hidden" name="id" value={story.id} />
                     <input type="hidden" name="status" value="APPROVED" />
                     <SubmitButton className="font-medium text-green-700 hover:underline">Approve</SubmitButton>
-                  </InlineActionForm>
+                  </ActionForm>
                 )}
 
                 {story.status !== "REJECTED" && (
-                  <InlineActionForm action={setStoryStatus}>
+                  <ActionForm action={setStoryStatus}>
                     <input type="hidden" name="id" value={story.id} />
                     <input type="hidden" name="status" value="REJECTED" />
                     <SubmitButton
@@ -327,7 +327,7 @@ export default async function HealthPage() {
                     >
                       Reject
                     </SubmitButton>
-                  </InlineActionForm>
+                  </ActionForm>
                 )}
               </div>
             </div>

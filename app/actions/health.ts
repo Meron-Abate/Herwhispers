@@ -7,32 +7,23 @@ import { revalidatePath } from "next/cache"
 import { prisma } from "@/lib/prisma"
 import { assignDoctor } from "@/lib/health"
 import { notify } from "@/telegram/notify"
-import type { ActionState } from "@/app/dashboard/InlineActionForm"
+import { save, type FormState } from "@/lib/forms"
 
 /** Runs a health mutation, refreshing the page on success and returning failures for inline display. */
-async function run(
-  mutate: () => Promise<ActionState | void>
-): Promise<ActionState> {
-  try {
-    const result = (await mutate()) ?? {}
-    revalidatePath("/dashboard/health")
-    return result
-  } catch (error) {
-    console.error("Health action failed:", error)
-
-    return {
-      error:
-        (error as { code?: string }).code === "P2002"
-          ? "Another doctor already uses this Telegram ID."
-          : "Something went wrong. Please try again.",
-    }
-  }
+async function run(mutate: () => Promise<FormState | void>): Promise<FormState> {
+  let result: FormState = {}
+  const failed = await save(async () => {
+    result = (await mutate()) ?? {}
+  })
+  if (failed) return failed
+  revalidatePath("/dashboard/health")
+  return result
 }
 
 export async function createDoctor(
-  _state: ActionState,
+  _state: FormState,
   formData: FormData
-): Promise<ActionState> {
+): Promise<FormState> {
   await requireAdmin()
 
   const fullName = String(formData.get("full_name") ?? "").trim()
@@ -59,9 +50,9 @@ export async function createDoctor(
 }
 
 export async function toggleDoctor(
-  _state: ActionState,
+  _state: FormState,
   formData: FormData
-): Promise<ActionState> {
+): Promise<FormState> {
   await requireAdmin()
 
   const id = String(formData.get("id") ?? "").trim()
@@ -81,9 +72,9 @@ export async function toggleDoctor(
 }
 
 export async function assignHealthQuestion(
-  _state: ActionState,
+  _state: FormState,
   formData: FormData
-): Promise<ActionState> {
+): Promise<FormState> {
   await requireAdmin()
 
   const questionId = String(formData.get("question_id") ?? "").trim()
@@ -135,9 +126,9 @@ export async function assignHealthQuestion(
 }
 
 export async function setStoryStatus(
-  _state: ActionState,
+  _state: FormState,
   formData: FormData
-): Promise<ActionState> {
+): Promise<FormState> {
   await requireAdmin()
 
   const id = String(formData.get("id") ?? "").trim()

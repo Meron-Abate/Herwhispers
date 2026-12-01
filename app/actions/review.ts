@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma"
 import { registerParticipant } from "@/lib/registration"
 import { notify, qrPhoto } from "@/telegram/notify"
 import { t } from "@/telegram/i18n"
-import type { ActionState } from "@/app/dashboard/InlineActionForm"
+import type { FormState } from "@/lib/forms"
 
 /**
  * Approves (ELIGIBLE: registers the participant with a QR code, like the
@@ -15,9 +15,9 @@ import type { ActionState } from "@/app/dashboard/InlineActionForm"
  * tells the student on Telegram when the bot is configured.
  */
 export async function reviewAttempt(
-  _state: ActionState,
+  _state: FormState,
   formData: FormData
-): Promise<ActionState> {
+): Promise<FormState> {
   await requireAdmin()
 
   const id = String(formData.get("attempt_id") ?? "")

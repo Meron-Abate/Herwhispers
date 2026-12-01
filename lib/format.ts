@@ -25,7 +25,11 @@ export function formatDateTime(d: DateLike) {
   return d ? dateTime.format(new Date(d)) : "—"
 }
 
-/** plural(1, "month") → "1 month", plural(2, "month") → "2 months"; words already ending in "s" (e.g. "pcs") are left alone */
+/**
+ * plural(2, "month") → "2 months", plural(16, "box") → "16 boxes" (also -ss/-sh/-ch/-z);
+ * other words already ending in "s" (e.g. "pcs") are left alone.
+ */
 export function plural(n: number, word: string) {
-  return `${n.toLocaleString()} ${word}${n === 1 || word.endsWith("s") ? "" : "s"}`
+  const suffix = n === 1 ? "" : /(x|z|ss|sh|ch)$/i.test(word) ? "es" : /s$/i.test(word) ? "" : "s"
+  return `${n.toLocaleString()} ${word}${suffix}`
 }

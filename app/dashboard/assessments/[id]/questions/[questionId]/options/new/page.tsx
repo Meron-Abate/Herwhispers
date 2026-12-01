@@ -39,7 +39,8 @@ export default async function NewOptionPage({
       },
     })
 
-  if (!question) {
+  // Number questions are answered with a number and have no options.
+  if (!question || question.type === "NUMBER") {
     notFound()
   }
 

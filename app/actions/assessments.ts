@@ -108,6 +108,9 @@ export async function createOption(
     .catch(() => null)
 
   if (!question) return { error: "This question no longer exists." }
+  if (question.type === "NUMBER") {
+    return { error: "Number questions are answered with a number, so they have no answer options." }
+  }
 
   const failed = await save(() =>
     prisma.answer_options.create({

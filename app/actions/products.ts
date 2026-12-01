@@ -53,6 +53,26 @@ export async function updateProduct(
   if (!id) return { error: "Product ID is required." }
   if (!data) return { error }
 
+  // Stock is counted by the product's category, so moving a product that
+  // already has stock would silently move its whole history.
+  const current = await prisma.products.findUnique({
+    where: { id },
+    select: {
+      category: true,
+      _count: { select: { partner_contributions: true, campaign_products: true } },
+    },
+  })
+  if (
+    current &&
+    current.category !== data.category &&
+    current._count.partner_contributions + current._count.campaign_products > 0
+  ) {
+    return {
+      error:
+        "The category can't change because this product already has donations or campaign stock counted under it. Create a new product instead.",
+    }
+  }
+
   const failed = await save(() =>
     prisma.products.update({
       where: { id },

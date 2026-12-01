@@ -13,9 +13,6 @@ import {
 
 const initialState: InventoryActionResult = { ok: false }
 
-const inputClass =
-  "rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-
 export default function AssignStockForm({
   campaigns,
   unassigned,
@@ -31,7 +28,7 @@ export default function AssignStockForm({
   return (
     <form
       action={formAction}
-      className="rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm"
+      className="card p-6"
     >
       <h2 className="text-lg font-semibold text-slate-900">
         Assign stock to a campaign
@@ -41,16 +38,16 @@ export default function AssignStockForm({
         allocate it to its verified participants.
       </p>
 
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="text-sm">
-          <span className="mb-1 block text-xs font-medium text-slate-500">
+      <div className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_8rem_auto]">
+        <label>
+          <span className="mb-1.5 block text-sm font-medium text-slate-700">
             Category
           </span>
           <select
             name="category"
             required
             defaultValue=""
-            className={`${inputClass} min-w-[190px]`}
+            className="w-full"
           >
             <option value="" disabled>
               Select category
@@ -68,15 +65,15 @@ export default function AssignStockForm({
           </select>
         </label>
 
-        <label className="text-sm">
-          <span className="mb-1 block text-xs font-medium text-slate-500">
+        <label>
+          <span className="mb-1.5 block text-sm font-medium text-slate-700">
             Campaign
           </span>
           <select
             name="campaign_id"
             required
             defaultValue=""
-            className={`${inputClass} min-w-[220px]`}
+            className="w-full"
           >
             <option value="" disabled>
               Select campaign
@@ -89,8 +86,8 @@ export default function AssignStockForm({
           </select>
         </label>
 
-        <label className="text-sm">
-          <span className="mb-1 block text-xs font-medium text-slate-500">
+        <label>
+          <span className="mb-1.5 block text-sm font-medium text-slate-700">
             Quantity
           </span>
           <input
@@ -100,14 +97,14 @@ export default function AssignStockForm({
             step={1}
             required
             placeholder="e.g. 500"
-            className={`${inputClass} w-32`}
+            className="w-full"
           />
         </label>
 
         <button
           type="submit"
           disabled={pending}
-          className="rounded-xl bg-violet-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 disabled:opacity-50"
+          className="btn btn-primary"
         >
           {pending ? "Assigning..." : "Assign"}
         </button>

@@ -1,4 +1,5 @@
 import Link from "next/link"
+import PageHeader from "@/app/dashboard/PageHeader"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 
@@ -41,45 +42,16 @@ export default async function NewOptionPage({
 
   return (
     <div>
-      <div className="p-8">
-
-        <Link
-          href={`/dashboard/assessments/${id}`}
-          className="group inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-900"
-        >
-          <span className="transition-transform group-hover:-translate-x-1">
-            ←
-          </span>
-          Back to Assessment
-        </Link>
-
-        <div className="mt-6 max-w-3xl">
-
-          <div className="mb-3 flex items-center gap-3">
-            <span className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700 ring-1 ring-inset ring-blue-200">
-              ANSWER OPTION
-            </span>
-
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Assessment Builder
-            </span>
-          </div>
-
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-            Add Answer Option
-          </h1>
-
-          <p className="mt-3 text-sm leading-6 text-slate-500 md:text-base">
-            Create an answer and define how it contributes to the
-            student's assessment score.
-          </p>
-
-        </div>
-
+      <div className="max-w-2xl">
+        <PageHeader
+          title="Add Answer Option"
+          description="Create an answer and define how it contributes to the student's assessment score."
+          back={{ href: `/dashboard/assessments/${id}`, label: "Assessment" }}
+        />
 
         {/* Question Context */}
 
-        <div className="mt-8 max-w-3xl rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="card p-5">
 
           <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
             Question
@@ -109,12 +81,12 @@ export default async function NewOptionPage({
 
         {/* Form */}
 
-        <div className="mt-6 max-w-3xl">
+        <div className="mt-6">
 
           <form
             action="/api/assessments/options"
             method="POST"
-            className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+            className="card overflow-hidden"
           >
 
             <input
@@ -159,7 +131,7 @@ export default async function NewOptionPage({
                   type="text"
                   required
                   placeholder="Example: Undergraduate"
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm shadow-sm outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-slate-400 focus:ring-4 focus:ring-slate-100"
+                  className="w-full"
                 />
 
                 <p className="mt-2 text-xs text-slate-400">
@@ -186,7 +158,7 @@ export default async function NewOptionPage({
                   type="text"
                   required
                   placeholder="ምሳሌ፡ የመጀመሪያ ዲግሪ ተማሪ"
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm shadow-sm outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-slate-400 focus:ring-4 focus:ring-slate-100"
+                  className="w-full"
                 />
 
                 <p className="mt-2 text-xs text-slate-400">
@@ -216,7 +188,7 @@ export default async function NewOptionPage({
                     type="number"
                     required
                     defaultValue="0"
-                    className="w-full rounded-xl border border-slate-200 px-4 py-3 pr-16 text-sm shadow-sm outline-none transition hover:border-slate-300 focus:border-slate-400 focus:ring-4 focus:ring-slate-100"
+                    className="w-full pr-16"
                   />
 
                   <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">
@@ -242,7 +214,7 @@ export default async function NewOptionPage({
                     id="is_disqualifier"
                     name="is_disqualifier"
                     type="checkbox"
-                    className="mt-1 h-4 w-4 rounded border-slate-300 text-red-600 focus:ring-red-500"
+                    className="mt-0.5"
                   />
 
                   <span>
@@ -269,14 +241,14 @@ export default async function NewOptionPage({
 
               <Link
                 href={`/dashboard/assessments/${id}`}
-                className="inline-flex justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 shadow-sm hover:bg-slate-50"
+                className="btn btn-secondary"
               >
                 Cancel
               </Link>
 
               <button
                 type="submit"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 hover:shadow-md"
+                className="btn btn-primary"
               >
                 <span>+</span>
                 Create Answer Option

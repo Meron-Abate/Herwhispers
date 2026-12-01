@@ -14,7 +14,7 @@ import {
 const initialState: ContributionFormState = { ok: false };
 
 const inputClass =
-  "w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900";
+  "w-full";
 const labelClass = "mb-1.5 block text-sm font-medium text-slate-700";
 const errorClass = "mt-1.5 text-sm text-rose-600";
 
@@ -40,7 +40,7 @@ export default function ContributionForm({
   return (
     <form
       action={formAction}
-      className="space-y-5 rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm"
+      className="card space-y-5 p-6"
     >
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         {/* Partner */}
@@ -204,14 +204,14 @@ export default function ContributionForm({
       <div className="flex items-center justify-end gap-3 pt-2">
         <Link
           href="/dashboard/contributions"
-          className="rounded-xl px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100"
+          className="btn btn-ghost"
         >
           Cancel
         </Link>
         <button
           type="submit"
           disabled={isPending}
-          className="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 disabled:opacity-50"
+          className="btn btn-primary"
         >
           {isPending ? "Saving…" : "Add Contribution"}
         </button>

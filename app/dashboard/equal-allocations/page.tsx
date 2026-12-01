@@ -1,4 +1,5 @@
 import Link from "next/link"
+import PageHeader from "@/app/dashboard/PageHeader"
 import { prisma } from "@/lib/prisma"
 import { getEqualAllocationPreview } from "@/lib/allocations"
 import CategoryBadge from "@/app/dashboard/CategoryBadge"
@@ -31,35 +32,14 @@ export default async function EqualAllocationIndexPage() {
 
   return (
     <div>
-      <div className="p-8">
-        <Link
-          href="/dashboard/allocations"
-          className="group inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-900"
-        >
-          <span className="transition-transform group-hover:-translate-x-1">
-            ←
-          </span>
-          Back to Allocations
-        </Link>
+      <div>
+        <PageHeader
+          title="Choose a Campaign Product"
+          description="Available quantity is the delivered partner contributions minus non-cancelled allocations. Only participants without an allocation for the campaign product are eligible."
+          back={{ href: "/dashboard/allocations", label: "Allocations" }}
+        />
 
-        <div className="mt-6">
-          <span className="inline-flex items-center gap-2 rounded-full bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-700 ring-1 ring-inset ring-violet-200">
-            <span className="h-1.5 w-1.5 rounded-full bg-violet-500" />
-            NEW ALLOCATION
-          </span>
-
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
-            Choose a Campaign Product
-          </h1>
-
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-500 md:text-base">
-            Available quantity is the delivered partner contributions minus
-            non-cancelled allocations. Only participants without an
-            allocation for the campaign product are eligible.
-          </p>
-        </div>
-
-        <div className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="card overflow-hidden">
           <div className="border-b border-slate-200 px-6 py-5">
             <h2 className="text-lg font-bold text-slate-900">
               Campaign Products
@@ -83,7 +63,7 @@ export default async function EqualAllocationIndexPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[1000px] text-left">
-                <thead className="bg-slate-50">
+                <thead>
                   <tr>
                     {[
                       "Campaign",
@@ -97,7 +77,7 @@ export default async function EqualAllocationIndexPage() {
                     ].map((heading) => (
                       <th
                         key={heading}
-                        className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-400"
+                        className="px-6 py-3.5"
                       >
                         {heading}
                       </th>
@@ -115,14 +95,20 @@ export default async function EqualAllocationIndexPage() {
                         key={campaignProduct.id}
                         className="transition hover:bg-slate-50"
                       >
-                        <td className="px-6 py-4">
-                          <p className="max-w-[220px] truncate text-sm font-semibold text-slate-700">
+                        <td data-label="Campaign" className="px-6 py-4">
+                          <p
+                            title={campaignProduct.campaigns.name}
+                            className="max-w-[16rem] truncate text-sm font-semibold text-slate-700"
+                          >
                             {campaignProduct.campaigns.name}
                           </p>
                         </td>
 
-                        <td className="px-6 py-4">
-                          <p className="text-sm font-semibold text-slate-800">
+                        <td data-label="Product" className="px-6 py-4">
+                          <p
+                            title={campaignProduct.products.name}
+                            className="max-w-[16rem] truncate text-sm font-semibold text-slate-800"
+                          >
                             {campaignProduct.products.name}
                           </p>
 
@@ -136,35 +122,35 @@ export default async function EqualAllocationIndexPage() {
                           </div>
                         </td>
 
-                        <td className="px-6 py-4 text-sm text-slate-600">
+                        <td data-label="Delivered" className="px-6 py-4 text-sm text-slate-600">
                           {preview.contributedQuantity}
                         </td>
 
-                        <td className="px-6 py-4 text-sm text-slate-600">
+                        <td data-label="Allocated" className="px-6 py-4 text-sm text-slate-600">
                           {preview.allocatedQuantity}
                         </td>
 
-                        <td className="px-6 py-4">
+                        <td data-label="Available" className="px-6 py-4">
                           <span className="inline-flex rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-bold text-slate-700">
                             {preview.availableQuantity}
                           </span>
                         </td>
 
-                        <td className="px-6 py-4 text-sm text-slate-600">
+                        <td data-label="Eligible" className="px-6 py-4 text-sm text-slate-600">
                           {preview.eligibleParticipantCount}
                         </td>
 
-                        <td className="px-6 py-4 text-sm text-slate-600">
+                        <td data-label="Per participant" className="px-6 py-4 text-sm text-slate-600">
                           {preview.quantityPerParticipant > 0
                             ? preview.quantityPerParticipant
                             : "—"}
                         </td>
 
-                        <td className="px-6 py-4">
+                        <td data-label="Action" className="px-6 py-4">
                           {canAllocate ? (
                             <Link
                               href={`/dashboard/equal-allocations/${campaignProduct.campaign_id}/${campaignProduct.product_id}`}
-                              className="inline-flex rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-slate-700"
+                              className="btn btn-primary btn-sm"
                             >
                               Allocate
                             </Link>

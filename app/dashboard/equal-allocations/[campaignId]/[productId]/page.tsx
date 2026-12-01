@@ -1,9 +1,11 @@
-import Link from "next/link"
+import PageHeader from "@/app/dashboard/PageHeader"
 import { categoryLabel } from "@/lib/productCategories"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
+import { plural } from "@/lib/format"
 import { getEqualAllocationPreview } from "@/lib/allocations"
 import { triggerEqualAllocation } from "@/app/actions/allocations"
+import SubmitButton from "@/app/dashboard/SubmitButton"
 
 export const dynamic = "force-dynamic"
 
@@ -61,32 +63,16 @@ export default async function EqualAllocationPage({
     preview.eligibleParticipantCount > 0
 
   return (
-    <div className="p-8">
-      <div className="mb-8">
-        <Link
-          href="/dashboard/allocations"
-          className="rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700"
-        >
-          ← Back to Allocations
-        </Link>
-      </div>
+    <div>
+      <PageHeader
+        title="Equal Allocation"
+        description={`Campaign: ${campaign.name} · Product: ${product.name} · ${categoryLabel(product.category)}${product.unit ? ` (${product.unit})` : ""}`}
+        back={{ href: "/dashboard/equal-allocations", label: "Campaign products" }}
+      />
 
-      <div className="rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+      <div className="card">
         <div className="border-b p-6">
-          <h2 className="text-xl font-semibold text-gray-900">
-            Equal Allocation
-          </h2>
-
-          <p className="mt-1 text-sm text-gray-500">
-            Campaign: {campaign.name}
-          </p>
-
-          <p className="mt-1 text-sm text-gray-500">
-            Product: {product.name} · {categoryLabel(product.category)}
-            {product.unit ? ` (${product.unit})` : ""}
-          </p>
-
-          <p className="mt-3 text-sm text-gray-500">
+          <p className="text-sm text-slate-500">
             Every eligible participant receives the same quantity. Any
             remainder stays unallocated; no participant is prioritised.
           </p>
@@ -94,7 +80,7 @@ export default async function EqualAllocationPage({
 
         <div className="grid gap-4 border-b p-6 sm:grid-cols-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
               Delivered contributions
             </p>
             <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
@@ -103,7 +89,7 @@ export default async function EqualAllocationPage({
           </div>
 
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
               Already allocated
             </p>
             <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
@@ -112,7 +98,7 @@ export default async function EqualAllocationPage({
           </div>
 
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
               Available
             </p>
             <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
@@ -122,17 +108,17 @@ export default async function EqualAllocationPage({
         </div>
 
         <div className="p-6">
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-slate-500">
             Eligible participants:{" "}
             {preview.eligibleParticipantCount}
           </p>
 
           {preview.availableQuantity === 0 && (
-            <div className="mt-4 rounded-lg bg-gray-100 p-4 text-gray-700">
+            <div className="mt-4 rounded-lg bg-slate-100 p-4 text-slate-700">
               <p className="font-medium">
                 No available quantity
               </p>
-              <p className="mt-1 text-sm text-gray-600">
+              <p className="mt-1 text-sm text-slate-600">
                 There are no delivered partner contributions left to
                 allocate for this product.
               </p>
@@ -141,11 +127,11 @@ export default async function EqualAllocationPage({
 
           {preview.availableQuantity > 0 &&
             preview.eligibleParticipantCount === 0 && (
-              <div className="mt-4 rounded-lg bg-gray-100 p-4 text-gray-700">
+              <div className="mt-4 rounded-lg bg-slate-100 p-4 text-slate-700">
                 <p className="font-medium">
                   No eligible participants
                 </p>
-                <p className="mt-1 text-sm text-gray-600">
+                <p className="mt-1 text-sm text-slate-600">
                   Every eligible participant already has an allocation
                   for this product.
                 </p>
@@ -153,18 +139,18 @@ export default async function EqualAllocationPage({
             )}
 
           {canAllocate && (
-            <div className="mt-4 rounded-lg bg-gray-50 p-4">
-              <p className="text-sm text-gray-600">
+            <div className="mt-4 rounded-lg bg-slate-50 p-4">
+              <p className="text-sm text-slate-600">
                 Each participant will receive{" "}
-                <span className="font-bold text-gray-900">
-                  {preview.quantityPerParticipant}
+                <span className="font-bold text-slate-900">
+                  {plural(preview.quantityPerParticipant, product.unit || "unit")}
                 </span>
-                {product.unit ? ` ${product.unit}` : " unit(s)"}.
+                .
               </p>
 
               {preview.remainderQuantity > 0 && (
-                <p className="mt-1 text-sm text-gray-500">
-                  {preview.remainderQuantity} unit(s) cannot be divided
+                <p className="mt-1 text-sm text-slate-500">
+                  {plural(preview.remainderQuantity, product.unit || "unit")} cannot be divided
                   equally and will remain unallocated.
                 </p>
               )}
@@ -195,13 +181,13 @@ export default async function EqualAllocationPage({
               )}
               className="mt-6"
             >
-              <button
-                type="submit"
-                className="w-full rounded-xl bg-violet-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700"
+              <SubmitButton
+                className="btn btn-primary w-full"
+                confirm={`Give ${preview.quantityPerParticipant} ${product.unit || "unit(s)"} of ${product.name} to each of ${preview.eligibleParticipantCount} participants? This can't be undone.`}
               >
                 Allocate Equally Among{" "}
                 {preview.eligibleParticipantCount} Participants
-              </button>
+              </SubmitButton>
             </form>
           )}
         </div>

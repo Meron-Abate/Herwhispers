@@ -16,10 +16,11 @@ export default async function NewContributionPage({
   });
 
   return (
-    <div className="max-w-2xl p-8">
+    <div className="max-w-2xl">
       <PageHeader
         title="Record Partner Contribution"
         description="Log what a partner donated, by category and quantity."
+        back={{ href: "/dashboard/contributions", label: "Contributions" }}
       />
 
       <ContributionForm data={{ partners }} defaultPartnerId={partner} />

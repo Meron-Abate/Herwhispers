@@ -1,38 +1,28 @@
-import Link from "next/link"
+import PageHeader from "@/app/dashboard/PageHeader"
 import { createPartner } from "@/app/actions/partners"
 import {
   PRODUCT_CATEGORIES,
   PRODUCT_CATEGORY_LABELS,
 } from "@/lib/productCategories"
+import SubmitButton from "@/app/dashboard/SubmitButton"
 
 export default function NewPartnerPage() {
   return (
-    <div className="max-w-xl p-8">
-      <div className="mb-8">
-        <Link
-          href="/dashboard/Partners"
-          className="text-sm font-medium text-gray-500 hover:text-gray-900"
-        >
-          ← Back to Partners
-        </Link>
-
-        <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
-          Add Partner
-        </h1>
-
-        <p className="mt-1 text-sm text-gray-500">
-          Register a new campaign partner.
-        </p>
-      </div>
+    <div className="max-w-2xl">
+      <PageHeader
+        title="Add Partner"
+        description="Register a new campaign partner."
+        back={{ href: "/dashboard/Partners", label: "Partners" }}
+      />
 
       <form
         action={createPartner}
-        className="space-y-6 rounded-xl border bg-white p-6 shadow-sm"
+        className="card space-y-6 p-6"
       >
         <div>
           <label
             htmlFor="company_name"
-            className="mb-2 block text-sm font-medium text-gray-700"
+            className="mb-2 block text-sm font-medium text-slate-700"
           >
             Company name
           </label>
@@ -43,17 +33,17 @@ export default function NewPartnerPage() {
             type="text"
             required
             placeholder="e.g. Acme Trading"
-            className="w-full rounded-lg border px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2"
+            className="w-full"
           />
         </div>
 
         <div>
           <label
             htmlFor="contact_person"
-            className="mb-2 block text-sm font-medium text-gray-700"
+            className="mb-2 block text-sm font-medium text-slate-700"
           >
             Contact person
-            <span className="ml-2 text-xs font-normal text-gray-400">
+            <span className="ml-2 text-xs font-normal text-slate-400">
               Optional
             </span>
           </label>
@@ -62,7 +52,7 @@ export default function NewPartnerPage() {
             id="contact_person"
             name="contact_person"
             type="text"
-            className="w-full rounded-lg border px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2"
+            className="w-full"
           />
         </div>
 
@@ -70,10 +60,10 @@ export default function NewPartnerPage() {
           <div>
             <label
               htmlFor="phone"
-              className="mb-2 block text-sm font-medium text-gray-700"
+              className="mb-2 block text-sm font-medium text-slate-700"
             >
               Phone
-              <span className="ml-2 text-xs font-normal text-gray-400">
+              <span className="ml-2 text-xs font-normal text-slate-400">
                 Optional
               </span>
             </label>
@@ -82,17 +72,17 @@ export default function NewPartnerPage() {
               id="phone"
               name="phone"
               type="tel"
-              className="w-full rounded-lg border px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2"
+              className="w-full"
             />
           </div>
 
           <div>
             <label
               htmlFor="email"
-              className="mb-2 block text-sm font-medium text-gray-700"
+              className="mb-2 block text-sm font-medium text-slate-700"
             >
               Email
-              <span className="ml-2 text-xs font-normal text-gray-400">
+              <span className="ml-2 text-xs font-normal text-slate-400">
                 Optional
               </span>
             </label>
@@ -101,7 +91,7 @@ export default function NewPartnerPage() {
               id="email"
               name="email"
               type="email"
-              className="w-full rounded-lg border px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2"
+              className="w-full"
             />
           </div>
         </div>
@@ -109,10 +99,10 @@ export default function NewPartnerPage() {
         <div>
           <label
             htmlFor="address"
-            className="mb-2 block text-sm font-medium text-gray-700"
+            className="mb-2 block text-sm font-medium text-slate-700"
           >
             Address
-            <span className="ml-2 text-xs font-normal text-gray-400">
+            <span className="ml-2 text-xs font-normal text-slate-400">
               Optional
             </span>
           </label>
@@ -121,7 +111,7 @@ export default function NewPartnerPage() {
             id="address"
             name="address"
             rows={3}
-            className="w-full rounded-lg border px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2"
+            className="w-full"
           />
         </div>
 
@@ -138,7 +128,7 @@ export default function NewPartnerPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             {PRODUCT_CATEGORIES.map((category) => (
               <label key={category} className="text-sm">
-                <span className="mb-1 block font-medium text-gray-700">
+                <span className="mb-1 block font-medium text-slate-700">
                   {PRODUCT_CATEGORY_LABELS[category]}
                 </span>
 
@@ -148,18 +138,17 @@ export default function NewPartnerPage() {
                   min={0}
                   step={1}
                   placeholder="0"
-                  className="w-full rounded-lg border bg-white px-4 py-2.5 text-sm text-gray-900"
+                  className="w-full"
                 />
               </label>
             ))}
           </div>
 
-          <label className="mt-4 flex items-center gap-3 text-sm text-gray-700">
+          <label className="mt-4 flex items-center gap-3 text-sm text-slate-700">
             <input
               name="received"
               type="checkbox"
               defaultChecked
-              className="h-4 w-4"
             />
             Already received. Add to stock now
           </label>
@@ -171,20 +160,14 @@ export default function NewPartnerPage() {
             name="is_active"
             type="checkbox"
             defaultChecked
-            className="h-4 w-4"
           />
 
-          <label htmlFor="is_active" className="text-sm text-gray-700">
+          <label htmlFor="is_active" className="text-sm text-slate-700">
             Active partner
           </label>
         </div>
 
-        <button
-          type="submit"
-          className="w-full rounded-xl bg-violet-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700"
-        >
-          Add Partner
-        </button>
+        <SubmitButton className="btn btn-primary w-full">Add Partner</SubmitButton>
       </form>
     </div>
   )

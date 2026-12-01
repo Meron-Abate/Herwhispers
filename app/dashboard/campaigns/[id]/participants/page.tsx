@@ -1,6 +1,9 @@
+import PageHeader from "@/app/dashboard/PageHeader"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
+import StatusBadge from "@/app/dashboard/StatusBadge"
+import { formatDate } from "@/lib/format"
 
 type PageProps = {
   params: Promise<{
@@ -50,48 +53,17 @@ export default async function CampaignParticipantsPage({
 
   return (
     <div>
-      <div className="p-8">
-
-        {/* Back */}
-        <Link
-          href="/dashboard/campaigns"
-          className="group inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-900"
-        >
-          <span className="transition-transform group-hover:-translate-x-1">
-            ←
-          </span>
-
-          Back to Campaigns
-        </Link>
-
-        {/* Header */}
-        <div className="mt-6">
-
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700 ring-1 ring-inset ring-blue-200">
-              <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
-              CAMPAIGN PARTICIPANTS
-            </span>
-
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Participant Management
-            </span>
-          </div>
-
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
-            {campaign.name}
-          </h1>
-
-          <p className="mt-3 text-sm text-slate-500">
-            Manage students who qualified for this campaign.
-          </p>
-
-        </div>
+      <div>
+        <PageHeader
+          title={campaign.name}
+          description="Manage students who qualified for this campaign."
+          back={{ href: "/dashboard/campaigns", label: "Campaigns" }}
+        />
 
         {/* Stats */}
-        <div className="mt-8 grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-3">
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="card p-5">
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Participants
             </p>
@@ -101,7 +73,7 @@ export default async function CampaignParticipantsPage({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="card p-5">
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Allocated
             </p>
@@ -117,7 +89,7 @@ export default async function CampaignParticipantsPage({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="card p-5">
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Supported
             </p>
@@ -136,7 +108,7 @@ export default async function CampaignParticipantsPage({
         </div>
 
         {/* Table */}
-        <div className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="card mt-8 overflow-hidden">
 
           <div className="border-b border-slate-200 px-6 py-5">
             <h2 className="text-lg font-bold text-slate-900">
@@ -169,26 +141,26 @@ export default async function CampaignParticipantsPage({
             <div className="overflow-x-auto">
               <table className="w-full min-w-[900px] text-left">
 
-                <thead className="bg-slate-50">
+                <thead>
                   <tr>
 
-                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <th className="px-6 py-3.5">
                       Participant
                     </th>
 
-                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <th className="px-6 py-3.5">
                       Student
                     </th>
 
-                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <th className="px-6 py-3.5">
                       University
                     </th>
 
-                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <th className="px-6 py-3.5">
                       Status
                     </th>
 
-                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <th className="px-6 py-3.5">
                       Registered
                     </th>
 
@@ -201,16 +173,19 @@ export default async function CampaignParticipantsPage({
                     (participant) => (
                       <tr
                         key={participant.id}
-                        className="transition hover:bg-slate-50"
+                        className="relative transition hover:bg-slate-50"
                       >
 
-                        <td className="px-6 py-4">
-                          <span className="font-mono text-sm font-bold text-slate-800">
+                        <td data-label="Participant" className="px-6 py-4">
+                          <Link
+                            href={`/dashboard/participants/${participant.id}`}
+                            className="font-mono text-sm font-bold text-slate-800 after:absolute after:inset-0 hover:text-violet-700 hover:underline"
+                          >
                             {participant.participant_code}
-                          </span>
+                          </Link>
                         </td>
 
-                        <td className="px-6 py-4">
+                        <td data-label="Student" className="px-6 py-4">
                           <p className="text-sm font-semibold text-slate-800">
                             {participant.students.first_name}{" "}
                             {participant.students.last_name}
@@ -228,36 +203,18 @@ export default async function CampaignParticipantsPage({
                           )}
                         </td>
 
-                        <td className="px-6 py-4 text-sm text-slate-600">
-                          {participant.students.universities
-                            ?.name ?? "—"}
+                        <td data-label="University" className="px-6 py-4 text-sm text-slate-600">
+                          <span title={participant.students.universities?.name} className="block max-w-[16rem] truncate">
+                            {participant.students.universities?.name ?? "—"}
+                          </span>
                         </td>
 
-                        <td className="px-6 py-4">
-                          {participant.status ===
-                          "SUPPORTED" ? (
-                            <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
-                              SUPPORTED
-                            </span>
-                          ) : participant.status ===
-                            "ALLOCATED" ? (
-                            <span className="rounded-full bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-700">
-                              ALLOCATED
-                            </span>
-                          ) : participant.status ===
-                            "CANCELLED" ? (
-                            <span className="rounded-full bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700">
-                              CANCELLED
-                            </span>
-                          ) : (
-                            <span className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700">
-                              VERIFIED
-                            </span>
-                          )}
+                        <td data-label="Status" className="px-6 py-4">
+                          <StatusBadge status={participant.status} />
                         </td>
 
-                        <td className="px-6 py-4 text-sm text-slate-500">
-                          {participant.registered_at.toLocaleDateString()}
+                        <td data-label="Registered" className="whitespace-nowrap px-6 py-4 text-sm text-slate-500">
+                          {formatDate(participant.registered_at)}
                         </td>
 
                       </tr>

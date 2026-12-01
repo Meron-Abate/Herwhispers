@@ -5,6 +5,7 @@ import { getInventory } from "@/lib/inventory"
 import PageHeader from "../PageHeader"
 import CategoryBadge from "../CategoryBadge"
 import StatusBadge from "../StatusBadge"
+import SubmitButton from "@/app/dashboard/SubmitButton"
 
 const th =
   "px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
@@ -28,36 +29,24 @@ export default async function InventoryPage() {
   )
 
   return (
-    <div className="p-8">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <PageHeader
-          title="Inventory"
-          description="Everything partners donated, counted by category"
-        />
-
-        <div className="flex gap-3">
-          <Link
-            href="/dashboard/contributions/new"
-            className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
-          >
-            + Record donation
-          </Link>
-
-          <Link
-            href="/dashboard/Products/new"
-            className="rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700"
-          >
-            + New Product
-          </Link>
-        </div>
-      </div>
+    <div>
+      <PageHeader
+        title="Inventory"
+        description="Everything partners donated, counted by category"
+        actions={
+          <>
+            <Link href="/dashboard/contributions/new" className="btn btn-secondary">+ Record donation</Link>
+            <Link href="/dashboard/Products/new" className="btn btn-primary">+ New Product</Link>
+          </>
+        }
+      />
 
       {/* Stock by category */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {categories.map((stock) => (
           <div
             key={stock.category}
-            className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm"
+            className="card p-5"
           >
             <CategoryBadge category={stock.category} />
 
@@ -96,7 +85,7 @@ export default async function InventoryPage() {
       </p>
 
       {/* Campaign assignments */}
-      <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+      <div className="card mt-6 overflow-x-auto">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-4">
           <div>
             <h2 className="text-lg font-semibold text-slate-900">
@@ -109,61 +98,63 @@ export default async function InventoryPage() {
 
           <Link
             href="/dashboard/allocations"
-            className="rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700"
+            className="btn btn-primary"
           >
             Allocate stock to a campaign
           </Link>
         </div>
 
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-100 bg-slate-50/80">
-            <tr>
-              <th className={th}>Campaign</th>
-              <th className={th}>Category</th>
-              <th className={th}>Assigned</th>
-              <th className={th}>Given to participants</th>
-              <th className={th}>Left</th>
-            </tr>
-          </thead>
-
-          <tbody className="divide-y divide-slate-100">
-            {assignments.map((row) => (
-              <tr
-                key={row.campaignProductId}
-                className="transition hover:bg-violet-50/40"
-              >
-                <td className="px-6 py-4 font-medium text-slate-900">
-                  {row.campaignName}
-                </td>
-                <td className="px-6 py-4">
-                  <CategoryBadge category={row.category} />
-                </td>
-                <td className="px-6 py-4 font-semibold text-slate-900">
-                  {row.assigned.toLocaleString()}
-                </td>
-                <td className="px-6 py-4 text-slate-600">{row.allocated}</td>
-                <td className="px-6 py-4 font-semibold text-slate-900">
-                  {Math.max(row.assigned - row.allocated, 0)}
-                </td>
-              </tr>
-            ))}
-
-            {assignments.length === 0 && (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead>
               <tr>
-                <td
-                  colSpan={5}
-                  className="px-6 py-10 text-center text-sm text-slate-500"
-                >
-                  No campaign has been given any stock yet.
-                </td>
+                <th className={th}>Campaign</th>
+                <th className={th}>Category</th>
+                <th className={th}>Assigned</th>
+                <th className={th}>Given to participants</th>
+                <th className={th}>Left</th>
               </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+  
+            <tbody className="divide-y divide-slate-100">
+              {assignments.map((row) => (
+                <tr
+                  key={row.campaignProductId}
+                  className="transition hover:bg-violet-50/40"
+                >
+                  <td data-label="Campaign" className="px-6 py-4 font-medium text-slate-900">
+                    {row.campaignName}
+                  </td>
+                  <td data-label="Category" className="px-6 py-4">
+                    <CategoryBadge category={row.category} />
+                  </td>
+                  <td data-label="Assigned" className="px-6 py-4 font-semibold text-slate-900">
+                    {row.assigned.toLocaleString()}
+                  </td>
+                  <td data-label="Given to participants" className="px-6 py-4 text-slate-600">{row.allocated}</td>
+                  <td data-label="Left" className="px-6 py-4 font-semibold text-slate-900">
+                    {Math.max(row.assigned - row.allocated, 0)}
+                  </td>
+                </tr>
+              ))}
+  
+              {assignments.length === 0 && (
+                <tr>
+                  <td
+                    colSpan={5}
+                    className="px-6 py-10 text-center text-sm text-slate-500"
+                  >
+                    No campaign has been given any stock yet.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Products */}
-      <div className="mt-6 rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+      <div className="card mt-6">
         <div className="border-b border-slate-100 px-6 py-4">
           <h2 className="text-lg font-semibold text-slate-900">Products</h2>
           <p className="mt-1 text-sm text-slate-500">
@@ -174,7 +165,7 @@ export default async function InventoryPage() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-100 bg-slate-50/80">
+            <thead>
               <tr>
                 <th className={th}>Product</th>
                 <th className={th}>Category</th>
@@ -191,7 +182,7 @@ export default async function InventoryPage() {
                   key={product.id}
                   className="transition hover:bg-violet-50/40"
                 >
-                  <td className="px-6 py-4">
+                  <td data-label="Product" className="px-6 py-4">
                     <Link
                       href={`/dashboard/Products/${product.id}`}
                       className="font-medium text-slate-900 hover:underline"
@@ -206,27 +197,27 @@ export default async function InventoryPage() {
                     )}
                   </td>
 
-                  <td className="px-6 py-4">
+                  <td data-label="Category" className="px-6 py-4">
                     <CategoryBadge category={product.category} />
                   </td>
 
-                  <td className="px-6 py-4 text-slate-600">{product.unit}</td>
+                  <td data-label="Unit" className="px-6 py-4 text-slate-600">{product.unit}</td>
 
-                  <td className="px-6 py-4 text-slate-600">
+                  <td data-label="Donations" className="px-6 py-4 text-slate-600">
                     {product.partner_contributions.length}
                   </td>
 
-                  <td className="px-6 py-4">
+                  <td data-label="Status" className="px-6 py-4">
                     <StatusBadge
                       status={product.is_active ? "ACTIVE" : "INACTIVE"}
                     />
                   </td>
 
-                  <td className="px-6 py-4">
+                  <td data-label="Actions" className="px-6 py-4">
                     <div className="flex items-center justify-end gap-3">
                       <Link
                         href={`/dashboard/Products/${product.id}/edit`}
-                        className="text-sm font-medium text-slate-900 hover:underline"
+                        className="text-sm -my-1.5 inline-flex py-1.5 font-medium text-violet-700 hover:text-violet-900"
                       >
                         Edit
                       </Link>
@@ -234,12 +225,12 @@ export default async function InventoryPage() {
                       <form action={deleteProduct}>
                         <input type="hidden" name="id" value={product.id} />
 
-                        <button
-                          type="submit"
+                        <SubmitButton
                           className="text-sm font-medium text-rose-600 hover:underline"
+                          confirm={`Delete ${product.name}? This can't be undone.`}
                         >
                           Delete
-                        </button>
+                        </SubmitButton>
                       </form>
                     </div>
                   </td>

@@ -53,3 +53,75 @@ input::placeholder,
 textarea::placeholder {
   color: var(--color-slate-400);
 }
+
+/* Interaction details, app-wide. Kept in base so utilities still win. */
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  ::selection {
+    background: rgb(139 92 246 / 0.18);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  table,
+  dd {
+    font-variant-numeric: tabular-nums;
+  }
+  a,
+  button {
+    transition: color 0.15s, background-color 0.15s, border-color 0.15s,
+      box-shadow 0.2s, scale 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  button:not(:disabled):active,
+  a[class*="bg-"]:active {
+    scale: 0.97;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-violet-500);
+    outline-offset: 2px;
+  }
+  tbody tr {
+    transition: background-color 0.15s;
+  }
+  tbody tr:hover {
+    background-color: rgb(248 250 252 / 0.7);
+  }
+}
+
+/* Route changes: old page fades, new one settles in from slightly below. */
+::view-transition-old(.page) {
+  animation: 120ms ease-out both fade-out;
+}
+::view-transition-new(.page) {
+  animation: 280ms cubic-bezier(0.32, 0.72, 0, 1) both settle;
+}
+::view-transition-group(nav-pill) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes fade-out {
+  to { opacity: 0; }
+}
+@keyframes settle {
+  from { opacity: 0; translate: 0 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+    transition: none !important;
+  }
+}

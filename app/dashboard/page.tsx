@@ -240,7 +240,7 @@ export default async function DashboardPage() {
               </div>
 
               <Link
-                href="/dashboard/campaigns"
+                href={`/dashboard/campaigns/${activeCampaign.id}/participants`}
                 className="btn btn-primary mt-6"
               >
                 View Campaign Details
@@ -376,9 +376,14 @@ export default async function DashboardPage() {
                 </thead>
                 <tbody className="divide-y divide-slate-50">
                   {campaigns.map((campaign) => (
-                    <tr key={campaign.id}>
+                    <tr key={campaign.id} className="relative hover:bg-violet-50/40">
                       <td className="px-4 py-4 font-medium text-slate-900">
-                        {campaign.name}
+                        <Link
+                          href={`/dashboard/campaigns/${campaign.id}/participants`}
+                          className="after:absolute after:inset-0 hover:text-violet-700 hover:underline"
+                        >
+                          {campaign.name}
+                        </Link>
                       </td>
                       <td className="whitespace-nowrap px-4 py-4 text-slate-500">
                         {formatDate(campaign.registration_start)}

@@ -155,10 +155,10 @@ export default async function AllocationDetailPage({
               </h2>
 
               <Link
-                href={`/dashboard/participants`}
+                href={`/dashboard/participants/${participant.id}`}
                 className="text-xs font-semibold text-slate-400 transition hover:text-slate-700"
               >
-                View participants →
+                View participant →
               </Link>
             </div>
 
@@ -223,10 +223,10 @@ export default async function AllocationDetailPage({
                 </h2>
 
                 <Link
-                  href="/dashboard/campaigns"
+                  href={`/dashboard/campaigns/${campaign.id}/participants`}
                   className="text-xs font-semibold text-slate-400 transition hover:text-slate-700"
                 >
-                  View campaigns →
+                  View campaign →
                 </Link>
               </div>
 

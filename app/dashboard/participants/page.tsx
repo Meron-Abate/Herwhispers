@@ -83,7 +83,7 @@ export default async function ParticipantsPage() {
               return (
                 <tr
                   key={participant.id}
-                  className="transition hover:bg-violet-50/40"
+                  className="relative transition hover:bg-violet-50/40"
                 >
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
@@ -94,7 +94,7 @@ export default async function ParticipantsPage() {
                       <div>
                         <Link
                           href={`/dashboard/participants/${participant.id}`}
-                          className="font-mono text-sm font-semibold text-slate-900 hover:text-violet-700 hover:underline"
+                          className="font-mono text-sm font-semibold text-slate-900 after:absolute after:inset-0 hover:text-violet-700 hover:underline"
                         >
                           {participant.participant_code}
                         </Link>

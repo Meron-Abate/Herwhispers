@@ -200,10 +200,20 @@ export default async function StudentDetailPage({
                 {student.participants.map((participant) => (
                   <tr key={participant.id}>
                     <td className="px-6 py-3 text-slate-900">
-                      {participant.campaigns.name}
+                      <Link
+                        href={`/dashboard/campaigns/${participant.campaign_id}/participants`}
+                        className="hover:text-violet-700 hover:underline"
+                      >
+                        {participant.campaigns.name}
+                      </Link>
                     </td>
                     <td className="px-6 py-3 text-slate-700">
-                      {participant.participant_code}
+                      <Link
+                        href={`/dashboard/participants/${participant.id}`}
+                        className="font-medium text-violet-700 hover:underline"
+                      >
+                        {participant.participant_code}
+                      </Link>
                     </td>
                     <td className="px-6 py-3">
                       <StatusBadge status={participant.status} />

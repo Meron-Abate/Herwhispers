@@ -101,7 +101,7 @@ export default async function StudentsPage() {
                 : "•"
 
               return (
-                <tr key={student.id} className="hover:bg-violet-50/40">
+                <tr key={student.id} className="relative hover:bg-violet-50/40">
                   <td className="px-6 py-4 text-sm">
                     <div className="flex items-center gap-3">
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">
@@ -111,7 +111,7 @@ export default async function StudentsPage() {
                         <p className="font-medium text-slate-900">
                           <Link
                             href={`/dashboard/students/${student.id}`}
-                            className="hover:underline"
+                            className="after:absolute after:inset-0 hover:underline"
                           >
                             {displayName}
                           </Link>
@@ -167,7 +167,7 @@ export default async function StudentsPage() {
                   </td>
 
                   <td className="whitespace-nowrap px-6 py-4 text-sm">
-                    <div className="flex items-center justify-end gap-3">
+                    <div className="relative z-10 flex items-center justify-end gap-3">
                       <Link
                         href={`/dashboard/students/${student.id}/edit`}
                         className="font-medium text-slate-900 hover:underline"

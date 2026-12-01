@@ -1,4 +1,5 @@
 import PageHeader from "@/app/dashboard/PageHeader"
+import Link from "next/link"
 import { prisma } from "@/lib/prisma"
 import StatusBadge from "@/app/dashboard/StatusBadge"
 import { VerificationScanner } from "./VerificationScanner"
@@ -50,7 +51,9 @@ export default async function VerificationPage() {
                 <div>
                   <div className="flex items-center justify-between">
                     <h3 className="font-bold text-slate-900 font-mono">
-                      {participant.participant_code}
+                      <Link href={`/dashboard/participants/${participant.id}`} className="hover:text-violet-700 hover:underline">
+                        {participant.participant_code}
+                      </Link>
                     </h3>
 
                     <StatusBadge status={participant.status} />
@@ -61,7 +64,7 @@ export default async function VerificationPage() {
                   </p>
 
                   <p className="mt-1 text-xs text-slate-500">
-                    Campaign: <span className="font-medium text-slate-700">{participant.campaigns.name}</span>
+                    Campaign: <Link href={`/dashboard/campaigns/${participant.campaign_id}/participants`} className="font-medium text-slate-700 hover:text-violet-700 hover:underline">{participant.campaigns.name}</Link>
                   </p>
 
                   <div className="mt-2">

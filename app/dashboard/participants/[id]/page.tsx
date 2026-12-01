@@ -119,7 +119,14 @@ export default async function ParticipantDetailPage({
 
         <Card title="Registration">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Campaign">{participant.campaigns.name}</Field>
+            <Field label="Campaign">
+              <Link
+                href={`/dashboard/campaigns/${participant.campaign_id}/participants`}
+                className="font-medium text-violet-700 hover:underline"
+              >
+                {participant.campaigns.name}
+              </Link>
+            </Field>
             <Field label="Registered">
               {formatDate(participant.registered_at)}
             </Field>

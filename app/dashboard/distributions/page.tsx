@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { prisma } from "@/lib/prisma"
 import { formatDate } from "@/lib/format"
 import PageHeader from "@/app/dashboard/PageHeader"
@@ -81,19 +82,27 @@ export default async function DistributionsPage() {
               return (
                 <tr
                   key={distribution.id}
-                  className="transition hover:bg-violet-50/40"
+                  className="relative transition hover:bg-violet-50/40"
                 >
                   <td className="px-6 py-4">
-                    <p className="font-mono text-sm font-semibold text-slate-900">
+                    <Link
+                      href={`/dashboard/participants/${distribution.participant_id}`}
+                      className="font-mono text-sm font-semibold text-slate-900 after:absolute after:inset-0 hover:text-violet-700 hover:underline"
+                    >
                       {distribution.participants?.participant_code ?? "—"}
-                    </p>
+                    </Link>
                     <p className="text-xs text-slate-500">
                       {fullName || "Name not provided"}
                     </p>
                   </td>
 
                   <td className="px-6 py-4 text-sm text-slate-700">
-                    {distribution.participants?.campaigns?.name ?? "—"}
+                    <Link
+                      href={`/dashboard/campaigns/${distribution.campaign_id}/participants`}
+                      className="relative z-10 hover:text-violet-700 hover:underline"
+                    >
+                      {distribution.participants?.campaigns?.name ?? "—"}
+                    </Link>
                   </td>
 
                   <td className="px-6 py-4 text-sm font-semibold text-slate-900">

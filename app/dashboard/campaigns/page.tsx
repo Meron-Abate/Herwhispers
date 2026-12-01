@@ -41,9 +41,14 @@ created_at: "desc",
 
           <tbody className="divide-y divide-slate-100">
             {campaigns.map((campaign) => (
-              <tr key={campaign.id} className="hover:bg-violet-50/40">
+              <tr key={campaign.id} className="relative hover:bg-violet-50/40">
                 <td className="px-6 py-5">
-                  <div className="font-medium text-slate-900">{campaign.name}</div>
+                  <Link
+                    href={`/dashboard/campaigns/${campaign.id}/participants`}
+                    className="font-medium text-slate-900 after:absolute after:inset-0 hover:text-violet-700 hover:underline"
+                  >
+                    {campaign.name}
+                  </Link>
                   <div className="mt-1 max-w-xs text-xs text-slate-500">
                     {campaign.description || "No description provided"}
                   </div>
@@ -72,7 +77,7 @@ created_at: "desc",
                   <StatusBadge status={campaign.status} />
                 </td>
 
-                <td className="px-6 py-5">
+                <td className="relative z-10 px-6 py-5">
                   {campaign.status === "ACTIVE" ? (
                     <form action={completeCampaign}>
                       <input type="hidden" name="campaignId" value={campaign.id} />

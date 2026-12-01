@@ -51,11 +51,11 @@ export default async function UniversitiesPage() {
 
           <tbody className="divide-y divide-slate-100">
             {universities.map((university) => (
-              <tr key={university.id} className="hover:bg-violet-50/40">
+              <tr key={university.id} className="relative hover:bg-violet-50/40">
                 <td className="px-6 py-4 text-sm font-medium text-slate-900">
                   <Link
                     href={`/dashboard/universities/${university.id}`}
-                    className="hover:underline"
+                    className="after:absolute after:inset-0 hover:underline"
                   >
                     {university.name}
                   </Link>
@@ -74,7 +74,7 @@ export default async function UniversitiesPage() {
                 </td>
 
                 <td className="px-6 py-4 text-sm">
-                  <div className="flex items-center justify-end gap-3">
+                  <div className="relative z-10 flex items-center justify-end gap-3">
                     <Link
                       href={`/dashboard/universities/${university.id}/edit`}
                       className="font-medium text-slate-900 hover:underline"

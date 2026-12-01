@@ -1,4 +1,5 @@
 import PageHeader from "@/app/dashboard/PageHeader"
+import Link from "next/link"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import StatusBadge from "@/app/dashboard/StatusBadge"
@@ -172,13 +173,16 @@ export default async function CampaignParticipantsPage({
                     (participant) => (
                       <tr
                         key={participant.id}
-                        className="transition hover:bg-slate-50"
+                        className="relative transition hover:bg-slate-50"
                       >
 
                         <td className="px-6 py-4">
-                          <span className="font-mono text-sm font-bold text-slate-800">
+                          <Link
+                            href={`/dashboard/participants/${participant.id}`}
+                            className="font-mono text-sm font-bold text-slate-800 after:absolute after:inset-0 hover:text-violet-700 hover:underline"
+                          >
                             {participant.participant_code}
-                          </span>
+                          </Link>
                         </td>
 
                         <td className="px-6 py-4">

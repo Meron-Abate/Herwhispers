@@ -36,6 +36,7 @@ export default async function AllocationsPage() {
   const [{ categories, assignments }, campaigns] = await Promise.all([
     getInventory(),
     prisma.campaigns.findMany({
+      where: { status: { notIn: ["COMPLETED", "CANCELLED"] } },
       select: { id: true, name: true },
       orderBy: { created_at: "desc" },
     }),

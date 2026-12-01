@@ -56,9 +56,9 @@ export default function AssignStockForm({
               <option
                 key={category}
                 value={category}
-                disabled={unassigned[category] === 0}
+                disabled={unassigned[category] <= 0}
               >
-                {PRODUCT_CATEGORY_LABELS[category]} ({unassigned[category]}{" "}
+                {PRODUCT_CATEGORY_LABELS[category]} ({Math.max(unassigned[category], 0)}{" "}
                 free)
               </option>
             ))}

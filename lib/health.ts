@@ -4,6 +4,7 @@ export type BotStateName =
   | "health_question"
   | "anonymous_story"
   | "doctor_reply"
+  | "assessment"
 
 export async function getActiveHealthCategories() {
   return prisma.health_categories.findMany({

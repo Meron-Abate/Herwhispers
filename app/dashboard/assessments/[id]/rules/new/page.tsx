@@ -1,4 +1,5 @@
 import Link from "next/link"
+import PageHeader from "@/app/dashboard/PageHeader"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 
@@ -47,43 +48,14 @@ export default async function NewRulePage({
 
   return (
     <div>
-      <div>
+      <div className="max-w-2xl">
+        <PageHeader
+          title="Add Eligibility Rule"
+          description="Define how assessment scores should be converted into eligibility results."
+          back={{ href: `/dashboard/assessments/${id}`, label: "Assessment" }}
+        />
 
-        <Link
-          href={`/dashboard/assessments/${id}`}
-          className="group inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-900"
-        >
-          <span className="transition-transform group-hover:-translate-x-1">
-            ←
-          </span>
-          Back to Assessment
-        </Link>
-
-        <div className="mt-6 max-w-3xl">
-
-          <div className="mb-3 flex items-center gap-3">
-            <span className="rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700 ring-1 ring-inset ring-amber-200">
-              ELIGIBILITY RULE
-            </span>
-
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Assessment Builder
-            </span>
-          </div>
-
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-            Add Eligibility Rule
-          </h1>
-
-          <p className="mt-3 text-sm leading-6 text-slate-500">
-            Define how assessment scores should be converted into
-            eligibility results.
-          </p>
-
-        </div>
-
-
-        <div className="mt-8 max-w-3xl">
+        <div>
 
           <form
             action="/api/assessments/rules"

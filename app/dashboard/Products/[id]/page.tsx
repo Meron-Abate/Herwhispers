@@ -1,3 +1,4 @@
+import PageHeader from "@/app/dashboard/PageHeader"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
@@ -65,31 +66,12 @@ export default async function ProductDetailPage({
 
   return (
     <div>
-      <Link
-        href="/dashboard/Products"
-        className="text-sm font-medium text-slate-500 hover:text-slate-900"
-      >
-        ← Back to Products
-      </Link>
-
-      <div className="mt-4 mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            {product.name}
-          </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Product details, campaigns and contributions
-          </p>
-        </div>
-
-        <Link
-          href={`/dashboard/Products/${product.id}/edit`}
-          className="btn btn-primary"
-        >
-          Edit Product
-        </Link>
-      </div>
+      <PageHeader
+        title={product.name}
+        description="Product details, campaigns and contributions"
+        back={{ href: "/dashboard/Products", label: "Inventory" }}
+        actions={<Link href={`/dashboard/Products/${product.id}/edit`} className="btn btn-primary">Edit Product</Link>}
+      />
 
       <div className="grid gap-4 md:grid-cols-3">
         <div className="card p-6">

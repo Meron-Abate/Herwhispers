@@ -1,4 +1,5 @@
 import Link from "next/link"
+import PageHeader from "@/app/dashboard/PageHeader"
 import { categoryLabel } from "@/lib/productCategories"
 import { notFound } from "next/navigation"
 import type { ReactNode } from "react"
@@ -110,38 +111,15 @@ export default async function AllocationDetailPage({
   return (
     <div>
       <div>
-        <Link
-          href="/dashboard/allocations"
-          className="group inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-900"
-        >
-          <span className="transition-transform group-hover:-translate-x-1">
-            ←
-          </span>
-          Back to Allocations
-        </Link>
-
-        {/* Header */}
-        <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-700 ring-1 ring-inset ring-violet-200">
-              <span className="h-1.5 w-1.5 rounded-full bg-violet-500" />
-              ALLOCATION DETAILS
-            </span>
-
-            <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
-              {participant.participant_code}
-            </h1>
-
-            <p className="mt-2 font-mono text-xs text-slate-400">
-              {allocation.id}
-            </p>
-          </div>
-
-          <StatusBadge status={allocation.status} />
-        </div>
+        <PageHeader
+          title={participant.participant_code}
+          description={allocation.id}
+          back={{ href: "/dashboard/allocations", label: "Allocations" }}
+          actions={<StatusBadge status={allocation.status} />}
+        />
 
         {/* Summary */}
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="card p-5">
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Allocated quantity

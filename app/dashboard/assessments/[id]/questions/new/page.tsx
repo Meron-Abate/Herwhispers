@@ -1,4 +1,5 @@
 import Link from "next/link"
+import PageHeader from "@/app/dashboard/PageHeader"
 import { notFound, redirect } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 
@@ -110,41 +111,15 @@ export default async function NewQuestionPage({
 
   return (
     <div>
-      <div>
-
-        {/* Header */}
-        <div className="mb-8">
-          <Link
-            href={`/dashboard/assessments/${assessment.id}`}
-            className="group inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-900"
-          >
-            <span className="transition-transform group-hover:-translate-x-1">
-              ←
-            </span>
-            Back to Assessment
-          </Link>
-
-          <div className="mt-5">
-            <p className="text-xs font-bold uppercase tracking-wider text-blue-600">
-              Add Question
-            </p>
-
-            <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
-              Create a New Question
-            </h1>
-
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-500 md:text-base">
-              Add a question that students will answer as part of the{" "}
-              <span className="font-semibold text-slate-700">
-                {assessment.title}
-              </span>{" "}
-              assessment.
-            </p>
-          </div>
-        </div>
+      <div className="max-w-2xl">
+        <PageHeader
+          title="Create a New Question"
+          description={`Add a question that students will answer as part of the ${assessment.title} assessment.`}
+          back={{ href: `/dashboard/assessments/${assessment.id}`, label: "Assessment" }}
+        />
 
         {/* Form */}
-        <div className="max-w-3xl">
+        <div>
           <form
             action={createQuestion}
             className="card"

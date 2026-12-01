@@ -1,4 +1,4 @@
-import Link from "next/link"
+import PageHeader from "@/app/dashboard/PageHeader"
 import { categoryLabel } from "@/lib/productCategories"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
@@ -63,31 +63,15 @@ export default async function EqualAllocationPage({
 
   return (
     <div>
-      <div className="mb-8">
-        <Link
-          href="/dashboard/allocations"
-          className="btn btn-primary"
-        >
-          ← Back to Allocations
-        </Link>
-      </div>
+      <PageHeader
+        title="Equal Allocation"
+        description={`Campaign: ${campaign.name} · Product: ${product.name} · ${categoryLabel(product.category)}${product.unit ? ` (${product.unit})` : ""}`}
+        back={{ href: "/dashboard/equal-allocations", label: "Campaign products" }}
+      />
 
       <div className="card">
         <div className="border-b p-6">
-          <h2 className="text-xl font-semibold text-slate-900">
-            Equal Allocation
-          </h2>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Campaign: {campaign.name}
-          </p>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Product: {product.name} · {categoryLabel(product.category)}
-            {product.unit ? ` (${product.unit})` : ""}
-          </p>
-
-          <p className="mt-3 text-sm text-slate-500">
+          <p className="text-sm text-slate-500">
             Every eligible participant receives the same quantity. Any
             remainder stays unallocated; no participant is prioritised.
           </p>

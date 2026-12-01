@@ -1,3 +1,4 @@
+import PageHeader from "@/app/dashboard/PageHeader"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
@@ -55,31 +56,12 @@ export default async function UniversityDetailPage({
 
   return (
     <div>
-      <Link
-        href="/dashboard/universities"
-        className="text-sm font-medium text-slate-500 hover:text-slate-900"
-      >
-        ← Back to Universities
-      </Link>
-
-      <div className="mt-4 mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            {university.name}
-          </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            University details and enrolled students
-          </p>
-        </div>
-
-        <Link
-          href={`/dashboard/universities/${university.id}/edit`}
-          className="btn btn-primary"
-        >
-          Edit University
-        </Link>
-      </div>
+      <PageHeader
+        title={university.name}
+        description="University details and enrolled students"
+        back={{ href: "/dashboard/universities", label: "Universities" }}
+        actions={<Link href={`/dashboard/universities/${university.id}/edit`} className="btn btn-primary">Edit University</Link>}
+      />
 
       <div className="grid gap-4 md:grid-cols-3">
         <div className="card p-6">

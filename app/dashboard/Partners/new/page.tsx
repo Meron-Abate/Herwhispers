@@ -1,4 +1,4 @@
-import Link from "next/link"
+import PageHeader from "@/app/dashboard/PageHeader"
 import { createPartner } from "@/app/actions/partners"
 import {
   PRODUCT_CATEGORIES,
@@ -8,23 +8,12 @@ import SubmitButton from "@/app/dashboard/SubmitButton"
 
 export default function NewPartnerPage() {
   return (
-    <div className="max-w-xl">
-      <div className="mb-8">
-        <Link
-          href="/dashboard/Partners"
-          className="text-sm font-medium text-slate-500 hover:text-slate-900"
-        >
-          ← Back to Partners
-        </Link>
-
-        <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
-          Add Partner
-        </h1>
-
-        <p className="mt-1 text-sm text-slate-500">
-          Register a new campaign partner.
-        </p>
-      </div>
+    <div className="max-w-2xl">
+      <PageHeader
+        title="Add Partner"
+        description="Register a new campaign partner."
+        back={{ href: "/dashboard/Partners", label: "Partners" }}
+      />
 
       <form
         action={createPartner}

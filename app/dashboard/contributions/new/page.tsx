@@ -20,6 +20,7 @@ export default async function NewContributionPage({
       <PageHeader
         title="Record Partner Contribution"
         description="Log what a partner donated, by category and quantity."
+        back={{ href: "/dashboard/contributions", label: "Contributions" }}
       />
 
       <ContributionForm data={{ partners }} defaultPartnerId={partner} />

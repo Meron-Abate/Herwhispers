@@ -1,4 +1,5 @@
 import Link from "next/link"
+import PageHeader from "@/app/dashboard/PageHeader"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 
@@ -40,41 +41,17 @@ export default async function QuestionDetailPage({
 
   return (
     <div>
-      <div className="mx-auto max-w-4xl">
-
-        {/* Back */}
-        <div className="mb-6">
-          <Link
-            href={`/dashboard/assessments/${id}`}
-            className="text-sm font-medium text-slate-600 hover:text-slate-900"
-          >
-            ← Back to Assessment
-          </Link>
-        </div>
-
-        {/* Header */}
-        <div className="mb-8 flex items-start justify-between gap-4">
-          <div>
-            <p className="mb-2 text-sm font-medium text-slate-500">
-              Question {question.order_index}
-            </p>
-
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              Question Details
-            </h1>
-
-            <p className="mt-2 text-sm text-slate-600">
-              View and manage this assessment question.
-            </p>
-          </div>
-
-          <Link
-            href={`/dashboard/assessments/${id}/questions/${question.id}/edit`}
-            className="btn btn-primary"
-          >
-            Edit Question
-          </Link>
-        </div>
+      <div className="max-w-4xl">
+        <PageHeader
+          title={`Question ${question.order_index}`}
+          description="View and manage this assessment question."
+          back={{ href: `/dashboard/assessments/${id}`, label: "Assessment" }}
+          actions={
+            <Link href={`/dashboard/assessments/${id}/questions/${question.id}/edit`} className="btn btn-primary">
+              Edit Question
+            </Link>
+          }
+        />
 
         {/* Question */}
         <div className="card mb-6 p-6">

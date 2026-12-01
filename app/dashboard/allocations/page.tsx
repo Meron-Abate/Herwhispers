@@ -1,4 +1,5 @@
 import Link from "next/link"
+import PageHeader from "@/app/dashboard/PageHeader"
 import { prisma } from "@/lib/prisma"
 import StatusBadge from "@/app/dashboard/StatusBadge"
 import { approveAllocation } from "@/app/actions/allocations"
@@ -59,44 +60,14 @@ export default async function AllocationsPage() {
   return (
     <div>
       <div>
-
-        {/* Header */}
-        <div>
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-2 rounded-full bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-700 ring-1 ring-inset ring-violet-200">
-              <span className="h-1.5 w-1.5 rounded-full bg-violet-500" />
-              ALLOCATIONS
-            </span>
-
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Product Distribution Management
-            </span>
-          </div>
-
-          <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
-                Product Allocations
-              </h1>
-
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-500 md:text-base">
-                Review and manage product quantities allocated to eligible
-                HerWhispers participants.
-              </p>
-            </div>
-
-            <Link
-              href="/dashboard/equal-allocations"
-              className="btn btn-primary"
-            >
-              <span aria-hidden="true">+</span>
-              New allocation
-            </Link>
-          </div>
-        </div>
+        <PageHeader
+          title="Product Allocations"
+          description="Review and manage product quantities allocated to eligible HerWhispers participants."
+          actions={<Link href="/dashboard/equal-allocations" className="btn btn-primary">+ New allocation</Link>}
+        />
 
         {/* Step 1: give a campaign its share of the inventory */}
-        <div className="mt-8">
+        <div>
           <AssignStockForm campaigns={campaigns} unassigned={unassigned} />
 
           <div className="card mt-4 overflow-x-auto">

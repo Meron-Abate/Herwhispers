@@ -1,3 +1,4 @@
+import PageHeader from "@/app/dashboard/PageHeader"
 import { prisma } from "@/lib/prisma"
 import StatusBadge from "@/app/dashboard/StatusBadge"
 import { VerificationScanner } from "./VerificationScanner"
@@ -20,14 +21,10 @@ export default async function VerificationPage() {
 
   return (
     <div>
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Distribution & Eligibility Verification
-        </h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Scan student QR codes or verify participant codes to confirm eligibility and record product distribution.
-        </p>
-      </div>
+      <PageHeader
+        title="Distribution & Eligibility Verification"
+        description="Scan student QR codes or verify participant codes to confirm eligibility and record product distribution."
+      />
 
       {/* Interactive Scanner & Lookup Form */}
       <VerificationScanner />

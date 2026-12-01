@@ -1,4 +1,4 @@
-import Link from "next/link"
+import PageHeader from "@/app/dashboard/PageHeader"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import { updateStudent } from "@/app/actions/students"
@@ -39,23 +39,12 @@ export default async function EditStudentPage({
   }
 
   return (
-    <div className="max-w-xl">
-      <div className="mb-8">
-        <Link
-          href="/dashboard/students"
-          className="text-sm font-medium text-slate-500 hover:text-slate-900"
-        >
-          ← Back to Students
-        </Link>
-
-        <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
-          Edit Student
-        </h1>
-
-        <p className="mt-1 text-sm text-slate-500">
-          Telegram ID {String(student.telegram_id)} cannot be changed.
-        </p>
-      </div>
+    <div className="max-w-2xl">
+      <PageHeader
+        title="Edit Student"
+        description={`Telegram ID ${String(student.telegram_id)} cannot be changed.`}
+        back={{ href: "/dashboard/students", label: "Students" }}
+      />
 
       <form
         action={updateStudent}

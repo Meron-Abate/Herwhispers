@@ -1,4 +1,5 @@
 import Link from "next/link"
+import PageHeader from "@/app/dashboard/PageHeader"
 import { prisma } from "@/lib/prisma"
 import { getEqualAllocationPreview } from "@/lib/allocations"
 import CategoryBadge from "@/app/dashboard/CategoryBadge"
@@ -32,34 +33,13 @@ export default async function EqualAllocationIndexPage() {
   return (
     <div>
       <div>
-        <Link
-          href="/dashboard/allocations"
-          className="group inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-900"
-        >
-          <span className="transition-transform group-hover:-translate-x-1">
-            ←
-          </span>
-          Back to Allocations
-        </Link>
+        <PageHeader
+          title="Choose a Campaign Product"
+          description="Available quantity is the delivered partner contributions minus non-cancelled allocations. Only participants without an allocation for the campaign product are eligible."
+          back={{ href: "/dashboard/allocations", label: "Allocations" }}
+        />
 
-        <div className="mt-6">
-          <span className="inline-flex items-center gap-2 rounded-full bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-700 ring-1 ring-inset ring-violet-200">
-            <span className="h-1.5 w-1.5 rounded-full bg-violet-500" />
-            NEW ALLOCATION
-          </span>
-
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
-            Choose a Campaign Product
-          </h1>
-
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-500 md:text-base">
-            Available quantity is the delivered partner contributions minus
-            non-cancelled allocations. Only participants without an
-            allocation for the campaign product are eligible.
-          </p>
-        </div>
-
-        <div className="card mt-8 overflow-hidden">
+        <div className="card overflow-hidden">
           <div className="border-b border-slate-200 px-6 py-5">
             <h2 className="text-lg font-bold text-slate-900">
               Campaign Products

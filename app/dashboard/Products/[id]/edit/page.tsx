@@ -1,4 +1,4 @@
-import Link from "next/link"
+import PageHeader from "@/app/dashboard/PageHeader"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import { updateProduct } from "@/app/actions/products"
@@ -37,19 +37,12 @@ export default async function EditProductPage({
   }
 
   return (
-    <div className="max-w-xl">
-      <div className="mb-8">
-        <Link
-          href="/dashboard/Products"
-          className="text-sm font-medium text-slate-500 hover:text-slate-900"
-        >
-          ← Back to Products
-        </Link>
-
-        <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
-          Edit Product
-        </h1>
-      </div>
+    <div className="max-w-2xl">
+      <PageHeader
+        title="Edit Product"
+        description="Update this product's details."
+        back={{ href: "/dashboard/Products", label: "Inventory" }}
+      />
 
       <form
         action={updateProduct}

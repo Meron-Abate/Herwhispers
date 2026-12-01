@@ -1,4 +1,4 @@
-import Link from "next/link"
+import PageHeader from "@/app/dashboard/PageHeader"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import StatusBadge from "@/app/dashboard/StatusBadge"
@@ -52,45 +52,14 @@ export default async function CampaignParticipantsPage({
   return (
     <div>
       <div>
-
-        {/* Back */}
-        <Link
-          href="/dashboard/campaigns"
-          className="group inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-900"
-        >
-          <span className="transition-transform group-hover:-translate-x-1">
-            ←
-          </span>
-
-          Back to Campaigns
-        </Link>
-
-        {/* Header */}
-        <div className="mt-6">
-
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700 ring-1 ring-inset ring-blue-200">
-              <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
-              CAMPAIGN PARTICIPANTS
-            </span>
-
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Participant Management
-            </span>
-          </div>
-
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
-            {campaign.name}
-          </h1>
-
-          <p className="mt-3 text-sm text-slate-500">
-            Manage students who qualified for this campaign.
-          </p>
-
-        </div>
+        <PageHeader
+          title={campaign.name}
+          description="Manage students who qualified for this campaign."
+          back={{ href: "/dashboard/campaigns", label: "Campaigns" }}
+        />
 
         {/* Stats */}
-        <div className="mt-8 grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-3">
 
           <div className="card p-5">
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400">

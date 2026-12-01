@@ -1,4 +1,5 @@
 import Link from "next/link"
+import PageHeader from "@/app/dashboard/PageHeader"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import StatusBadge from "@/app/dashboard/StatusBadge"
@@ -56,76 +57,18 @@ export default async function AssessmentPage({
   return (
     <div>
       <div>
-
-        {/* ========================================= */}
-        {/* PAGE HEADER */}
-        {/* ========================================= */}
-
-        <div className="mb-8">
-
-          <Link
-            href="/dashboard/assessments"
-            className="group inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-900"
-          >
-            <span className="transition-transform group-hover:-translate-x-1">
-              ←
-            </span>
-
-            Back to Assessments
-          </Link>
-
-          <div className="mt-5 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-
-            <div className="max-w-3xl">
-
-              <div className="mb-3 flex flex-wrap items-center gap-3">
-
-                <StatusBadge status={assessment.is_active ? "Active" : "Inactive"} />
-
-                <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
-                  Assessment
-                </span>
-
-              </div>
-
-              <h1 className="text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
-                {assessment.title}
-              </h1>
-
-              {assessment.title_am && (
-                <p className="mt-1 text-lg font-medium text-slate-600">
-                  {assessment.title_am}
-                </p>
-              )}
-
-              {assessment.description && (
-                <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-500 md:text-base">
-                  {assessment.description}
-                </p>
-              )}
-
-              {assessment.description_am && (
-                <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-400 md:text-base">
-                  {assessment.description_am}
-                </p>
-              )}
-
-            </div>
-
-            <Link
-              href={`/dashboard/assessments/${assessment.id}/questions/new`}
-              className="btn btn-primary"
-            >
-              <span className="text-lg leading-none">
-                +
-              </span>
-
-              Add Question
-            </Link>
-
-          </div>
-        </div>
-
+        <PageHeader
+          title={assessment.title}
+          back={{ href: "/dashboard/assessments", label: "Assessments" }}
+          eyebrow={<div className="mb-3"><StatusBadge status={assessment.is_active ? "Active" : "Inactive"} /></div>}
+          description={
+            <>
+              {assessment.title_am && <span className="block font-medium text-slate-600">{assessment.title_am}</span>}
+              {assessment.description}
+              {assessment.description_am && <span className="block text-slate-400">{assessment.description_am}</span>}
+            </>
+          }
+        />
 
         {/* ========================================= */}
         {/* QUICK STATS */}

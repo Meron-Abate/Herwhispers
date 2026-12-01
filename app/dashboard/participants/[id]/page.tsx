@@ -1,3 +1,4 @@
+import PageHeader from "@/app/dashboard/PageHeader"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
@@ -92,25 +93,12 @@ export default async function ParticipantDetailPage({
 
   return (
     <div>
-      <Link
-        href="/dashboard/participants"
-        className="text-sm font-medium text-slate-500 hover:text-slate-900"
-      >
-        ← Back to Participants
-      </Link>
-
-      <div className="mt-4 mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-mono text-2xl font-bold tracking-tight text-slate-900">
-            {participant.participant_code}
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            {fullName} · {participant.campaigns.name}
-          </p>
-        </div>
-
-        <StatusBadge status={participant.status} />
-      </div>
+      <PageHeader
+        title={participant.participant_code}
+        description={`${fullName} · ${participant.campaigns.name}`}
+        back={{ href: "/dashboard/participants", label: "Participants" }}
+        actions={<StatusBadge status={participant.status} />}
+      />
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <Card title="Student">

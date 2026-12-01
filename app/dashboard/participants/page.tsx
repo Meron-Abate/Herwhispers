@@ -34,26 +34,25 @@ export default async function ParticipantsPage() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <PageHeader
-          title="Participants"
-          description="Manage campaign participants"
-        />
+      <PageHeader
+        title="Participants"
+        description="Manage campaign participants"
+        actions={
+          <>
+            <div className="card px-5 py-3">
+              <p className="text-xs font-medium text-slate-500">Total</p>
+              <p className="text-xl font-bold text-slate-900">
+                {participants.length}
+              </p>
+            </div>
 
-        <div className="flex gap-3">
-          <div className="card px-5 py-3">
-            <p className="text-xs font-medium text-slate-500">Total</p>
-            <p className="text-xl font-bold text-slate-900">
-              {participants.length}
-            </p>
-          </div>
-
-          <div className="card px-5 py-3">
-            <p className="text-xs font-medium text-slate-500">Verified</p>
-            <p className="text-xl font-bold text-emerald-600">{verified}</p>
-          </div>
-        </div>
-      </div>
+            <div className="card px-5 py-3">
+              <p className="text-xs font-medium text-slate-500">Verified</p>
+              <p className="text-xl font-bold text-emerald-600">{verified}</p>
+            </div>
+          </>
+        }
+      />
 
       <div className="card overflow-x-auto">
         <table className="w-full">

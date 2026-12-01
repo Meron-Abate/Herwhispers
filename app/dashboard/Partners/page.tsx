@@ -17,19 +17,11 @@ export default async function PartnersPage() {
 
   return (
     <div>
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <PageHeader
-          title="Partners"
-          description="Manage campaign partners and contributions"
-        />
-
-        <Link
-          href="/dashboard/Partners/new"
-          className="btn btn-primary"
-        >
-          + New Partner
-        </Link>
-      </div>
+      <PageHeader
+        title="Partners"
+        description="Manage campaign partners and contributions"
+        actions={<Link href="/dashboard/Partners/new" className="btn btn-primary">+ New Partner</Link>}
+      />
 
       <div className="card">
         <div className="overflow-x-auto">

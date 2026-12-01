@@ -1,4 +1,4 @@
-import Link from "next/link"
+import PageHeader from "@/app/dashboard/PageHeader"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import { updatePartner } from "@/app/actions/partners"
@@ -33,19 +33,12 @@ export default async function EditPartnerPage({
   }
 
   return (
-    <div className="max-w-xl">
-      <div className="mb-8">
-        <Link
-          href="/dashboard/Partners"
-          className="text-sm font-medium text-slate-500 hover:text-slate-900"
-        >
-          ← Back to Partners
-        </Link>
-
-        <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
-          Edit Partner
-        </h1>
-      </div>
+    <div className="max-w-2xl">
+      <PageHeader
+        title="Edit Partner"
+        description="Update this partner's contact details."
+        back={{ href: "/dashboard/Partners", label: "Partners" }}
+      />
 
       <form
         action={updatePartner}

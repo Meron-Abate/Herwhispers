@@ -1,3 +1,4 @@
+import PageHeader from "@/app/dashboard/PageHeader"
 import Link from "next/link"
 import { prisma } from "@/lib/prisma"
 import StatusBadge from "@/app/dashboard/StatusBadge"
@@ -21,21 +22,11 @@ created_at: "desc",
 
   return (
     <div>
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Campaigns</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Manage HerWhispers support campaigns.
-          </p>
-        </div>
-
-        <Link
-          href="/dashboard/campaigns/new"
-          className="btn btn-primary w-fit"
-        >
-          + New Campaign
-        </Link>
-      </div>
+      <PageHeader
+        title="Campaigns"
+        description="Manage HerWhispers support campaigns."
+        actions={<Link href="/dashboard/campaigns/new" className="btn btn-primary">+ New Campaign</Link>}
+      />
 
       <div className="card overflow-x-auto">
         <table className="w-full min-w-[1100px] text-left text-sm">

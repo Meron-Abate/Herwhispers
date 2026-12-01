@@ -21,18 +21,11 @@ export default async function ContributionsPage() {
 
   return (
     <div>
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <PageHeader
-          title="Partner Contributions"
-          description="What each partner donated. Delivered donations count towards the inventory."
-        />
-        <Link
-          href="/dashboard/contributions/new"
-          className="btn btn-primary"
-        >
-          + Record Contribution
-        </Link>
-      </div>
+      <PageHeader
+        title="Partner Contributions"
+        description="What each partner donated. Delivered donations count towards the inventory."
+        actions={<Link href="/dashboard/contributions/new" className="btn btn-primary">+ Record Contribution</Link>}
+      />
 
       <div className="card overflow-x-auto">
         <table className="w-full text-left text-sm">

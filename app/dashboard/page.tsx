@@ -1,4 +1,5 @@
 import Link from "next/link"
+import PageHeader from "@/app/dashboard/PageHeader"
 import { prisma } from "@/lib/prisma"
 import StatusBadge from "@/app/dashboard/StatusBadge"
 
@@ -144,15 +145,13 @@ export default async function DashboardPage() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold text-slate-900">
-        {greeting()}, Admin
-      </h1>
-      <p className="mt-1 text-slate-500">
-        Here&apos;s what&apos;s happening with HerWhispers.
-      </p>
+      <PageHeader
+        title={`${greeting()}, Admin`}
+        description="Here's what's happening with HerWhispers."
+      />
 
       {/* Stat cards */}
-      <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <StatCard
           tint="bg-violet-50"
           chip="bg-violet-200/70 text-violet-600"

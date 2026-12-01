@@ -1,4 +1,5 @@
 import Link from "next/link"
+import PageHeader from "@/app/dashboard/PageHeader"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 
@@ -41,45 +42,16 @@ export default async function NewOptionPage({
 
   return (
     <div>
-      <div>
-
-        <Link
-          href={`/dashboard/assessments/${id}`}
-          className="group inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-900"
-        >
-          <span className="transition-transform group-hover:-translate-x-1">
-            ←
-          </span>
-          Back to Assessment
-        </Link>
-
-        <div className="mt-6 max-w-3xl">
-
-          <div className="mb-3 flex items-center gap-3">
-            <span className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700 ring-1 ring-inset ring-blue-200">
-              ANSWER OPTION
-            </span>
-
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Assessment Builder
-            </span>
-          </div>
-
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-            Add Answer Option
-          </h1>
-
-          <p className="mt-3 text-sm leading-6 text-slate-500 md:text-base">
-            Create an answer and define how it contributes to the
-            student's assessment score.
-          </p>
-
-        </div>
-
+      <div className="max-w-2xl">
+        <PageHeader
+          title="Add Answer Option"
+          description="Create an answer and define how it contributes to the student's assessment score."
+          back={{ href: `/dashboard/assessments/${id}`, label: "Assessment" }}
+        />
 
         {/* Question Context */}
 
-        <div className="card mt-8 max-w-3xl p-5">
+        <div className="card p-5">
 
           <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
             Question
@@ -109,7 +81,7 @@ export default async function NewOptionPage({
 
         {/* Form */}
 
-        <div className="mt-6 max-w-3xl">
+        <div className="mt-6">
 
           <form
             action="/api/assessments/options"

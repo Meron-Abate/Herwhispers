@@ -1,3 +1,4 @@
+import PageHeader from "@/app/dashboard/PageHeader"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
@@ -60,40 +61,28 @@ export default async function PartnerDetailPage({
 
   return (
     <div>
-      <Link
-        href="/dashboard/Partners"
-        className="text-sm font-medium text-slate-500 hover:text-slate-900"
-      >
-        ← Back to Partners
-      </Link>
+      <PageHeader
+        title={partner.company_name}
+        description="Partner details and campaign contributions"
+        back={{ href: "/dashboard/Partners", label: "Partners" }}
+        actions={
+          <>
+            <Link
+              href={`/dashboard/contributions/new?partner=${partner.id}`}
+              className="btn btn-primary"
+            >
+              + Record donation
+            </Link>
 
-      <div className="mt-4 mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            {partner.company_name}
-          </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Partner details and campaign contributions
-          </p>
-        </div>
-
-        <div className="flex gap-3">
-          <Link
-            href={`/dashboard/contributions/new?partner=${partner.id}`}
-            className="btn btn-primary"
-          >
-            + Record donation
-          </Link>
-
-          <Link
-            href={`/dashboard/Partners/${partner.id}/edit`}
-            className="btn btn-secondary"
-          >
-            Edit Partner
-          </Link>
-        </div>
-      </div>
+            <Link
+              href={`/dashboard/Partners/${partner.id}/edit`}
+              className="btn btn-secondary"
+            >
+              Edit Partner
+            </Link>
+          </>
+        }
+      />
 
       <div className="grid gap-4 md:grid-cols-3">
         <div className="card p-6">

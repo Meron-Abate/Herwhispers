@@ -24,30 +24,29 @@ export default async function DistributionsPage() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <PageHeader
-          title="Supported Students"
-          description="Students who have received their products, with what they got and when"
-        />
+      <PageHeader
+        title="Supported Students"
+        description="Students who have received their products, with what they got and when"
+        actions={
+          <>
+            <div className="card px-5 py-3">
+              <p className="text-xs font-medium text-slate-500">Times supported</p>
+              <p className="text-xl font-bold text-slate-900">
+                {distributions.length}
+              </p>
+            </div>
 
-        <div className="flex gap-3">
-          <div className="card px-5 py-3">
-            <p className="text-xs font-medium text-slate-500">Times supported</p>
-            <p className="text-xl font-bold text-slate-900">
-              {distributions.length}
-            </p>
-          </div>
-
-          <div className="card px-5 py-3">
-            <p className="text-xs font-medium text-slate-500">
-              Products handed out
-            </p>
-            <p className="text-xl font-bold text-violet-600">
-              {totalQuantity}
-            </p>
-          </div>
-        </div>
-      </div>
+            <div className="card px-5 py-3">
+              <p className="text-xs font-medium text-slate-500">
+                Products handed out
+              </p>
+              <p className="text-xl font-bold text-violet-600">
+                {totalQuantity}
+              </p>
+            </div>
+          </>
+        }
+      />
 
       <div className="card overflow-x-auto">
         <table className="w-full">

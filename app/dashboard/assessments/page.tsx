@@ -1,3 +1,4 @@
+import PageHeader from "@/app/dashboard/PageHeader"
 
 import Link from "next/link"
 import { prisma } from "@/lib/prisma"
@@ -51,18 +52,10 @@ export default async function AssessmentsPage() {
 
   return (
     <div>
-      {/* Header */}
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Assessments
-          </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Manage eligibility assessments used for HerWhispers campaigns.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Assessments"
+        description="Manage eligibility assessments used for HerWhispers campaigns."
+      />
 
       {/* Table */}
       <div className="card overflow-hidden">

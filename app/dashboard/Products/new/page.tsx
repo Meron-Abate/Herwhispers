@@ -1,4 +1,4 @@
-import Link from "next/link"
+import PageHeader from "@/app/dashboard/PageHeader"
 import { createProduct } from "@/app/actions/products"
 import {
   PRODUCT_CATEGORIES,
@@ -8,23 +8,12 @@ import SubmitButton from "@/app/dashboard/SubmitButton"
 
 export default function NewProductPage() {
   return (
-    <div className="max-w-xl">
-      <div className="mb-8">
-        <Link
-          href="/dashboard/Products"
-          className="text-sm font-medium text-slate-500 hover:text-slate-900"
-        >
-          ← Back to Products
-        </Link>
-
-        <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
-          Add Product
-        </h1>
-
-        <p className="mt-1 text-sm text-slate-500">
-          Add a new product to the inventory.
-        </p>
-      </div>
+    <div className="max-w-2xl">
+      <PageHeader
+        title="Add Product"
+        description="Add a new product to the inventory."
+        back={{ href: "/dashboard/Products", label: "Inventory" }}
+      />
 
       <form
         action={createProduct}

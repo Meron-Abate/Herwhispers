@@ -1,3 +1,4 @@
+import PageHeader from "@/app/dashboard/PageHeader"
 import Link from "next/link"
 import { prisma } from "@/lib/prisma"
 import StatusBadge from "@/app/dashboard/StatusBadge"
@@ -16,18 +17,11 @@ export default async function StudentsPage() {
 
   return (
     <div>
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Students
-          </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Everyone who has used the bot, verified or not
-          </p>
-        </div>
-
-        <div className="flex gap-3">
+      <PageHeader
+        title="Students"
+        description="Everyone who has used the bot, verified or not"
+        actions={
+          <>
           <div className="card px-5 py-3">
             <p className="text-xs font-medium text-slate-500">All students</p>
             <p className="text-xl font-bold text-slate-900">
@@ -48,8 +42,9 @@ export default async function StudentsPage() {
               {students.filter((student) => student.participants.length === 0).length}
             </p>
           </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       <div className="card overflow-x-auto">
         <table className="w-full min-w-[980px]">

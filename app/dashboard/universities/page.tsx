@@ -1,3 +1,4 @@
+import PageHeader from "@/app/dashboard/PageHeader"
 import Link from "next/link"
 import { prisma } from "@/lib/prisma"
 import StatusBadge from "@/app/dashboard/StatusBadge"
@@ -16,24 +17,11 @@ export default async function UniversitiesPage() {
 
   return (
     <div>
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Universities
-          </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Manage participating universities
-          </p>
-        </div>
-
-        <Link
-          href="/dashboard/universities/new"
-          className="btn btn-primary"
-        >
-          + New University
-        </Link>
-      </div>
+      <PageHeader
+        title="Universities"
+        description="Manage participating universities"
+        actions={<Link href="/dashboard/universities/new" className="btn btn-primary">+ New University</Link>}
+      />
 
       <div className="card overflow-x-auto">
         <table className="w-full">

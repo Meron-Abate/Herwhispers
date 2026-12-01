@@ -30,28 +30,16 @@ export default async function InventoryPage() {
 
   return (
     <div>
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <PageHeader
-          title="Inventory"
-          description="Everything partners donated, counted by category"
-        />
-
-        <div className="flex gap-3">
-          <Link
-            href="/dashboard/contributions/new"
-            className="btn btn-secondary"
-          >
-            + Record donation
-          </Link>
-
-          <Link
-            href="/dashboard/Products/new"
-            className="btn btn-primary"
-          >
-            + New Product
-          </Link>
-        </div>
-      </div>
+      <PageHeader
+        title="Inventory"
+        description="Everything partners donated, counted by category"
+        actions={
+          <>
+            <Link href="/dashboard/contributions/new" className="btn btn-secondary">+ Record donation</Link>
+            <Link href="/dashboard/Products/new" className="btn btn-primary">+ New Product</Link>
+          </>
+        }
+      />
 
       {/* Stock by category */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

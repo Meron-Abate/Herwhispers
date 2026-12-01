@@ -1,3 +1,4 @@
+import PageHeader from "@/app/dashboard/PageHeader"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
@@ -66,38 +67,28 @@ export default async function StudentDetailPage({
 
   return (
     <div>
-      <Link
-        href="/dashboard/students"
-        className="text-sm font-medium text-slate-500 hover:text-slate-900"
-      >
-        ← Back to Students
-      </Link>
+      <PageHeader
+        title={fullName}
+        description="Student details and activity"
+        back={{ href: "/dashboard/students", label: "Students" }}
+        actions={
+          <>
+            <DeleteStudentButton
+              studentId={student.id}
+              studentName={fullName}
+              redirectTo="/dashboard/students"
+              className="rounded-xl border border-rose-200 bg-white px-4 py-2.5 text-sm font-semibold text-rose-600 transition hover:bg-rose-50"
+            />
 
-      <div className="mt-4 mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">{fullName}</h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Student details and activity
-          </p>
-        </div>
-
-        <div className="flex items-start gap-3">
-          <DeleteStudentButton
-            studentId={student.id}
-            studentName={fullName}
-            redirectTo="/dashboard/students"
-            className="rounded-xl border border-rose-200 bg-white px-4 py-2.5 text-sm font-semibold text-rose-600 transition hover:bg-rose-50"
-          />
-
-          <Link
-            href={`/dashboard/students/${student.id}/edit`}
-            className="btn btn-primary"
-          >
-            Edit Student
-          </Link>
-        </div>
-      </div>
+            <Link
+              href={`/dashboard/students/${student.id}/edit`}
+              className="btn btn-primary"
+            >
+              Edit Student
+            </Link>
+          </>
+        }
+      />
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <div className="card p-6">

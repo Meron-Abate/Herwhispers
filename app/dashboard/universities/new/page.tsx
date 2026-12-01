@@ -1,26 +1,15 @@
-import Link from "next/link"
+import PageHeader from "@/app/dashboard/PageHeader"
 import { createUniversity } from "@/app/actions/universities"
 import SubmitButton from "@/app/dashboard/SubmitButton"
 
 export default function NewUniversityPage() {
   return (
-    <div className="max-w-xl">
-      <div className="mb-8">
-        <Link
-          href="/dashboard/universities"
-          className="text-sm font-medium text-slate-500 hover:text-slate-900"
-        >
-          ← Back to Universities
-        </Link>
-
-        <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
-          Add University
-        </h1>
-
-        <p className="mt-1 text-sm text-slate-500">
-          Register a new participating university.
-        </p>
-      </div>
+    <div className="max-w-2xl">
+      <PageHeader
+        title="Add University"
+        description="Register a new participating university."
+        back={{ href: "/dashboard/universities", label: "Universities" }}
+      />
 
       <form
         action={createUniversity}

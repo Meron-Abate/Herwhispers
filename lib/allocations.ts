@@ -2,7 +2,8 @@ import { prisma } from "@/lib/prisma"
 import { Prisma } from "@prisma/client"
 
 /**
- * Participants who can still receive an allocation. SUPPORTED, WAITING_LIST
+ * Participants who can still receive an allocation (and whose assessment
+ * result is ELIGIBLE). SUPPORTED, WAITING_LIST
  * and CANCELLED participants are excluded.
  */
 const ELIGIBLE_PARTICIPANT_STATUSES: Array<
@@ -146,13 +147,16 @@ function eligibleParticipantsWhere(
       in: ELIGIBLE_PARTICIPANT_STATUSES,
     },
 
-    // A participant who already has any allocation record for this
-    // campaign product is never allocated twice.
+    assessment_attempts: { result: "ELIGIBLE" },
+
+    // A participant who already has a live (not cancelled) allocation for
+    // this campaign product is never allocated twice.
     allocations: {
       none: {
         campaign_id: campaignId,
         campaign_product_id:
           campaignProductId,
+        status: { not: "CANCELLED" },
       },
     },
   }
@@ -213,12 +217,16 @@ export async function getEqualAllocationPreview(
 
 export async function createEqualAllocations(
   campaignId: string,
-  campaignProductId: string
+  campaignProductId: string,
+  /** What each participant gets; at most the equal share. */
+  perParticipant: number
 ): Promise<EqualAllocationResult> {
-  // Serializable isolation keeps two concurrent runs from both deciding
-  // that the same participant is still unallocated.
   return prisma.$transaction(
     async (tx) => {
+      // Row lock: a second run (or a stock edit) for this campaign product
+      // waits here, then sees the allocations the first run created.
+      await tx.$executeRaw`SELECT 1 FROM campaign_products WHERE id = ${campaignProductId}::uuid FOR UPDATE`
+
       const campaignProduct =
         await findCampaignProduct(
           tx,
@@ -261,23 +269,30 @@ export async function createEqualAllocations(
 
       if (eligibleParticipantCount === 0) {
         throw new Error(
-          "No eligible participants found."
+          "No eligible participants are left without an allocation for this product."
         )
       }
 
-      const {
-        quantityPerParticipant,
-        remainderQuantity,
-      } = splitEqually(
+      const { quantityPerParticipant: share } = splitEqually(
         availableQuantity,
         eligibleParticipantCount
       )
 
-      if (quantityPerParticipant <= 0) {
+      if (share <= 0) {
         throw new Error(
           "There is not enough available product to allocate at least one unit to each eligible participant."
         )
       }
+
+      if (!Number.isInteger(perParticipant) || perParticipant < 1 || perParticipant > share) {
+        throw new Error(
+          `Quantity per participant must be a whole number from 1 to ${share} (the equal share for ${eligibleParticipantCount} participants).`
+        )
+      }
+
+      const quantityPerParticipant = perParticipant
+      const remainderQuantity =
+        availableQuantity - perParticipant * eligibleParticipantCount
 
       await tx.allocations.createMany({
         data: eligibleParticipants.map(
@@ -317,8 +332,6 @@ export async function createEqualAllocations(
       }
     },
     {
-      isolationLevel:
-        Prisma.TransactionIsolationLevel.Serializable,
       maxWait: 5000,
       timeout: 30000,
     }

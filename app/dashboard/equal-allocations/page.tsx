@@ -35,7 +35,7 @@ export default async function EqualAllocationIndexPage() {
       <div>
         <PageHeader
           title="Choose a Campaign Product"
-          description="Available quantity is the delivered partner contributions minus non-cancelled allocations. Only participants without an allocation for the campaign product are eligible."
+          description="Available quantity is the stock assigned to the campaign minus non-cancelled allocations. Only verified participants assessed as eligible, without a live allocation for the campaign product, are counted."
           back={{ href: "/dashboard/allocations", label: "Allocations" }}
         />
 
@@ -68,7 +68,7 @@ export default async function EqualAllocationIndexPage() {
                     {[
                       "Campaign",
                       "Product",
-                      "Delivered",
+                      "Assigned",
                       "Allocated",
                       "Available",
                       "Eligible",
@@ -122,7 +122,7 @@ export default async function EqualAllocationIndexPage() {
                           </div>
                         </td>
 
-                        <td data-label="Delivered" className="px-6 py-4 text-sm text-slate-600">
+                        <td data-label="Assigned" className="px-6 py-4 text-sm text-slate-600">
                           {preview.contributedQuantity}
                         </td>
 

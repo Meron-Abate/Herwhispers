@@ -5,22 +5,42 @@ import { requireAdmin } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
 import { prisma } from "@/lib/prisma"
+import { Prisma } from "@prisma/client"
 import { createEqualAllocations } from "@/lib/allocations"
 
 const LIST_PATH = "/dashboard/allocations"
 
 export async function triggerEqualAllocation(
   campaignId: string,
-  campaignProductId: string
+  campaignProductId: string,
+  productId: string,
+  formData: FormData
 ) {
   await requireAdmin()
 
-  // Available quantity is derived on the server from delivered partner
-  // contributions minus existing allocations, never from the client.
-  await createEqualAllocations(
-    campaignId,
-    campaignProductId
-  )
+  // Available quantity is derived on the server from the campaign's
+  // assigned stock minus existing allocations; the client only picks how
+  // much of the equal share each participant gets.
+  let error = ""
+  try {
+    await createEqualAllocations(
+      campaignId,
+      campaignProductId,
+      Number(formData.get("per_participant"))
+    )
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2034") {
+      error = "Another allocation was running at the same time. Check the numbers below and try again."
+    } else if (err instanceof Error && !err.constructor.name.startsWith("PrismaClient")) {
+      error = err.message
+    } else {
+      throw err
+    }
+  }
+
+  if (error) {
+    redirect(`/dashboard/equal-allocations/${campaignId}/${productId}?error=${encodeURIComponent(error)}`)
+  }
 
   revalidatePath(LIST_PATH)
   revalidatePath("/dashboard/participants")

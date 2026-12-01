@@ -68,6 +68,59 @@ body {
     padding-right: 2.25rem;
     background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2394a3b8'%3E%3Cpath d='M5.2 7.2a.75.75 0 0 1 1.06 0L10 10.94l3.74-3.74a.75.75 0 1 1 1.06 1.06l-4.27 4.27a.75.75 0 0 1-1.06 0L5.2 8.26a.75.75 0 0 1 0-1.06z'/%3E%3C/svg%3E") no-repeat right 0.75rem center / 1rem;
   }
+  /* 16px stops iOS from zooming the page when a field is focused. */
+  @media (max-width: 639px) {
+    input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"]),
+    select,
+    textarea {
+      font-size: 1rem;
+    }
+  }
+  /* Where the browser allows it, dropdown menus match the app instead of
+     the OS default; elsewhere the native picker is kept. */
+  @supports (appearance: base-select) {
+    select,
+    ::picker(select) {
+      appearance: base-select;
+    }
+    select {
+      display: flex;
+      align-items: center;
+    }
+    select::picker-icon {
+      display: none;
+    }
+    ::picker(select) {
+      width: anchor-size(width);
+      margin-block: 0.375rem;
+      padding: 0.375rem;
+      border: 1px solid var(--color-slate-200);
+      border-radius: 0.875rem;
+      box-shadow: 0 12px 32px -8px rgb(15 23 42 / 0.18);
+    }
+    option {
+      min-height: 2.75rem;
+      padding: 0.625rem 0.75rem;
+      border-radius: 0.5rem;
+      font-size: 0.9375rem;
+      white-space: normal;
+    }
+    option:hover,
+    option:focus-visible {
+      background-color: var(--color-violet-50);
+      outline: none;
+    }
+    option:checked {
+      font-weight: 600;
+      color: var(--color-violet-700);
+    }
+    option::checkmark {
+      color: var(--color-violet-600);
+    }
+    option:disabled {
+      color: var(--color-slate-400);
+    }
+  }
   input[type="checkbox"],
   input[type="radio"] {
     width: 1rem;

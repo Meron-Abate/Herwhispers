@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache"
 import { prisma } from "@/lib/prisma"
 import { ensureCategoryProduct } from "@/lib/inventory"
 import { PRODUCT_CATEGORIES } from "@/lib/productCategories"
-import { save, type FormState } from "@/lib/forms"
+import { isEmail, MAX_QUANTITY, save, wholeNumber, type FormState } from "@/lib/forms"
 
 const LIST_PATH = "/dashboard/Partners"
 
@@ -28,6 +28,10 @@ export async function createPartner(
     return { error: "Company name is required." }
   }
 
+  if (email && !isEmail(email)) {
+    return { error: "Enter a valid email address, or leave it blank." }
+  }
+
   // Optional first donation: one number per category. Blank or 0 is skipped.
   const received = formData.get("received") === "on"
 
@@ -43,10 +47,12 @@ export async function createPartner(
       continue
     }
 
-    const quantity = Number(raw)
+    const quantity = wholeNumber(raw, 0)
 
-    if (!Number.isInteger(quantity) || quantity < 0) {
-      return { error: "Donation quantities must be whole numbers, 0 or more." }
+    if (quantity === null) {
+      return {
+        error: `Donation quantities must be whole numbers from 0 to ${MAX_QUANTITY.toLocaleString()}.`,
+      }
     }
 
     if (quantity > 0) {
@@ -108,6 +114,10 @@ export async function updatePartner(
 
   if (!company_name) {
     return { error: "Company name is required." }
+  }
+
+  if (email && !isEmail(email)) {
+    return { error: "Enter a valid email address, or leave it blank." }
   }
 
   const failed = await save(() =>

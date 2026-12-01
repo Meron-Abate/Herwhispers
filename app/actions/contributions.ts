@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ensureCategoryProduct } from "@/lib/inventory";
 import { isProductCategory } from "@/lib/productCategories";
-import { save, type FormState } from "@/lib/forms";
+import { MAX_QUANTITY, save, wholeNumber, type FormState } from "@/lib/forms";
 
 export async function createContribution(
   _prev: FormState,
@@ -21,7 +21,6 @@ export async function createContribution(
   const contributionType = String(
     formData.get("contribution_type") ?? "",
   ).trim();
-  const quantityStr = String(formData.get("quantity") ?? "").trim();
   const deliveryStatus = String(
     formData.get("delivery_status") ?? "DELIVERED",
   ).trim();
@@ -41,9 +40,9 @@ export async function createContribution(
     errors.delivery_status = "Choose Delivered or Pending.";
   }
 
-  const quantity = parseInt(quantityStr, 10);
-  if (isNaN(quantity) || quantity <= 0) {
-    errors.quantity = "Quantity must be a positive number.";
+  const quantity = wholeNumber(formData.get("quantity"));
+  if (quantity === null) {
+    errors.quantity = `Quantity must be a whole number from 1 to ${MAX_QUANTITY.toLocaleString()}.`;
   }
 
   // Manufacturer name is required ONLY if type is SUPPORT_THROUGH_PAYING_MANUFACTURER
@@ -55,7 +54,7 @@ export async function createContribution(
       "Manufacturer name is required for this contribution type.";
   }
 
-  if (Object.keys(errors).length > 0 || !isProductCategory(category)) {
+  if (Object.keys(errors).length > 0 || !isProductCategory(category) || quantity === null) {
     return { errors };
   }
 

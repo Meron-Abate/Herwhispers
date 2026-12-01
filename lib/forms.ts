@@ -11,6 +11,18 @@ const DB_ERRORS: Record<string, (target: string) => string> = {
   P2020: () => "A number is too large.",
 }
 
+/** Largest quantity a single form accepts. */
+export const MAX_QUANTITY = 1_000_000
+
+/** Digits only, from min to MAX_QUANTITY; anything else ("1e3", "2.5", "-1", "") is null. */
+export function wholeNumber(raw: FormDataEntryValue | null, min = 1) {
+  const text = String(raw ?? "").trim()
+  const n = Number(text)
+  return /^\d+$/.test(text) && n >= min && n <= MAX_QUANTITY ? n : null
+}
+
+export const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+
 /** Runs a database write. Returns null on success, or a FormState with a plain-language error. */
 export async function save(write: () => Promise<unknown>): Promise<FormState | null> {
   try {

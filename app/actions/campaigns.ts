@@ -71,6 +71,9 @@ export async function createCampaign(
     distributionDate = new Date(distributionDateValue);
     if (Number.isNaN(distributionDate.getTime())) {
       errors.distribution_date = "Invalid distribution date.";
+    } else if (registrationStart && distributionDate < registrationStart) {
+      errors.distribution_date =
+        "Distribution date can't be before registration starts.";
     }
   }
 

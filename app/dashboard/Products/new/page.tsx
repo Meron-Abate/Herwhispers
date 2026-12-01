@@ -5,6 +5,7 @@ import {
   PRODUCT_CATEGORY_LABELS,
 } from "@/lib/productCategories"
 import SubmitButton from "@/app/dashboard/SubmitButton"
+import ActionForm from "@/app/dashboard/ActionForm"
 
 export default function NewProductPage() {
   return (
@@ -15,7 +16,7 @@ export default function NewProductPage() {
         back={{ href: "/dashboard/Products", label: "Inventory" }}
       />
 
-      <form
+      <ActionForm
         action={createProduct}
         className="card space-y-6 p-6"
       >
@@ -110,7 +111,7 @@ export default function NewProductPage() {
         </div>
 
         <SubmitButton className="btn btn-primary w-full">Add Product</SubmitButton>
-      </form>
+      </ActionForm>
     </div>
   )
 }

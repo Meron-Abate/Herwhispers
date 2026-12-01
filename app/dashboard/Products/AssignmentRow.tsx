@@ -20,6 +20,7 @@ export default function AssignmentRow({
 
   function save() {
     setError("")
+    if (value.trim() === "") return setError(`Enter a number (at least ${allocated}).`)
 
     startTransition(async () => {
       const result = await setCampaignStock(campaignProductId, Number(value))

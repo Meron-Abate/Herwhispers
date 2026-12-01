@@ -1,27 +1,26 @@
 "use server";
 
+import { requireAdmin } from "@/lib/auth"
+
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ensureCategoryProduct } from "@/lib/inventory";
 import { isProductCategory } from "@/lib/productCategories";
-
-export type ContributionFormState = {
-  ok: boolean;
-  errors?: Record<string, string>;
-};
+import { MAX_QUANTITY, save, wholeNumber, type FormState } from "@/lib/forms";
 
 export async function createContribution(
-  prevState: ContributionFormState,
+  _prev: FormState,
   formData: FormData,
-): Promise<ContributionFormState> {
+): Promise<FormState> {
+  await requireAdmin()
+
   // 1. Extract data
   const partnerId = String(formData.get("partner_id") ?? "").trim();
   const category = String(formData.get("category") ?? "").trim();
   const contributionType = String(
     formData.get("contribution_type") ?? "",
   ).trim();
-  const quantityStr = String(formData.get("quantity") ?? "").trim();
   const deliveryStatus = String(
     formData.get("delivery_status") ?? "DELIVERED",
   ).trim();
@@ -41,9 +40,9 @@ export async function createContribution(
     errors.delivery_status = "Choose Delivered or Pending.";
   }
 
-  const quantity = parseInt(quantityStr, 10);
-  if (isNaN(quantity) || quantity <= 0) {
-    errors.quantity = "Quantity must be a positive number.";
+  const quantity = wholeNumber(formData.get("quantity"));
+  if (quantity === null) {
+    errors.quantity = `Quantity must be a whole number from 1 to ${MAX_QUANTITY.toLocaleString()}.`;
   }
 
   // Manufacturer name is required ONLY if type is SUPPORT_THROUGH_PAYING_MANUFACTURER
@@ -55,29 +54,32 @@ export async function createContribution(
       "Manufacturer name is required for this contribution type.";
   }
 
-  if (Object.keys(errors).length > 0 || !isProductCategory(category)) {
-    return { ok: false, errors };
+  if (Object.keys(errors).length > 0 || !isProductCategory(category) || quantity === null) {
+    return { errors };
   }
 
   // 3. Donations go into the shared pool, counted per category. The
   // category's own product keeps the existing product links working.
-  const product = await ensureCategoryProduct(category);
+  const failed = await save(async () => {
+    const product = await ensureCategoryProduct(category);
 
-  await prisma.partner_contributions.create({
-    data: {
-      partner_id: partnerId,
-      campaign_id: null,
-      product_id: product.id,
-      contribution_type: contributionType as
-        | "PHYSICAL_PRODUCT"
-        | "SUPPORT_THROUGH_PAYING_MANUFACTURER",
-      quantity,
-      manufacturer_name: manufacturerName || null,
-      notes: notes || null,
-      delivery_status: deliveryStatus as "DELIVERED" | "PENDING",
-      delivered_at: deliveryStatus === "DELIVERED" ? new Date() : null,
-    },
+    await prisma.partner_contributions.create({
+      data: {
+        partner_id: partnerId,
+        campaign_id: null,
+        product_id: product.id,
+        contribution_type: contributionType as
+          | "PHYSICAL_PRODUCT"
+          | "SUPPORT_THROUGH_PAYING_MANUFACTURER",
+        quantity,
+        manufacturer_name: manufacturerName || null,
+        notes: notes || null,
+        delivery_status: deliveryStatus as "DELIVERED" | "PENDING",
+        delivered_at: deliveryStatus === "DELIVERED" ? new Date() : null,
+      },
+    });
   });
+  if (failed) return failed;
 
   // 4. Refresh and redirect
   revalidatePath("/dashboard/contributions");
@@ -87,6 +89,8 @@ export async function createContribution(
 
 /** A pending donation has arrived: it now counts as stock. */
 export async function markContributionDelivered(formData: FormData) {
+  await requireAdmin()
+
   const id = String(formData.get("id") ?? "").trim();
 
   if (!id) {

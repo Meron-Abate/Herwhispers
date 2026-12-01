@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma"
+import type { Prisma } from "@prisma/client"
 import {
   PRODUCT_CATEGORIES,
   PRODUCT_CATEGORY_LABELS,
@@ -13,7 +14,7 @@ export type CategoryStock = {
   expected: number
   /** Stock already assigned to campaigns. */
   assigned: number
-  /** Delivered stock that no campaign has claimed yet. */
+  /** Delivered stock that no campaign has claimed yet. Negative when campaigns were given more than was delivered. */
   unassigned: number
 }
 
@@ -32,16 +33,16 @@ export type CampaignStockRow = {
  * Stock is counted per category, not per product: partners donate "X
  * reusable pads", and campaigns are given a share of that pool.
  */
-export async function getInventory() {
+export async function getInventory(db: Prisma.TransactionClient = prisma) {
   const [contributions, campaignProducts] = await Promise.all([
-    prisma.partner_contributions.findMany({
+    db.partner_contributions.findMany({
       select: {
         quantity: true,
         delivery_status: true,
         products: { select: { category: true } },
       },
     }),
-    prisma.campaign_products.findMany({
+    db.campaign_products.findMany({
       include: {
         campaigns: { select: { id: true, name: true } },
         products: { select: { name: true, category: true } },
@@ -76,7 +77,7 @@ export async function getInventory() {
       delivered,
       expected,
       assigned,
-      unassigned: Math.max(delivered - assigned, 0),
+      unassigned: delivered - assigned,
     }
   })
 
@@ -99,8 +100,11 @@ export async function getInventory() {
  * The product that stands for a whole category. Reuses the oldest active
  * product of that category, or creates one named after the category.
  */
-export async function ensureCategoryProduct(category: ProductCategory) {
-  const existing = await prisma.products.findFirst({
+export async function ensureCategoryProduct(
+  category: ProductCategory,
+  db: Prisma.TransactionClient = prisma
+) {
+  const existing = await db.products.findFirst({
     where: { category, is_active: true },
     orderBy: { created_at: "asc" },
   })
@@ -109,7 +113,7 @@ export async function ensureCategoryProduct(category: ProductCategory) {
     return existing
   }
 
-  return prisma.products.create({
+  return db.products.create({
     data: {
       name: PRODUCT_CATEGORY_LABELS[category],
       category,

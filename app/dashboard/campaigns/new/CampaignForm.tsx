@@ -1,14 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
-import {
-  createCampaign,
-  type CampaignFormState,
-} from "@/app/actions/campaigns";
+import { FormError, useKeptForm } from "@/app/dashboard/ActionForm";
+import { createCampaign } from "@/app/actions/campaigns";
 
 type Assessment = { id: string; title: string };
-
-const initialState: CampaignFormState = { ok: false };
 
 // Reusable class strings — change once, affects everywhere
 const inputClass =
@@ -22,16 +17,15 @@ export default function CampaignForm({
 }: {
   assessments: Assessment[];
 }) {
-  const [state, formAction, isPending] = useActionState(
-    createCampaign,
-    initialState,
-  );
+  // Keeps what was typed when the save fails.
+  const { state, pending: isPending, formProps } = useKeptForm(createCampaign);
 
   return (
     <form
-      action={formAction}
+      {...formProps}
       className="card space-y-5 p-6"
     >
+      <FormError message={state.error} />
       {/* Campaign Name */}
       <div>
         <label htmlFor="name" className={labelClass}>

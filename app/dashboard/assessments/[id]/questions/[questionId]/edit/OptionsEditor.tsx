@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation"
 import { useState } from "react"
+import { createOption } from "@/app/actions/assessments"
 
 export type OptionData = {
   id: string
@@ -249,17 +250,10 @@ function NewOptionRow({
         form.set("is_disqualifier", "on")
       }
 
-      const response = await fetch("/api/assessments/options", {
-        method: "POST",
-        body: form,
-        redirect: "manual",
-      })
+      const result = await createOption({}, form)
 
-      // The create route redirects on success, which fetch reports as an
-      // opaque redirect rather than an ok response.
-      if (response.type !== "opaqueredirect" && !response.ok) {
-        const data = await response.json().catch(() => null)
-        setError(data?.error ?? "Could not add the option.")
+      if (result.error) {
+        setError(result.error)
         return
       }
 

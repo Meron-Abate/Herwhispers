@@ -79,7 +79,7 @@ export default async function VerificationPage() {
                   <div>
                     <span className="text-slate-500 block">QR Code:</span>
                     <span className="font-medium text-slate-700">
-                      {participant.qr_codes ? "Issued (Active)" : "None"}
+                      {!participant.qr_codes ? "Not issued" : participant.qr_codes.revoked_at ? "Revoked" : "Active"}
                     </span>
                   </div>
 

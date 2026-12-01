@@ -13,7 +13,7 @@ export const translations = {
     alreadyCompleted: (code: string) =>
       `Your registration for this campaign is already completed.\n\nParticipant Code: ${code}\n\nHere is your QR code for distribution.`,
     unfinishedRegistration:
-      "You have an unfinished registration for this campaign.\n\nIf you start again, your previous answers will be cleared.",
+      "You have an unfinished registration for this campaign.\n\nContinue where you left off, or start again (your previous answers will be cleared).",
     btnStartAgain: "Start Again",
     multiSelectInstruction: "Select all that apply, then press Continue.",
     numberInstruction: "Please enter a number.",
@@ -35,6 +35,22 @@ export const translations = {
     storySubmitted: "✅ Thank you for sharing your story! It will be reviewed by our team.",
     textTooLong: "Your message is too long. Please keep it under 3000 characters.",
     cancelled: "Action cancelled. Returning to main menu.",
+    notCurrentQuestion:
+      "Please answer the current question. Tap “Get Pad Support” to continue where you left off.",
+    answerWithButtons: "Please answer using the buttons on the question.",
+    assessmentUnavailable:
+      "Registration is not available right now because the assessment is not ready. Please try again later.",
+    notADoctor: "You are not registered as a doctor.",
+    doctorReplyPrompt: "Type your answer in one message and it will be sent to the student.",
+    doctorReplyRefused: "This question is not assigned to you or has already been answered.",
+    doctorAnswerSent: "Your answer was sent to the student.",
+    doctorAnswered: (question: string, answer: string) =>
+      `A doctor answered your question.\n\nYour question:\n${question}\n\nAnswer:\n${answer}`,
+    resultLabel: {
+      ELIGIBLE: "Eligible",
+      NOT_ELIGIBLE: "Not eligible",
+      NEEDS_REVIEW: "Under review",
+    },
   },
   am: {
     welcome: "እንኳን ወደ ኸር ዊስፐርስ (HerWhispers) በደህና መጡ።",
@@ -48,7 +64,7 @@ export const translations = {
     alreadyCompleted: (code: string) =>
       `ለዚህ ዘመቻ ምዝገባዎ አስቀድሞ ተጠናቋል።\n\nየተሳታፊ ኮድ: ${code}\n\nየእርስዎ የQR ኮድ ይህ ነው:`,
     unfinishedRegistration:
-      "ያልተጠናቀቀ ምዝገባ አለዎት።\n\nእንደገና ከጀመሩ፣ የቀደሙት መልሶችዎ ይሰረዛሉ።",
+      "ያልተጠናቀቀ ምዝገባ አለዎት።\n\nካቆሙበት መቀጠል ወይም እንደገና መጀመር ይችላሉ (እንደገና ከጀመሩ፣ የቀደሙት መልሶችዎ ይሰረዛሉ)።",
     btnStartAgain: "እንደገና ጀምር",
     multiSelectInstruction: "የሚፈልጉትን ሁሉ ይምረጡ፣ ከዚያ 'ቀጥል' የሚለውን ይጫኑ።",
     numberInstruction: "እባክዎ ቁጥር ያስገቡ።",
@@ -70,6 +86,22 @@ export const translations = {
     storySubmitted: "✅ ታሪክዎን ስላጋሩን እናመሰግናለን! በቡድናችን ተገምግሞ ይለጠፋል።",
     textTooLong: "መልእክትዎ በጣም ረጅም ነው። እባክዎ ከ3000 ፊደላት በታች ያድርጉት።",
     cancelled: "ተሰርዟል። ወደ ዋናው ማውጫ በመመለስ ላይ...",
+    notCurrentQuestion:
+      "እባክዎ የአሁኑን ጥያቄ ይመልሱ። ካቆሙበት ለመቀጠል “የሞዴስ ድጋፍ ያግኙ” የሚለውን ይጫኑ።",
+    answerWithButtons: "እባክዎ በጥያቄው ስር ያሉትን ቁልፎች በመጠቀም ይመልሱ።",
+    assessmentUnavailable:
+      "ግምገማው ገና ዝግጁ ስላልሆነ ምዝገባው በአሁኑ ጊዜ አይገኝም። እባክዎ ቆይተው እንደገና ይሞክሩ።",
+    notADoctor: "እንደ ዶክተር አልተመዘገቡም።",
+    doctorReplyPrompt: "መልስዎን በአንድ መልእክት ይጻፉ፤ ለተማሪዋ ይላካል።",
+    doctorReplyRefused: "ይህ ጥያቄ ለእርስዎ አልተመደበም ወይም አስቀድሞ ተመልሷል።",
+    doctorAnswerSent: "መልስዎ ለተማሪዋ ተልኳል።",
+    doctorAnswered: (question: string, answer: string) =>
+      `ዶክተር ለጥያቄዎ መልስ ሰጥተዋል።\n\nጥያቄዎ:\n${question}\n\nመልስ:\n${answer}`,
+    resultLabel: {
+      ELIGIBLE: "ብቁ ነዎት",
+      NOT_ELIGIBLE: "ብቁ አይደሉም",
+      NEEDS_REVIEW: "ግምገማ ያስፈልገዋል",
+    },
   },
 };
 

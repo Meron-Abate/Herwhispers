@@ -1,17 +1,13 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { FormError, useKeptForm } from "@/app/dashboard/ActionForm";
+import { useState } from "react";
 import Link from "next/link";
-import {
-  createContribution,
-  type ContributionFormState,
-} from "@/app/actions/contributions";
+import { createContribution } from "@/app/actions/contributions";
 import {
   PRODUCT_CATEGORIES,
   PRODUCT_CATEGORY_LABELS,
 } from "@/lib/productCategories";
-
-const initialState: ContributionFormState = { ok: false };
 
 const inputClass =
   "w-full";
@@ -29,19 +25,18 @@ export default function ContributionForm({
   data: DropdownData;
   defaultPartnerId?: string;
 }) {
-  const [state, formAction, isPending] = useActionState(
-    createContribution,
-    initialState,
-  );
+  // Keeps what was typed when the save fails.
+  const { state, pending: isPending, formProps } = useKeptForm(createContribution);
 
   // Watch the contribution type so we can show/hide the manufacturer field
   const [contributionType, setContributionType] = useState("");
 
   return (
     <form
-      action={formAction}
+      {...formProps}
       className="card space-y-5 p-6"
     >
+      <FormError message={state.error} />
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         {/* Partner */}
         <div>

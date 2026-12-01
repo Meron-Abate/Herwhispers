@@ -10,7 +10,6 @@ export function VerificationScanner() {
   const [result, setResult] = useState<VerificationResult | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
-  const [quantity, setQuantity] = useState<number>(2)
   const [isPending, startTransition] = useTransition()
 
   // Camera scanner states
@@ -165,14 +164,15 @@ export function VerificationScanner() {
 
     startTransition(async () => {
       try {
-        await confirmHandover(currentParticipant.id, quantity)
-        setSuccessMsg(
-          `Handover confirmed! Successfully recorded distribution of ${plural(quantity, "pack")} to ${currentParticipant.participant_code}.`
-        )
-        const refreshed = await verifyTokenOrCode(
-          currentParticipant.participant_code
-        )
-        setResult(refreshed)
+        const res = await confirmHandover(currentParticipant.id)
+        if (res.ok) {
+          setSuccessMsg(
+            `Handover confirmed: ${toHandOver.map((a) => `${plural(a.quantity, a.unit)} of ${a.productName}`).join(", ")} to ${currentParticipant.participant_code}.`
+          )
+        } else {
+          setError(res.error ?? "Failed to confirm handover.")
+        }
+        setResult(await verifyTokenOrCode(currentParticipant.participant_code))
       } catch (err: any) {
         setError(err.message || "Failed to confirm handover.")
       }
@@ -180,8 +180,8 @@ export function VerificationScanner() {
   }
 
   const p = result?.participant
-  const isDistributed = (p?.distributions?.length ?? 0) > 0
-  const isEligible = p?.assessment?.result === "ELIGIBLE"
+  const toHandOver = p?.allocations.filter((a) => a.status === "CONFIRMED" && !a.distributed) ?? []
+  const received = p?.allocations.filter((a) => a.distributed) ?? []
 
   return (
     <div className="card mb-8 p-6">
@@ -317,9 +317,9 @@ export function VerificationScanner() {
               </div>
 
               <div className="flex items-center gap-3">
-                <StatusBadge status={isEligible ? "ELIGIBLE FOR SUPPORT" : p.assessment?.result || "PENDING"} />
+                <StatusBadge status={p.assessment?.result || "PENDING"} />
 
-                <StatusBadge status={isDistributed ? "DISTRIBUTED" : "AWAITING PICKUP"} />
+                <StatusBadge status={p.status} />
               </div>
             </div>
 
@@ -343,62 +343,43 @@ export function VerificationScanner() {
               <div className="card p-4">
                 <span className="text-xs text-slate-500">QR Code Status</span>
                 <p className="mt-1 font-semibold text-slate-800">
-                  {p.qrCode?.revoked_at ? "Revoked" : "Active & Verified"}
+                  {!p.qrCode ? "Not issued" : p.qrCode.revoked_at ? `Revoked ${formatDateTime(p.qrCode.revoked_at)}` : "Active"}
                 </p>
-                <span className="text-xs text-slate-400 font-mono truncate block" title={p.qrCode?.qr_token}>
-                  {p.qrCode?.qr_token ? `${p.qrCode.qr_token.slice(0, 18)}...` : "None"}
-                </span>
+                {p.qrCode && (
+                  <span className="text-xs text-slate-400 font-mono truncate block" title={p.qrCode.qr_token}>
+                    {p.qrCode.qr_token.slice(0, 18)}...
+                  </span>
+                )}
               </div>
             </div>
 
             {/* Handover Action Section */}
             <div className="mt-6 border-t border-slate-200 pt-5">
-              {isDistributed ? (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-800">
-                  <div className="flex items-center gap-2 font-semibold">
-                    <span>Handover Already Completed</span>
-                  </div>
-                  <p className="mt-1 text-xs">
-                    This participant received {plural(p.distributions[0].quantity, "pack")} on{" "}
-                    {formatDateTime(p.distributions[0].distributed_at)}. Duplicate pickup is blocked.
-                  </p>
-                </div>
-              ) : isEligible ? (
-                <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-                  <div>
-                    <h4 className="font-semibold text-emerald-900">
-                      Eligible & Ready for Collection
-                    </h4>
-                    <p className="mt-0.5 text-xs text-emerald-700">
-                      Confirming handover will record distribution in PostgreSQL and prevent duplicate pickups.
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-1.5">
-                      <label htmlFor="handover-packs" className="text-xs font-medium text-emerald-900">Packs:</label>
-                      <input
-                        id="handover-packs"
-                        type="number"
-                        min="1"
-                        max="10"
-                        value={quantity}
-                        onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
-                        className="w-16 rounded-lg border border-emerald-300 bg-white px-2.5 py-1.5 text-sm text-center font-semibold"
-                      />
-                    </div>
-                    <button
-                      onClick={handleHandover}
-                      disabled={isPending}
-                      className="btn btn-primary"
-                    >
-                      {isPending ? "Confirming..." : "Confirm Handover"}
-                    </button>
-                  </div>
+              {received.length > 0 && (
+                <p className="mb-3 text-xs text-slate-600">
+                  Already received: {received.map((a) => `${plural(a.quantity, a.unit)} of ${a.productName}`).join(", ")}
+                  {p.distributions[0] && ` (last on ${formatDateTime(p.distributions[0].distributed_at)})`}.
+                </p>
+              )}
+              {p.blocker ? (
+                <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-800 text-sm">
+                  {p.blocker}
                 </div>
               ) : (
-                <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-800 text-sm">
-                  This participant is not eligible for distribution under this campaign.
+                <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+                  <div>
+                    <h4 className="font-semibold text-emerald-900">Ready for collection</h4>
+                    <ul className="mt-1 text-sm text-emerald-800">
+                      {toHandOver.map((a) => (
+                        <li key={a.id}>
+                          Give <b>{plural(a.quantity, a.unit)}</b> of {a.productName}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <button onClick={handleHandover} disabled={isPending} className="btn btn-primary">
+                    {isPending ? "Confirming..." : "Confirm Handover"}
+                  </button>
                 </div>
               )}
             </div>

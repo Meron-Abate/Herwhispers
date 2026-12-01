@@ -74,7 +74,7 @@ function StatCard({
 export default async function DashboardPage() {
   const [
     studentsCount,
-    eligibleCount,
+    eligibleStudents,
     partnersCount,
     contributionsTotal,
     distributionsTotal,
@@ -83,12 +83,16 @@ export default async function DashboardPage() {
     campaigns,
   ] = await Promise.all([
     prisma.students.count(),
-    prisma.assessment_attempts.count({
+    // Students, not attempts: a student can be eligible in several campaigns.
+    prisma.assessment_attempts.findMany({
       where: { result: "ELIGIBLE" },
+      distinct: ["student_id"],
+      select: { student_id: true },
     }),
     prisma.partners.count(),
+    // Delivered only, as on the Inventory page; pledges aren't stock yet.
     prisma.partner_contributions.aggregate({
-      where: { delivery_status: { not: "CANCELLED" } },
+      where: { delivery_status: "DELIVERED" },
       _sum: { quantity: true },
     }),
     prisma.distributions.aggregate({
@@ -108,6 +112,7 @@ export default async function DashboardPage() {
     }),
   ])
 
+  const eligibleCount = eligibleStudents.length
   const secured = contributionsTotal._sum.quantity ?? 0
   const distributed = distributionsTotal._sum.quantity ?? 0
   const remaining = Math.max(secured - distributed, 0)

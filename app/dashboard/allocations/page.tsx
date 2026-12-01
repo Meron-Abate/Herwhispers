@@ -3,7 +3,7 @@ import PageHeader from "@/app/dashboard/PageHeader"
 import { prisma } from "@/lib/prisma"
 import StatusBadge from "@/app/dashboard/StatusBadge"
 import { formatDate } from "@/lib/format"
-import { approveAllocation } from "@/app/actions/allocations"
+import { approveAllocation, cancelAllocation } from "@/app/actions/allocations"
 import CategoryBadge from "@/app/dashboard/CategoryBadge"
 import { getInventory } from "@/lib/inventory"
 import AssignStockForm from "@/app/dashboard/Products/AssignStockForm"
@@ -22,6 +22,7 @@ export default async function AllocationsPage() {
           },
         },
         campaigns: true,
+        distributions: true,
         campaign_products: {
           include: {
             products: true,
@@ -36,6 +37,7 @@ export default async function AllocationsPage() {
   const [{ categories, assignments }, campaigns] = await Promise.all([
     getInventory(),
     prisma.campaigns.findMany({
+      where: { status: { notIn: ["COMPLETED", "CANCELLED"] } },
       select: { id: true, name: true },
       orderBy: { created_at: "desc" },
     }),
@@ -121,8 +123,8 @@ export default async function AllocationsPage() {
                       <td data-label="Given to participants" className="px-6 py-4 text-slate-600">
                         {row.allocated}
                       </td>
-                      <td data-label="Left" className="px-6 py-4 font-semibold text-slate-900">
-                        {Math.max(row.assigned - row.allocated, 0)}
+                      <td data-label="Left" className={`px-6 py-4 font-semibold ${row.assigned < row.allocated ? "text-rose-600" : "text-slate-900"}`}>
+                        {row.assigned - row.allocated}
                       </td>
                     </tr>
                   ))}
@@ -378,6 +380,17 @@ export default async function AllocationsPage() {
                                   confirm={`Approve ${allocation.campaign_products.products.name} for ${allocation.participants.students.first_name} ${allocation.participants.students.last_name}? This can't be undone.`}
                                 >
                                   Approve
+                                </SubmitButton>
+                              </form>
+                            )}
+
+                            {allocation.status !== "CANCELLED" && !allocation.distributions && (
+                              <form action={cancelAllocation.bind(null, allocation.id)}>
+                                <SubmitButton
+                                  className="btn btn-danger btn-sm"
+                                  confirm={`Cancel this allocation of ${allocation.quantity} for ${allocation.participants.participant_code}? The stock goes back to the campaign.`}
+                                >
+                                  Cancel
                                 </SubmitButton>
                               </form>
                             )}

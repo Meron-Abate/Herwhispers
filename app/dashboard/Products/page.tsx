@@ -6,6 +6,7 @@ import PageHeader from "../PageHeader"
 import CategoryBadge from "../CategoryBadge"
 import StatusBadge from "../StatusBadge"
 import SubmitButton from "@/app/dashboard/SubmitButton"
+import ActionForm from "@/app/dashboard/ActionForm"
 
 const th =
   "px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
@@ -24,7 +25,7 @@ export default async function InventoryPage() {
     ])
 
   const totalInStock = categories.reduce(
-    (sum, stock) => sum + stock.unassigned,
+    (sum, stock) => sum + Math.max(stock.unassigned, 0),
     0
   )
 
@@ -50,10 +51,21 @@ export default async function InventoryPage() {
           >
             <CategoryBadge category={stock.category} />
 
-            <p className="mt-4 text-3xl font-bold text-slate-900">
-              {stock.unassigned.toLocaleString()}
-            </p>
-            <p className="text-sm text-slate-500">in stock, not yet assigned</p>
+            {stock.unassigned < 0 ? (
+              <>
+                <p className="mt-4 text-3xl font-bold text-rose-600">
+                  Over by {(-stock.unassigned).toLocaleString()}
+                </p>
+                <p className="text-sm text-rose-600">campaigns were given more than was received</p>
+              </>
+            ) : (
+              <>
+                <p className="mt-4 text-3xl font-bold text-slate-900">
+                  {stock.unassigned.toLocaleString()}
+                </p>
+                <p className="text-sm text-slate-500">in stock, not yet assigned</p>
+              </>
+            )}
 
             <dl className="mt-4 space-y-1 text-xs text-slate-500">
               <div className="flex justify-between">
@@ -132,8 +144,8 @@ export default async function InventoryPage() {
                     {row.assigned.toLocaleString()}
                   </td>
                   <td data-label="Given to participants" className="px-6 py-4 text-slate-600">{row.allocated}</td>
-                  <td data-label="Left" className="px-6 py-4 font-semibold text-slate-900">
-                    {Math.max(row.assigned - row.allocated, 0)}
+                  <td data-label="Left" className={`px-6 py-4 font-semibold ${row.assigned < row.allocated ? "text-rose-600" : "text-slate-900"}`}>
+                    {row.assigned - row.allocated}
                   </td>
                 </tr>
               ))}
@@ -222,7 +234,7 @@ export default async function InventoryPage() {
                         Edit
                       </Link>
 
-                      <form action={deleteProduct}>
+                      <ActionForm action={deleteProduct} className="flex flex-col items-end gap-1">
                         <input type="hidden" name="id" value={product.id} />
 
                         <SubmitButton
@@ -231,7 +243,7 @@ export default async function InventoryPage() {
                         >
                           Delete
                         </SubmitButton>
-                      </form>
+                      </ActionForm>
                     </div>
                   </td>
                 </tr>

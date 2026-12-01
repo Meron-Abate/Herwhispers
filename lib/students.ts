@@ -20,15 +20,11 @@ export async function findStudentByTelegramId(
 export async function getOrCreateStudent(
   data: TelegramStudentData
 ) {
-  const existingStudent =
-    await findStudentByTelegramId(data.telegramId)
-
-  if (existingStudent) {
-    return existingStudent
-  }
-
-  return prisma.students.create({
-    data: {
+  // upsert: two first messages at once must not both try to create the student.
+  return prisma.students.upsert({
+    where: { telegram_id: data.telegramId },
+    update: {},
+    create: {
       telegram_id: data.telegramId,
       first_name: data.firstName,
       last_name: data.lastName,

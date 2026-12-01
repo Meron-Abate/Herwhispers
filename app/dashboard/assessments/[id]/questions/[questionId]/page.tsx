@@ -123,12 +123,14 @@ export default async function QuestionDetailPage({
               </p>
             </div>
 
-            <Link
-              href={`/dashboard/assessments/${id}/questions/${question.id}/options/new`}
-              className="btn btn-secondary"
-            >
-              Add Option
-            </Link>
+            {question.type !== "NUMBER" && (
+              <Link
+                href={`/dashboard/assessments/${id}/questions/${question.id}/options/new`}
+                className="btn btn-secondary"
+              >
+                Add Option
+              </Link>
+            )}
           </div>
 
           {question.answer_options.length === 0 ? (

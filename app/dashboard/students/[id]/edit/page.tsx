@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import { updateStudent } from "@/app/actions/students"
 import SubmitButton from "@/app/dashboard/SubmitButton"
+import ActionForm from "@/app/dashboard/ActionForm"
 
 type EditStudentPageProps = {
   params: Promise<{
@@ -46,7 +47,7 @@ export default async function EditStudentPage({
         back={{ href: "/dashboard/students", label: "Students" }}
       />
 
-      <form
+      <ActionForm
         action={updateStudent}
         className="card space-y-6 p-6"
       >
@@ -162,7 +163,7 @@ export default async function EditStudentPage({
         </div>
 
         <SubmitButton className="btn btn-primary w-full">Save Changes</SubmitButton>
-      </form>
+      </ActionForm>
     </div>
   )
 }

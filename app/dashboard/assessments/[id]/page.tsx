@@ -4,6 +4,9 @@ import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import StatusBadge from "@/app/dashboard/StatusBadge"
 import DeleteQuestionButton from "./DeleteQuestionButton"
+import ActionForm from "@/app/dashboard/ActionForm"
+import SubmitButton from "@/app/dashboard/SubmitButton"
+import { deleteRule } from "@/app/actions/assessments"
 
 type AssessmentPageProps = {
   params: Promise<{
@@ -479,6 +482,10 @@ export default async function AssessmentPage({
                       Reason
                     </th>
 
+                    <th className="px-6 py-3.5 text-right">
+                      Actions
+                    </th>
+
                   </tr>
 
                 </thead>
@@ -565,6 +572,18 @@ export default async function AssessmentPage({
                           </span>
                         )}
 
+                      </td>
+
+                      <td data-label="Actions" className="px-6 py-5">
+                        <ActionForm action={deleteRule} className="flex flex-col items-end gap-1">
+                          <input type="hidden" name="id" value={rule.id} />
+                          <SubmitButton
+                            className="text-sm font-medium text-red-600 hover:underline"
+                            confirm={`Delete the rule "${rule.name}"? This can't be undone.`}
+                          >
+                            Delete
+                          </SubmitButton>
+                        </ActionForm>
                       </td>
 
                     </tr>

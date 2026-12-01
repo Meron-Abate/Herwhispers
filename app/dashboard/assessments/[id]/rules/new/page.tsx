@@ -2,6 +2,9 @@ import Link from "next/link"
 import PageHeader from "@/app/dashboard/PageHeader"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
+import { createRule } from "@/app/actions/assessments"
+import ActionForm from "@/app/dashboard/ActionForm"
+import SubmitButton from "@/app/dashboard/SubmitButton"
 
 type NewRulePageProps = {
   params: Promise<{
@@ -57,9 +60,8 @@ export default async function NewRulePage({
 
         <div>
 
-          <form
-            action="/api/assessments/rules"
-            method="POST"
+          <ActionForm
+            action={createRule}
             className="card overflow-hidden"
           >
 
@@ -257,17 +259,14 @@ export default async function NewRulePage({
                 Cancel
               </Link>
 
-              <button
-                type="submit"
-                className="btn btn-primary"
-              >
+              <SubmitButton>
                 <span>+</span>
                 Create Eligibility Rule
-              </button>
+              </SubmitButton>
 
             </div>
 
-          </form>
+          </ActionForm>
 
         </div>
 

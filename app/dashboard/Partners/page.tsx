@@ -4,6 +4,7 @@ import StatusBadge from "@/app/dashboard/StatusBadge"
 import { deletePartner } from "@/app/actions/partners"
 import PageHeader from "../PageHeader"
 import SubmitButton from "@/app/dashboard/SubmitButton"
+import ActionForm from "@/app/dashboard/ActionForm"
 
 export default async function PartnersPage() {
   const partners = await prisma.partners.findMany({
@@ -91,7 +92,7 @@ export default async function PartnersPage() {
                         Edit
                       </Link>
 
-                      <form action={deletePartner}>
+                      <ActionForm action={deletePartner} className="flex flex-col items-end gap-1">
                         <input type="hidden" name="id" value={partner.id} />
 
                         <SubmitButton
@@ -100,7 +101,7 @@ export default async function PartnersPage() {
                         >
                           Delete
                         </SubmitButton>
-                      </form>
+                      </ActionForm>
                     </div>
                   </td>
                 </tr>

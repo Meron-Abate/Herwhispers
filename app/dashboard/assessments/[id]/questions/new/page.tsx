@@ -1,7 +1,11 @@
+import { requireAdmin } from "@/lib/auth"
 import Link from "next/link"
 import PageHeader from "@/app/dashboard/PageHeader"
 import { notFound, redirect } from "next/navigation"
 import { prisma } from "@/lib/prisma"
+import { save, type FormState } from "@/lib/forms"
+import ActionForm from "@/app/dashboard/ActionForm"
+import SubmitButton from "@/app/dashboard/SubmitButton"
 
 type NewQuestionPageProps = {
   params: Promise<{
@@ -15,8 +19,12 @@ function isValidUUID(value: string) {
   )
 }
 
-async function createQuestion(formData: FormData) {
+async function createQuestion(
+  _prev: FormState,
+  formData: FormData
+): Promise<FormState> {
   "use server"
+  await requireAdmin()
 
   const assessmentId = String(formData.get("assessmentId") || "")
   const prompt = String(formData.get("prompt") || "").trim()
@@ -25,15 +33,15 @@ async function createQuestion(formData: FormData) {
   const isRequired = formData.get("isRequired") === "on"
 
   if (!isValidUUID(assessmentId)) {
-    throw new Error("Invalid assessment ID.")
+    return { error: "Invalid assessment ID." }
   }
 
   if (!prompt) {
-    throw new Error("Question text (English) is required.")
+    return { error: "Question text (English) is required." }
   }
 
   if (!promptAm) {
-    throw new Error("Question text (Amharic) is required.")
+    return { error: "Question text (Amharic) is required." }
   }
 
   if (
@@ -41,7 +49,7 @@ async function createQuestion(formData: FormData) {
     type !== "MULTIPLE_CHOICE" &&
     type !== "NUMBER"
   ) {
-    throw new Error("Invalid question type.")
+    return { error: "Invalid question type." }
   }
 
   const assessment = await prisma.assessments.findUnique({
@@ -54,7 +62,7 @@ async function createQuestion(formData: FormData) {
   })
 
   if (!assessment) {
-    notFound()
+    return { error: "This assessment no longer exists." }
   }
 
   const lastQuestion = await prisma.questions.findFirst({
@@ -71,16 +79,19 @@ async function createQuestion(formData: FormData) {
 
   const nextOrderIndex = (lastQuestion?.order_index ?? 0) + 1
 
-  await prisma.questions.create({
-    data: {
-      assessment_id: assessmentId,
-      prompt,
-      prompt_am: promptAm,
-      type,
-      order_index: nextOrderIndex,
-      is_required: isRequired,
-    },
-  })
+  const failed = await save(() =>
+    prisma.questions.create({
+      data: {
+        assessment_id: assessmentId,
+        prompt,
+        prompt_am: promptAm,
+        type,
+        order_index: nextOrderIndex,
+        is_required: isRequired,
+      },
+    })
+  )
+  if (failed) return failed
 
   redirect(`/dashboard/assessments/${assessmentId}`)
 }
@@ -120,7 +131,7 @@ export default async function NewQuestionPage({
 
         {/* Form */}
         <div>
-          <form
+          <ActionForm
             action={createQuestion}
             className="card"
           >
@@ -257,14 +268,9 @@ export default async function NewQuestionPage({
                 Cancel
               </Link>
 
-              <button
-                type="submit"
-                className="btn btn-primary"
-              >
-                Create Question
-              </button>
+              <SubmitButton>Create Question</SubmitButton>
             </div>
-          </form>
+          </ActionForm>
         </div>
 
       </div>

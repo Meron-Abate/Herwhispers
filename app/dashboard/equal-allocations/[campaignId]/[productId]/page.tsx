@@ -17,13 +17,16 @@ function isValidUUID(value: string) {
 
 export default async function EqualAllocationPage({
   params,
+  searchParams,
 }: {
   params: Promise<{
     campaignId: string
     productId: string
   }>
+  searchParams: Promise<{ error?: string }>
 }) {
   const { campaignId, productId } = await params
+  const { error } = await searchParams
 
   if (
     !isValidUUID(campaignId) ||
@@ -44,6 +47,7 @@ export default async function EqualAllocationPage({
       },
       include: {
         products: true,
+        allocation_rules: true,
       },
     })
 
@@ -81,7 +85,7 @@ export default async function EqualAllocationPage({
         <div className="grid gap-4 border-b p-6 sm:grid-cols-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Delivered contributions
+              Assigned to this campaign
             </p>
             <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
               {preview.contributedQuantity}
@@ -108,6 +112,9 @@ export default async function EqualAllocationPage({
         </div>
 
         <div className="p-6">
+          {error && (
+            <p className="mb-4 rounded-lg bg-rose-50 p-4 text-sm font-medium text-rose-700">{error}</p>
+          )}
           <p className="text-sm text-slate-500">
             Eligible participants:{" "}
             {preview.eligibleParticipantCount}
@@ -119,8 +126,8 @@ export default async function EqualAllocationPage({
                 No available quantity
               </p>
               <p className="mt-1 text-sm text-slate-600">
-                There are no delivered partner contributions left to
-                allocate for this product.
+                All the stock assigned to this campaign for this
+                product is already allocated.
               </p>
             </div>
           )}
@@ -141,11 +148,12 @@ export default async function EqualAllocationPage({
           {canAllocate && (
             <div className="mt-4 rounded-lg bg-slate-50 p-4">
               <p className="text-sm text-slate-600">
-                Each participant will receive{" "}
+                The equal share is at most{" "}
                 <span className="font-bold text-slate-900">
                   {plural(preview.quantityPerParticipant, product.unit || "unit")}
-                </span>
-                .
+                </span>{" "}
+                per participant. Choose how many each one gets below; the
+                rest stays in this campaign&apos;s stock.
               </p>
 
               {preview.remainderQuantity > 0 && (
@@ -177,13 +185,32 @@ export default async function EqualAllocationPage({
               action={triggerEqualAllocation.bind(
                 null,
                 campaignId,
-                campaignProduct.id
+                campaignProduct.id,
+                productId
               )}
-              className="mt-6"
+              className="mt-6 space-y-3"
             >
+              <label className="block">
+                <span className="mb-1.5 block text-sm font-medium text-slate-700">
+                  Quantity per participant ({product.unit || "units"}, 1–{preview.quantityPerParticipant})
+                </span>
+                <input
+                  name="per_participant"
+                  type="number"
+                  required
+                  min={1}
+                  max={preview.quantityPerParticipant}
+                  step={1}
+                  defaultValue={Math.min(
+                    preview.quantityPerParticipant,
+                    campaignProduct.allocation_rules?.quantity_per_participant ?? preview.quantityPerParticipant
+                  )}
+                  className="w-40"
+                />
+              </label>
               <SubmitButton
                 className="btn btn-primary w-full"
-                confirm={`Give ${preview.quantityPerParticipant} ${product.unit || "unit(s)"} of ${product.name} to each of ${preview.eligibleParticipantCount} participants? This can't be undone.`}
+                confirm={`Give ${product.name} to each of ${preview.eligibleParticipantCount} participants in the quantity you entered? This can't be undone.`}
               >
                 Allocate Equally Among{" "}
                 {preview.eligibleParticipantCount} Participants

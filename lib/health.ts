@@ -69,58 +69,70 @@ export async function findDoctorByTelegramId(telegramId: bigint) {
 }
 
 /**
- * Saves a doctor's reply. Only the doctor assigned to the question
- * may answer it. Returns the student's Telegram id so the bot can
- * relay the reply without ever exposing the student to the doctor.
+ * Saves a doctor's reply. Only the active doctor assigned to a question
+ * that is still unanswered may answer it, once. Returns the student's
+ * Telegram id so the bot can relay the reply without ever exposing the
+ * student to the doctor, or null when the reply is refused.
  */
 export async function saveDoctorAnswer(input: {
   questionId: string
   doctorId: string
   text: string
 }) {
-  const question = await prisma.health_questions.findUnique({
-    where: { id: input.questionId },
-    include: { students: true },
-  })
+  return prisma.$transaction(async (tx) => {
+    // Claiming the question by its status makes a double send answer it once.
+    const { count } = await tx.health_questions.updateMany({
+      where: {
+        id: input.questionId,
+        assigned_doctor_id: input.doctorId,
+        status: "ASSIGNED",
+        doctors: { is: { is_active: true } },
+      },
+      data: { status: "ANSWERED", answered_at: new Date() },
+    })
 
-  if (
-    !question ||
-    question.assigned_doctor_id !== input.doctorId
-  ) {
-    return null
-  }
+    if (count === 0) {
+      return null
+    }
 
-  await prisma.$transaction([
-    prisma.health_answers.create({
+    await tx.health_answers.create({
       data: {
-        question_id: question.id,
+        question_id: input.questionId,
         doctor_id: input.doctorId,
         answer_text: input.text,
       },
-    }),
-    prisma.health_questions.update({
-      where: { id: question.id },
-      data: { status: "ANSWERED", answered_at: new Date() },
-    }),
-  ])
+    })
 
-  return {
-    studentTelegramId: question.students.telegram_id,
-    questionText: question.question_text,
-  }
+    const question = await tx.health_questions.findUniqueOrThrow({
+      where: { id: input.questionId },
+      include: { students: true },
+    })
+
+    return {
+      studentTelegramId: question.students.telegram_id,
+      questionText: question.question_text,
+    }
+  })
 }
 
 /**
- * Assigns a doctor to a question. The caller is responsible for
- * notifying the doctor; see assignAndNotifyDoctor in telegram/bot.ts.
+ * Assigns a doctor to a question that is not answered yet. Returns null
+ * when the question is missing, answered or closed. The caller notifies
+ * the doctor (see assignHealthQuestion).
  */
 export async function assignDoctor(
   questionId: string,
   doctorId: string
 ) {
-  return prisma.health_questions.update({
-    where: { id: questionId },
+  const { count } = await prisma.health_questions.updateMany({
+    where: { id: questionId, status: { in: ["PENDING", "ASSIGNED"] } },
     data: { assigned_doctor_id: doctorId, status: "ASSIGNED" },
-    include: { doctors: true, health_categories: true },
   })
+
+  return count === 0
+    ? null
+    : prisma.health_questions.findUnique({
+        where: { id: questionId },
+        include: { health_categories: true },
+      })
 }

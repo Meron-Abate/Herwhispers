@@ -33,7 +33,6 @@ import {
   createAnonymousStory,
   findDoctorByTelegramId,
   saveDoctorAnswer,
-  assignDoctor,
 } from "@/lib/health"
 
 import {
@@ -562,33 +561,6 @@ bot.callbackQuery(/^hq_reply:(.+)$/, async (ctx) => {
     "Type your answer in one message and it will be sent to the student."
   )
 })
-
-/**
- * Assigns a doctor to a question and sends it to them on Telegram.
- */
-export async function assignAndNotifyDoctor(
-  questionId: string,
-  doctorId: string
-) {
-  const question = await assignDoctor(questionId, doctorId)
-
-  if (!question.doctors?.telegram_id) {
-    return { notified: false }
-  }
-
-  await bot.api.sendMessage(
-    question.doctors.telegram_id.toString(),
-    `New ${question.health_categories.name} question:\n\n${question.question_text}`,
-    {
-      reply_markup: new InlineKeyboard().text(
-        "Reply",
-        `hq_reply:${question.id}`
-      ),
-    }
-  )
-
-  return { notified: true }
-}
 
 /*
 |--------------------------------------------------------------------------

@@ -6,16 +6,12 @@ import { prisma } from "@/lib/prisma";
 import { syncCampaignStatuses } from "@/lib/campaigns";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-
-export type CampaignFormState = {
-  ok: boolean;
-  errors?: Record<string, string>;
-};
+import { save, type FormState } from "@/lib/forms";
 
 export async function createCampaign(
-  prevState: CampaignFormState,
+  _prev: FormState,
   formData: FormData,
-): Promise<CampaignFormState> {
+): Promise<FormState> {
   await requireAdmin()
 
   const name = String(formData.get("name") ?? "").trim();
@@ -80,7 +76,7 @@ export async function createCampaign(
 
   // If anything failed, return errors instead of throwing
   if (Object.keys(errors).length > 0) {
-    return { ok: false, errors };
+    return { errors };
   }
 
   // ----- All valid from here -----
@@ -101,17 +97,18 @@ export async function createCampaign(
     status = "DRAFT";
   }
 
-  await prisma.campaigns.create({
-    data: {
-      name,
-      description: description || null,
-      assessment_id: assessmentId,
-      registration_start: registrationStart!,
-      registration_end: registrationEnd!,
-      distribution_date: distributionDate,
-      status,
-    },
-  });
+  const failed = await save(() => prisma.campaigns.create({
+      data: {
+        name,
+        description: description || null,
+        assessment_id: assessmentId,
+        registration_start: registrationStart!,
+        registration_end: registrationEnd!,
+        distribution_date: distributionDate,
+        status,
+      },
+  }));
+  if (failed) return failed;
 
   revalidatePath("/dashboard/campaigns");
   revalidatePath("/dashboard");

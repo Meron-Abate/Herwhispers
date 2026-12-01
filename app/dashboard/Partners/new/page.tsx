@@ -5,6 +5,7 @@ import {
   PRODUCT_CATEGORY_LABELS,
 } from "@/lib/productCategories"
 import SubmitButton from "@/app/dashboard/SubmitButton"
+import ActionForm from "@/app/dashboard/ActionForm"
 
 export default function NewPartnerPage() {
   return (
@@ -15,7 +16,7 @@ export default function NewPartnerPage() {
         back={{ href: "/dashboard/Partners", label: "Partners" }}
       />
 
-      <form
+      <ActionForm
         action={createPartner}
         className="card space-y-6 p-6"
       >
@@ -168,7 +169,7 @@ export default function NewPartnerPage() {
         </div>
 
         <SubmitButton className="btn btn-primary w-full">Add Partner</SubmitButton>
-      </form>
+      </ActionForm>
     </div>
   )
 }

@@ -6,86 +6,75 @@ import { redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
 import { prisma } from "@/lib/prisma"
 import { isProductCategory } from "@/lib/productCategories"
+import { save, type FormState } from "@/lib/forms"
 
 const LIST_PATH = "/dashboard/Products"
 
-function readCategory(formData: FormData) {
-  const value = String(formData.get("category") ?? "").trim()
-
-  if (!isProductCategory(value)) {
-    throw new Error("Choose a valid product category.")
-  }
-
-  return value
-}
-
-export async function createProduct(formData: FormData) {
-  await requireAdmin()
-
+function readProduct(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim()
   const description = String(formData.get("description") ?? "").trim()
   const unit = String(formData.get("unit") ?? "").trim() || "piece"
   const is_active = formData.get("is_active") === "on"
-  const category = readCategory(formData)
+  const category = String(formData.get("category") ?? "").trim()
 
-  if (!name) {
-    throw new Error("Product name is required.")
+  if (!name) return { error: "Product name is required." }
+  if (!isProductCategory(category)) return { error: "Choose a valid product category." }
+
+  return {
+    data: { name, description: description || null, unit, category, is_active },
   }
+}
 
-  await prisma.products.create({
-    data: {
-      name,
-      description: description || null,
-      unit,
-      category,
-      is_active,
-    },
-  })
+export async function createProduct(
+  _prev: FormState,
+  formData: FormData
+): Promise<FormState> {
+  await requireAdmin()
+
+  const { data, error } = readProduct(formData)
+  if (!data) return { error }
+
+  const failed = await save(() => prisma.products.create({ data }))
+  if (failed) return failed
 
   revalidatePath(LIST_PATH)
   redirect(LIST_PATH)
 }
 
-export async function updateProduct(formData: FormData) {
+export async function updateProduct(
+  _prev: FormState,
+  formData: FormData
+): Promise<FormState> {
   await requireAdmin()
 
   const id = String(formData.get("id") ?? "").trim()
-  const name = String(formData.get("name") ?? "").trim()
-  const description = String(formData.get("description") ?? "").trim()
-  const unit = String(formData.get("unit") ?? "").trim() || "piece"
-  const is_active = formData.get("is_active") === "on"
+  const { data, error } = readProduct(formData)
 
-  if (!id) {
-    throw new Error("Product ID is required.")
-  }
+  if (!id) return { error: "Product ID is required." }
+  if (!data) return { error }
 
-  if (!name) {
-    throw new Error("Product name is required.")
-  }
-
-  await prisma.products.update({
-    where: { id },
-    data: {
-      name,
-      description: description || null,
-      unit,
-      category: readCategory(formData),
-      is_active,
-      updated_at: new Date(),
-    },
-  })
+  const failed = await save(() =>
+    prisma.products.update({
+      where: { id },
+      data: { ...data, updated_at: new Date() },
+    })
+  )
+  if (failed) return failed
 
   revalidatePath(LIST_PATH)
   redirect(LIST_PATH)
 }
 
-export async function deleteProduct(formData: FormData) {
+export async function deleteProduct(
+  _prev: FormState,
+  formData: FormData
+): Promise<FormState> {
   await requireAdmin()
 
   const id = String(formData.get("id") ?? "").trim()
 
   if (!id) {
-    throw new Error("Product ID is required.")
+    return { error: "Product ID is required." }
   }
 
   const [campaignProducts, contributions] = await Promise.all([
@@ -94,12 +83,15 @@ export async function deleteProduct(formData: FormData) {
   ])
 
   if (campaignProducts > 0 || contributions > 0) {
-    throw new Error(
-      "Cannot delete this product because it is used in campaigns or partner contributions."
-    )
+    return {
+      error:
+        "Can't delete: this product is used in campaigns or partner contributions. Mark it inactive instead.",
+    }
   }
 
-  await prisma.products.delete({ where: { id } })
+  const failed = await save(() => prisma.products.delete({ where: { id } }))
+  if (failed) return failed
 
   revalidatePath(LIST_PATH)
+  return {}
 }

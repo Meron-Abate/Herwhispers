@@ -7,10 +7,14 @@ import { revalidatePath } from "next/cache"
 import { prisma } from "@/lib/prisma"
 import { ensureCategoryProduct } from "@/lib/inventory"
 import { PRODUCT_CATEGORIES } from "@/lib/productCategories"
+import { save, type FormState } from "@/lib/forms"
 
 const LIST_PATH = "/dashboard/Partners"
 
-export async function createPartner(formData: FormData) {
+export async function createPartner(
+  _prev: FormState,
+  formData: FormData
+): Promise<FormState> {
   await requireAdmin()
 
   const company_name = String(formData.get("company_name") ?? "").trim()
@@ -21,7 +25,7 @@ export async function createPartner(formData: FormData) {
   const is_active = formData.get("is_active") === "on"
 
   if (!company_name) {
-    throw new Error("Company name is required.")
+    return { error: "Company name is required." }
   }
 
   // Optional first donation: one number per category. Blank or 0 is skipped.
@@ -42,7 +46,7 @@ export async function createPartner(formData: FormData) {
     const quantity = Number(raw)
 
     if (!Number.isInteger(quantity) || quantity < 0) {
-      throw new Error("Donation quantities must be whole numbers.")
+      return { error: "Donation quantities must be whole numbers, 0 or more." }
     }
 
     if (quantity > 0) {
@@ -50,38 +54,44 @@ export async function createPartner(formData: FormData) {
     }
   }
 
-  const products = await Promise.all(
-    donations.map((donation) => ensureCategoryProduct(donation.category))
-  )
+  const failed = await save(async () => {
+    const products = await Promise.all(
+      donations.map((donation) => ensureCategoryProduct(donation.category))
+    )
 
-  await prisma.partners.create({
-    data: {
-      company_name,
-      contact_person: contact_person || null,
-      phone: phone || null,
-      email: email || null,
-      address: address || null,
-      is_active,
-      partner_contributions: {
-        create: donations.map((donation, index) => ({
-          product_id: products[index].id,
-          contribution_type: "PHYSICAL_PRODUCT" as const,
-          quantity: donation.quantity,
-          delivery_status: received
-            ? ("DELIVERED" as const)
-            : ("PENDING" as const),
-          delivered_at: received ? new Date() : null,
-        })),
+    await prisma.partners.create({
+      data: {
+        company_name,
+        contact_person: contact_person || null,
+        phone: phone || null,
+        email: email || null,
+        address: address || null,
+        is_active,
+        partner_contributions: {
+          create: donations.map((donation, index) => ({
+            product_id: products[index].id,
+            contribution_type: "PHYSICAL_PRODUCT" as const,
+            quantity: donation.quantity,
+            delivery_status: received
+              ? ("DELIVERED" as const)
+              : ("PENDING" as const),
+            delivered_at: received ? new Date() : null,
+          })),
+        },
       },
-    },
+    })
   })
+  if (failed) return failed
 
   revalidatePath(LIST_PATH)
   revalidatePath("/dashboard/Products")
   redirect(LIST_PATH)
 }
 
-export async function updatePartner(formData: FormData) {
+export async function updatePartner(
+  _prev: FormState,
+  formData: FormData
+): Promise<FormState> {
   await requireAdmin()
 
   const id = String(formData.get("id") ?? "").trim()
@@ -93,37 +103,43 @@ export async function updatePartner(formData: FormData) {
   const is_active = formData.get("is_active") === "on"
 
   if (!id) {
-    throw new Error("Partner ID is required.")
+    return { error: "Partner ID is required." }
   }
 
   if (!company_name) {
-    throw new Error("Company name is required.")
+    return { error: "Company name is required." }
   }
 
-  await prisma.partners.update({
-    where: { id },
-    data: {
-      company_name,
-      contact_person: contact_person || null,
-      phone: phone || null,
-      email: email || null,
-      address: address || null,
-      is_active,
-      updated_at: new Date(),
-    },
-  })
+  const failed = await save(() =>
+    prisma.partners.update({
+      where: { id },
+      data: {
+        company_name,
+        contact_person: contact_person || null,
+        phone: phone || null,
+        email: email || null,
+        address: address || null,
+        is_active,
+        updated_at: new Date(),
+      },
+    })
+  )
+  if (failed) return failed
 
   revalidatePath(LIST_PATH)
   redirect(LIST_PATH)
 }
 
-export async function deletePartner(formData: FormData) {
+export async function deletePartner(
+  _prev: FormState,
+  formData: FormData
+): Promise<FormState> {
   await requireAdmin()
 
   const id = String(formData.get("id") ?? "").trim()
 
   if (!id) {
-    throw new Error("Partner ID is required.")
+    return { error: "Partner ID is required." }
   }
 
   const contributions = await prisma.partner_contributions.count({
@@ -131,12 +147,15 @@ export async function deletePartner(formData: FormData) {
   })
 
   if (contributions > 0) {
-    throw new Error(
-      "Cannot delete this partner because campaign contributions are linked to it."
-    )
+    return {
+      error:
+        "Can't delete: this partner has recorded contributions. Mark it inactive instead.",
+    }
   }
 
-  await prisma.partners.delete({ where: { id } })
+  const failed = await save(() => prisma.partners.delete({ where: { id } }))
+  if (failed) return failed
 
   revalidatePath(LIST_PATH)
+  return {}
 }

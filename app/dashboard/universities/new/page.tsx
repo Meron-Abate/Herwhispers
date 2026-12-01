@@ -1,6 +1,7 @@
 import PageHeader from "@/app/dashboard/PageHeader"
 import { createUniversity } from "@/app/actions/universities"
 import SubmitButton from "@/app/dashboard/SubmitButton"
+import ActionForm from "@/app/dashboard/ActionForm"
 
 export default function NewUniversityPage() {
   return (
@@ -11,7 +12,7 @@ export default function NewUniversityPage() {
         back={{ href: "/dashboard/universities", label: "Universities" }}
       />
 
-      <form
+      <ActionForm
         action={createUniversity}
         className="card space-y-6 p-6"
       >
@@ -65,7 +66,7 @@ export default function NewUniversityPage() {
         </div>
 
         <SubmitButton className="btn btn-primary w-full">Add University</SubmitButton>
-      </form>
+      </ActionForm>
     </div>
   )
 }

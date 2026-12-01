@@ -7,6 +7,7 @@ import {
   PRODUCT_CATEGORY_LABELS,
 } from "@/lib/productCategories"
 import SubmitButton from "@/app/dashboard/SubmitButton"
+import ActionForm from "@/app/dashboard/ActionForm"
 
 type EditProductPageProps = {
   params: Promise<{
@@ -44,7 +45,7 @@ export default async function EditProductPage({
         back={{ href: "/dashboard/Products", label: "Inventory" }}
       />
 
-      <form
+      <ActionForm
         action={updateProduct}
         className="card space-y-6 p-6"
       >
@@ -141,7 +142,7 @@ export default async function EditProductPage({
         </div>
 
         <SubmitButton className="btn btn-primary w-full">Save Changes</SubmitButton>
-      </form>
+      </ActionForm>
     </div>
   )
 }

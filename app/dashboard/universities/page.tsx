@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import StatusBadge from "@/app/dashboard/StatusBadge"
 import { deleteUniversity } from "@/app/actions/universities"
 import SubmitButton from "@/app/dashboard/SubmitButton"
+import ActionForm from "@/app/dashboard/ActionForm"
 
 export default async function UniversitiesPage() {
   const universities = await prisma.universities.findMany({
@@ -82,7 +83,7 @@ export default async function UniversitiesPage() {
                       Edit
                     </Link>
 
-                    <form action={deleteUniversity}>
+                    <ActionForm action={deleteUniversity} className="flex flex-col items-end gap-1">
                       <input type="hidden" name="id" value={university.id} />
 
                       <SubmitButton
@@ -91,7 +92,7 @@ export default async function UniversitiesPage() {
                       >
                         Delete
                       </SubmitButton>
-                    </form>
+                    </ActionForm>
                   </div>
                 </td>
               </tr>

@@ -1,14 +1,13 @@
 "use client";
 
+import type { FormState } from "@/lib/forms";
+import { FormError } from "@/app/dashboard/ActionForm";
 import { useActionState } from "react";
-import {
-  createCampaign,
-  type CampaignFormState,
-} from "@/app/actions/campaigns";
+import { createCampaign } from "@/app/actions/campaigns";
 
 type Assessment = { id: string; title: string };
 
-const initialState: CampaignFormState = { ok: false };
+const initialState: FormState = {};
 
 // Reusable class strings — change once, affects everywhere
 const inputClass =
@@ -32,6 +31,7 @@ export default function CampaignForm({
       action={formAction}
       className="card space-y-5 p-6"
     >
+      <FormError message={state.error} />
       {/* Campaign Name */}
       <div>
         <label htmlFor="name" className={labelClass}>

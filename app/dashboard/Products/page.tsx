@@ -6,6 +6,7 @@ import PageHeader from "../PageHeader"
 import CategoryBadge from "../CategoryBadge"
 import StatusBadge from "../StatusBadge"
 import SubmitButton from "@/app/dashboard/SubmitButton"
+import ActionForm from "@/app/dashboard/ActionForm"
 
 const th =
   "px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
@@ -233,7 +234,7 @@ export default async function InventoryPage() {
                         Edit
                       </Link>
 
-                      <form action={deleteProduct}>
+                      <ActionForm action={deleteProduct} className="flex flex-col items-end gap-1">
                         <input type="hidden" name="id" value={product.id} />
 
                         <SubmitButton
@@ -242,7 +243,7 @@ export default async function InventoryPage() {
                         >
                           Delete
                         </SubmitButton>
-                      </form>
+                      </ActionForm>
                     </div>
                   </td>
                 </tr>

@@ -22,10 +22,11 @@ async function getHandler(): Promise<UpdateHandler> {
     "@/telegram/bot"
   )
 
-  handleUpdate = webhookCallback(
-    bot,
-    "std/http"
-  )
+  // Telegram sends this secret with every update (setWebhook secret_token);
+  // without the check anyone could post forged updates as any student.
+  handleUpdate = webhookCallback(bot, "std/http", {
+    secretToken: process.env.TELEGRAM_WEBHOOK_SECRET,
+  })
 
   return handleUpdate
 }

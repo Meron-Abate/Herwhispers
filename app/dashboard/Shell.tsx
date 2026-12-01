@@ -56,8 +56,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       />
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-[#f2f3fb] shadow-2xl transition-transform duration-500 ease-[cubic-bezier(.32,.72,0,1)] lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 lg:translate-x-0 lg:shadow-none ${
-          open ? "translate-x-0" : "-translate-x-full"
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-[#f2f3fb] transition-transform duration-500 ease-[cubic-bezier(.32,.72,0,1)] lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 lg:translate-x-0 lg:shadow-none ${
+          open ? "translate-x-0 shadow-2xl" : "-translate-x-full"
         }`}
       >
         <div className="px-6 pt-6 pb-2">

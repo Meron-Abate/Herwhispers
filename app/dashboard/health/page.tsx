@@ -91,7 +91,8 @@ export default async function HealthPage() {
                 </td>
 
                 <td className="px-6 py-4 text-sm">
-                  {question.status === "ANSWERED" ? (
+                  {question.status === "ANSWERED" ||
+                  question.status === "CLOSED" ? (
                     <span className="text-slate-600">
                       {question.doctors?.full_name ?? "—"}
                     </span>
@@ -108,6 +109,7 @@ export default async function HealthPage() {
 
                       <select
                         name="doctor_id"
+                        aria-label="Assign doctor"
                         required
                         defaultValue={question.assigned_doctor_id ?? ""}
                         className="px-2 py-1.5"
@@ -312,22 +314,26 @@ export default async function HealthPage() {
               </span>
 
               <div className="flex gap-3 text-sm">
-                <form action={setStoryStatus}>
-                  <input type="hidden" name="id" value={story.id} />
-                  <input type="hidden" name="status" value="APPROVED" />
-                  <SubmitButton className="font-medium text-green-700 hover:underline">Approve</SubmitButton>
-                </form>
+                {story.status !== "APPROVED" && (
+                  <form action={setStoryStatus}>
+                    <input type="hidden" name="id" value={story.id} />
+                    <input type="hidden" name="status" value="APPROVED" />
+                    <SubmitButton className="font-medium text-green-700 hover:underline">Approve</SubmitButton>
+                  </form>
+                )}
 
-                <form action={setStoryStatus}>
-                  <input type="hidden" name="id" value={story.id} />
-                  <input type="hidden" name="status" value="REJECTED" />
-                  <SubmitButton
-                    className="font-medium text-red-600 hover:underline"
-                    confirm="Reject this story? It won't be published."
-                  >
-                    Reject
-                  </SubmitButton>
-                </form>
+                {story.status !== "REJECTED" && (
+                  <form action={setStoryStatus}>
+                    <input type="hidden" name="id" value={story.id} />
+                    <input type="hidden" name="status" value="REJECTED" />
+                    <SubmitButton
+                      className="font-medium text-red-600 hover:underline"
+                      confirm="Reject this story? It won't be shown to anyone."
+                    >
+                      Reject
+                    </SubmitButton>
+                  </form>
+                )}
               </div>
             </div>
           </div>

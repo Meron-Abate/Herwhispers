@@ -272,7 +272,8 @@ export function VerificationScanner() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Or type/paste QR Token UUID or HW-2026-..."
+            aria-label="QR token or participant code"
+            placeholder="Or type/paste QR token or code, e.g. HW-26-0001"
             className="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-200"
           />
           <button
@@ -374,8 +375,9 @@ export function VerificationScanner() {
 
                   <div className="flex items-center gap-3">
                     <div className="flex items-center gap-1.5">
-                      <label className="text-xs font-medium text-emerald-900">Packs:</label>
+                      <label htmlFor="handover-packs" className="text-xs font-medium text-emerald-900">Packs:</label>
                       <input
+                        id="handover-packs"
                         type="number"
                         min="1"
                         max="10"

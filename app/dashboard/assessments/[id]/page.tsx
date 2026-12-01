@@ -152,7 +152,7 @@ export default async function AssessmentPage({
 
             <Link
               href={`/dashboard/assessments/${assessment.id}/questions/new`}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2"
+              className="btn btn-primary"
             >
               <span className="text-lg leading-none">
                 +
@@ -286,7 +286,7 @@ export default async function AssessmentPage({
 
             <Link
               href={`/dashboard/assessments/${assessment.id}/questions/new`}
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+              className="btn btn-secondary"
             >
               <span className="text-base">
                 +
@@ -318,7 +318,7 @@ export default async function AssessmentPage({
 
               <Link
                 href={`/dashboard/assessments/${assessment.id}/questions/new`}
-                className="mt-5 inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
+                className="btn btn-primary mt-5"
               >
                 + Add First Question
               </Link>
@@ -389,7 +389,7 @@ export default async function AssessmentPage({
                     <div className="flex shrink-0 items-start gap-2">
                       <Link
                         href={`/dashboard/assessments/${assessment.id}/questions/${question.id}/edit`}
-                        className="inline-flex shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+                        className="btn btn-secondary shrink-0"
                       >
                         Edit
                       </Link>
@@ -509,7 +509,7 @@ export default async function AssessmentPage({
 
             <Link
               href={`/dashboard/assessments/${assessment.id}/rules/new`}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 hover:shadow-md"
+              className="btn btn-primary"
             >
               <span className="text-base">
                 +
@@ -541,7 +541,7 @@ export default async function AssessmentPage({
 
               <Link
                 href={`/dashboard/assessments/${assessment.id}/rules/new`}
-                className="mt-5 inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
+                className="btn btn-primary mt-5"
               >
                 + Add First Rule
               </Link>

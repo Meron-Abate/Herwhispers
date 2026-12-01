@@ -70,7 +70,7 @@ export default async function QuestionDetailPage({
 
           <Link
             href={`/dashboard/assessments/${id}/questions/${question.id}/edit`}
-            className="rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
+            className="btn btn-primary"
           >
             Edit Question
           </Link>
@@ -148,7 +148,7 @@ export default async function QuestionDetailPage({
 
             <Link
               href={`/dashboard/assessments/${id}/questions/${question.id}/options/new`}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-violet-50/40"
+              className="btn btn-secondary"
             >
               Add Option
             </Link>

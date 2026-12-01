@@ -277,14 +277,14 @@ export default async function NewQuestionPage({
             <div className="flex flex-col-reverse gap-3 border-t border-slate-200 bg-slate-50 p-6 sm:flex-row sm:justify-end">
               <Link
                 href={`/dashboard/assessments/${assessment.id}`}
-                className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                className="btn btn-secondary"
               >
                 Cancel
               </Link>
 
               <button
                 type="submit"
-                className="inline-flex items-center justify-center rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
+                className="btn btn-primary"
               >
                 Create Question
               </button>

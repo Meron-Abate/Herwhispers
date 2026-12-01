@@ -258,7 +258,7 @@ export default async function DashboardPage() {
 
               <Link
                 href="/dashboard/campaigns"
-                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-violet-500 px-5 py-3 text-sm font-semibold text-white hover:bg-violet-600"
+                className="btn btn-primary mt-6"
               >
                 View Campaign Details
                 <span aria-hidden="true">›</span>
@@ -274,7 +274,7 @@ export default async function DashboardPage() {
               </p>
               <Link
                 href="/dashboard/campaigns/new"
-                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-violet-500 px-5 py-3 text-sm font-semibold text-white hover:bg-violet-600"
+                className="btn btn-primary mt-4"
               >
                 Create Campaign
                 <span aria-hidden="true">›</span>

@@ -85,7 +85,7 @@ export default async function AllocationsPage() {
 
             <Link
               href="/dashboard/equal-allocations"
-              className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700"
+              className="btn btn-primary"
             >
               <span aria-hidden="true">+</span>
               New allocation
@@ -398,7 +398,7 @@ export default async function AllocationsPage() {
                           <div className="flex items-center gap-2">
                             <Link
                               href={`/dashboard/allocations/${allocation.id}`}
-                              className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
+                              className="btn btn-secondary btn-sm"
                             >
                               View
                             </Link>
@@ -413,7 +413,7 @@ export default async function AllocationsPage() {
                               >
                                 <button
                                   type="submit"
-                                  className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-700"
+                                  className="btn btn-primary btn-sm"
                                 >
                                   Approve
                                 </button>

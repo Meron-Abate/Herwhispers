@@ -65,7 +65,7 @@ export default async function EqualAllocationPage({
       <div className="mb-8">
         <Link
           href="/dashboard/allocations"
-          className="rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700"
+          className="btn btn-primary"
         >
           ← Back to Allocations
         </Link>
@@ -197,7 +197,7 @@ export default async function EqualAllocationPage({
             >
               <button
                 type="submit"
-                className="w-full rounded-xl bg-violet-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700"
+                className="btn btn-primary w-full"
               >
                 Allocate Equally Among{" "}
                 {preview.eligibleParticipantCount} Participants

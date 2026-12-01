@@ -107,7 +107,7 @@ export default function AssignStockForm({
         <button
           type="submit"
           disabled={pending}
-          className="rounded-xl bg-violet-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 disabled:opacity-50"
+          className="btn btn-primary"
         >
           {pending ? "Assigning..." : "Assign"}
         </button>

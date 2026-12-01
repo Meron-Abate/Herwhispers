@@ -127,7 +127,7 @@ export default async function HealthPage() {
 
                       <button
                         type="submit"
-                        className="rounded-xl bg-violet-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700"
+                        className="btn btn-primary btn-sm"
                       >
                         {question.assigned_doctor_id ? "Reassign" : "Assign"}
                       </button>
@@ -204,7 +204,7 @@ export default async function HealthPage() {
 
         <button
           type="submit"
-          className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700"
+          className="btn btn-primary"
         >
           + Add doctor
         </button>

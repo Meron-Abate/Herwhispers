@@ -177,7 +177,7 @@ function OptionRow({ option }: { option: OptionData }) {
               type="button"
               onClick={save}
               disabled={busy || !changed || !row.label.trim() || !row.label_am.trim()}
-              className="rounded-xl bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-40"
+              className="btn btn-primary btn-sm"
             >
               Save
             </button>
@@ -186,7 +186,7 @@ function OptionRow({ option }: { option: OptionData }) {
               type="button"
               onClick={remove}
               disabled={busy}
-              className="rounded-xl border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 disabled:opacity-40"
+              className="btn btn-danger btn-sm"
             >
               Delete
             </button>
@@ -332,7 +332,7 @@ function NewOptionRow({
             type="button"
             onClick={add}
             disabled={busy || !label.trim() || !labelAm.trim()}
-            className="rounded-xl bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-40"
+            className="btn btn-primary btn-sm"
           >
             + Add Option
           </button>

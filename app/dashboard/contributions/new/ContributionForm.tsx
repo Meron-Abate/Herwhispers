@@ -204,14 +204,14 @@ export default function ContributionForm({
       <div className="flex items-center justify-end gap-3 pt-2">
         <Link
           href="/dashboard/contributions"
-          className="rounded-xl px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100"
+          className="btn btn-ghost"
         >
           Cancel
         </Link>
         <button
           type="submit"
           disabled={isPending}
-          className="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 disabled:opacity-50"
+          className="btn btn-primary"
         >
           {isPending ? "Saving…" : "Add Contribution"}
         </button>

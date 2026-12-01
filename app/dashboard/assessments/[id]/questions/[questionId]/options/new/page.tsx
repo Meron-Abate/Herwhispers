@@ -269,14 +269,14 @@ export default async function NewOptionPage({
 
               <Link
                 href={`/dashboard/assessments/${id}`}
-                className="inline-flex justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 shadow-sm hover:bg-slate-50"
+                className="btn btn-secondary"
               >
                 Cancel
               </Link>
 
               <button
                 type="submit"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 hover:shadow-md"
+                className="btn btn-primary"
               >
                 <span>+</span>
                 Create Answer Option

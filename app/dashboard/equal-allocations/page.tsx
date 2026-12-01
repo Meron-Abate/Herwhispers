@@ -164,7 +164,7 @@ export default async function EqualAllocationIndexPage() {
                           {canAllocate ? (
                             <Link
                               href={`/dashboard/equal-allocations/${campaignProduct.campaign_id}/${campaignProduct.product_id}`}
-                              className="inline-flex rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-slate-700"
+                              className="btn btn-primary btn-sm"
                             >
                               Allocate
                             </Link>

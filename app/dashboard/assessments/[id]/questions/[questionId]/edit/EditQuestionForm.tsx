@@ -196,7 +196,7 @@ export default function EditQuestionForm({
         <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-6">
           <Link
             href={`/dashboard/assessments/${assessmentId}/questions/${question.id}`}
-            className="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-violet-50/40"
+            className="btn btn-secondary"
           >
             Cancel
           </Link>
@@ -204,7 +204,7 @@ export default function EditQuestionForm({
           <button
             type="submit"
             disabled={saving}
-            className="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn btn-primary"
           >
             {saving ? "Saving..." : "Save Changes"}
           </button>

@@ -40,7 +40,7 @@ created_at: "desc",
 
         <Link
           href="/dashboard/campaigns/new"
-          className="w-fit rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700"
+          className="btn btn-primary w-fit"
         >
           + New Campaign
         </Link>
@@ -109,7 +109,7 @@ created_at: "desc",
                       <input type="hidden" name="campaignId" value={campaign.id} />
                       <button
                         type="submit"
-                        className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                        className="btn btn-secondary"
                       >
                         Complete
                       </button>
@@ -130,7 +130,7 @@ created_at: "desc",
                   </p>
                   <Link
                     href="/dashboard/campaigns/new"
-                    className="mt-4 inline-block rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700"
+                    className="btn btn-primary mt-4"
                   >
                     Create Campaign
                   </Link>

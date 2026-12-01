@@ -77,6 +77,28 @@ body {
   }
 }
 
+/* Buttons: `btn` + one variant, optional `btn-sm`. */
+@layer components {
+  .btn {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-50;
+  }
+  .btn-sm {
+    @apply min-h-8 rounded-lg px-3 py-1.5 text-xs;
+  }
+  .btn-primary {
+    @apply bg-violet-600 text-white shadow-sm shadow-violet-600/20 hover:bg-violet-700;
+  }
+  .btn-secondary {
+    @apply border border-slate-200 bg-white text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50;
+  }
+  .btn-danger {
+    @apply border border-rose-200 bg-white text-rose-600 hover:bg-rose-50;
+  }
+  .btn-ghost {
+    @apply text-slate-600 hover:bg-slate-100;
+  }
+}
+
 /* Interaction details, app-wide. Kept in base so utilities still win. */
 @layer base {
   html {
@@ -103,7 +125,7 @@ body {
       box-shadow 0.2s, scale 0.2s cubic-bezier(0.32, 0.72, 0, 1);
   }
   button:not(:disabled):active,
-  a[class*="bg-"]:active {
+  a.btn:active {
     scale: 0.97;
   }
   button:disabled {

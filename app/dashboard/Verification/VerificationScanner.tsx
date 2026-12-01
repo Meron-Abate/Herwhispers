@@ -199,7 +199,7 @@ export function VerificationScanner() {
               <button
                 type="button"
                 onClick={startCamera}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 transition"
+                className="btn btn-primary"
               >
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
@@ -211,7 +211,7 @@ export function VerificationScanner() {
               <button
                 type="button"
                 onClick={stopCamera}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-red-700 transition"
+                className="btn btn-danger"
               >
                 Stop Camera
               </button>
@@ -277,7 +277,7 @@ export function VerificationScanner() {
           <button
             type="submit"
             disabled={isPending}
-            className="rounded-xl bg-rose-600 px-6 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-rose-700 disabled:opacity-50 transition"
+            className="btn btn-primary"
           >
             {isPending ? "Checking..." : "Verify Code"}
           </button>
@@ -402,7 +402,7 @@ export function VerificationScanner() {
                     <button
                       onClick={handleHandover}
                       disabled={isPending}
-                      className="rounded-lg bg-emerald-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-50 transition"
+                      className="btn btn-primary"
                     >
                       {isPending ? "Confirming..." : "Confirm Handover"}
                     </button>

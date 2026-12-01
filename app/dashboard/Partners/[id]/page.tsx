@@ -80,14 +80,14 @@ export default async function PartnerDetailPage({
         <div className="flex gap-3">
           <Link
             href={`/dashboard/contributions/new?partner=${partner.id}`}
-            className="rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700"
+            className="btn btn-primary"
           >
             + Record donation
           </Link>
 
           <Link
             href={`/dashboard/Partners/${partner.id}/edit`}
-            className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+            className="btn btn-secondary"
           >
             Edit Partner
           </Link>

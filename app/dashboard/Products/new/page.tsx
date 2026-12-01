@@ -43,7 +43,7 @@ export default function NewProductPage() {
             type="text"
             required
             placeholder="e.g. Disposable Pads"
-            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
+            className="w-full"
           />
         </div>
 
@@ -63,7 +63,7 @@ export default function NewProductPage() {
             name="description"
             rows={3}
             placeholder="Describe this product..."
-            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
+            className="w-full"
           />
         </div>
 
@@ -79,7 +79,7 @@ export default function NewProductPage() {
             id="category"
             name="category"
             defaultValue="DISPOSABLE_PAD"
-            className="w-full rounded-lg border bg-white px-4 py-3 text-sm text-slate-900"
+            className="w-full"
           >
             {PRODUCT_CATEGORIES.map((category) => (
               <option key={category} value={category}>
@@ -102,7 +102,7 @@ export default function NewProductPage() {
             name="unit"
             type="text"
             defaultValue="piece"
-            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
+            className="w-full"
           />
         </div>
 
@@ -112,7 +112,6 @@ export default function NewProductPage() {
             name="is_active"
             type="checkbox"
             defaultChecked
-            className="h-4 w-4"
           />
 
           <label htmlFor="is_active" className="text-sm text-slate-700">

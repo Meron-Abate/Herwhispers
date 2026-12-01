@@ -12,7 +12,7 @@ const initialState: CampaignFormState = { ok: false };
 
 // Reusable class strings — change once, affects everywhere
 const inputClass =
-  "w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10";
+  "w-full";
 
 const labelClass = "mb-1.5 block text-sm font-medium text-slate-700";
 const errorClass = "mt-1.5 text-sm text-red-600";

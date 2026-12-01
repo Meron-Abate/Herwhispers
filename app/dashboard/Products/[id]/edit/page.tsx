@@ -70,7 +70,7 @@ export default async function EditProductPage({
             type="text"
             required
             defaultValue={product.name}
-            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
+            className="w-full"
           />
         </div>
 
@@ -90,7 +90,7 @@ export default async function EditProductPage({
             name="description"
             rows={3}
             defaultValue={product.description ?? ""}
-            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
+            className="w-full"
           />
         </div>
 
@@ -106,7 +106,7 @@ export default async function EditProductPage({
             id="category"
             name="category"
             defaultValue={product.category}
-            className="w-full rounded-lg border bg-white px-4 py-3 text-sm text-slate-900"
+            className="w-full"
           >
             {PRODUCT_CATEGORIES.map((category) => (
               <option key={category} value={category}>
@@ -129,7 +129,7 @@ export default async function EditProductPage({
             name="unit"
             type="text"
             defaultValue={product.unit}
-            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
+            className="w-full"
           />
         </div>
 
@@ -139,7 +139,6 @@ export default async function EditProductPage({
             name="is_active"
             type="checkbox"
             defaultChecked={product.is_active}
-            className="h-4 w-4"
           />
 
           <label htmlFor="is_active" className="text-sm text-slate-700">

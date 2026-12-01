@@ -66,7 +66,7 @@ export default async function EditUniversityPage({
             type="text"
             required
             defaultValue={university.name}
-            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
+            className="w-full"
           />
         </div>
 
@@ -84,7 +84,7 @@ export default async function EditUniversityPage({
             type="text"
             required
             defaultValue={university.code}
-            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
+            className="w-full"
           />
         </div>
 
@@ -94,7 +94,6 @@ export default async function EditUniversityPage({
             name="is_active"
             type="checkbox"
             defaultChecked={university.is_active}
-            className="h-4 w-4"
           />
 
           <label htmlFor="is_active" className="text-sm text-slate-700">

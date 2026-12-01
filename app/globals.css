@@ -33,25 +33,48 @@ body {
     Roboto, Arial, sans-serif;
 }
 
-/* One focus style for every form control in the dashboard. */
-input:focus,
-select:focus,
-textarea:focus {
-  outline: none;
-  border-color: var(--color-violet-500);
-  box-shadow: 0 0 0 3px rgb(139 92 246 / 0.2);
-}
-
-input,
-select,
-textarea {
-  background-color: #fff;
-  color: var(--color-slate-900);
-}
-
-input::placeholder,
-textarea::placeholder {
-  color: var(--color-slate-400);
+/* One look for every form control; pages only set width and spacing. */
+@layer base {
+  input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"]),
+  select,
+  textarea {
+    border: 1px solid var(--color-slate-200);
+    border-radius: 0.75rem;
+    background-color: #fff;
+    color: var(--color-slate-900);
+    padding: 0.625rem 0.875rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  :is(input, select, textarea):hover:not(:focus, :disabled) {
+    border-color: var(--color-slate-300);
+  }
+  :is(input, select, textarea):focus {
+    outline: none;
+    border-color: var(--color-violet-500);
+    box-shadow: 0 0 0 4px rgb(139 92 246 / 0.15);
+  }
+  :is(input, select, textarea):disabled {
+    background-color: var(--color-slate-50);
+    color: var(--color-slate-500);
+  }
+  ::placeholder {
+    color: var(--color-slate-400);
+  }
+  select {
+    appearance: none;
+    padding-right: 2.25rem;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2394a3b8'%3E%3Cpath d='M5.2 7.2a.75.75 0 0 1 1.06 0L10 10.94l3.74-3.74a.75.75 0 1 1 1.06 1.06l-4.27 4.27a.75.75 0 0 1-1.06 0L5.2 8.26a.75.75 0 0 1 0-1.06z'/%3E%3C/svg%3E") no-repeat right 0.75rem center / 1rem;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    accent-color: var(--color-violet-600);
+  }
 }
 
 /* Interaction details, app-wide. Kept in base so utilities still win. */

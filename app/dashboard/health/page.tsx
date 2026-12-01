@@ -110,7 +110,7 @@ export default async function HealthPage() {
                         name="doctor_id"
                         required
                         defaultValue={question.assigned_doctor_id ?? ""}
-                        className="rounded-lg border px-2 py-1.5 text-sm"
+                        className="px-2 py-1.5"
                       >
                         <option value="" disabled>
                           Select doctor
@@ -172,7 +172,7 @@ export default async function HealthPage() {
           <input
             name="full_name"
             required
-            className="rounded-lg border px-3 py-2 text-sm"
+            className="px-3 py-2"
           />
         </label>
 
@@ -182,7 +182,7 @@ export default async function HealthPage() {
             name="telegram_id"
             inputMode="numeric"
             placeholder="e.g. 123456789"
-            className="rounded-lg border px-3 py-2 text-sm"
+            className="px-3 py-2"
           />
         </label>
 
@@ -191,7 +191,7 @@ export default async function HealthPage() {
           <select
             name="category_id"
             defaultValue=""
-            className="rounded-lg border px-3 py-2 text-sm"
+            className="px-3 py-2"
           >
             <option value="">Any</option>
             {categories.map((category) => (

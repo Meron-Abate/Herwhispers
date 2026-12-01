@@ -177,7 +177,7 @@ export default async function NewQuestionPage({
                   rows={3}
                   required
                   placeholder="Example: What is your current level of study?"
-                  className="mt-3 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-400 focus:ring-2 focus:ring-slate-100"
+                  className="mt-3 w-full"
                 />
               </div>
 
@@ -201,7 +201,7 @@ export default async function NewQuestionPage({
                   rows={3}
                   required
                   placeholder="ምሳሌ፡ አሁን በምን የትምህርት ደረጃ ላይ ይገኛሉ?"
-                  className="mt-3 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-400 focus:ring-2 focus:ring-slate-100"
+                  className="mt-3 w-full"
                 />
               </div>
 
@@ -222,7 +222,7 @@ export default async function NewQuestionPage({
                   id="type"
                   name="type"
                   defaultValue="SINGLE_CHOICE"
-                  className="mt-3 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-900 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-100"
+                  className="mt-3 w-full"
                 >
                   <option value="SINGLE_CHOICE">
                     Single Choice
@@ -245,7 +245,7 @@ export default async function NewQuestionPage({
                     type="checkbox"
                     name="isRequired"
                     defaultChecked
-                    className="mt-1 h-4 w-4 rounded border-slate-300"
+                    className="mt-0.5"
                   />
 
                   <span>

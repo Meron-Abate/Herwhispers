@@ -39,7 +39,7 @@ export default function NewUniversityPage() {
             type="text"
             required
             placeholder="e.g. Addis Ababa University"
-            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
+            className="w-full"
           />
         </div>
 
@@ -57,7 +57,7 @@ export default function NewUniversityPage() {
             type="text"
             required
             placeholder="e.g. AAU"
-            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
+            className="w-full"
           />
         </div>
 
@@ -67,7 +67,6 @@ export default function NewUniversityPage() {
             name="is_active"
             type="checkbox"
             defaultChecked
-            className="h-4 w-4"
           />
 
           <label htmlFor="is_active" className="text-sm text-slate-700">

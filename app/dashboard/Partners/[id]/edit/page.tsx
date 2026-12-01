@@ -66,7 +66,7 @@ export default async function EditPartnerPage({
             type="text"
             required
             defaultValue={partner.company_name}
-            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
+            className="w-full"
           />
         </div>
 
@@ -86,7 +86,7 @@ export default async function EditPartnerPage({
             name="contact_person"
             type="text"
             defaultValue={partner.contact_person ?? ""}
-            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
+            className="w-full"
           />
         </div>
 
@@ -107,7 +107,7 @@ export default async function EditPartnerPage({
               name="phone"
               type="tel"
               defaultValue={partner.phone ?? ""}
-              className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
+              className="w-full"
             />
           </div>
 
@@ -127,7 +127,7 @@ export default async function EditPartnerPage({
               name="email"
               type="email"
               defaultValue={partner.email ?? ""}
-              className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
+              className="w-full"
             />
           </div>
         </div>
@@ -148,7 +148,7 @@ export default async function EditPartnerPage({
             name="address"
             rows={3}
             defaultValue={partner.address ?? ""}
-            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
+            className="w-full"
           />
         </div>
 
@@ -158,7 +158,6 @@ export default async function EditPartnerPage({
             name="is_active"
             type="checkbox"
             defaultChecked={partner.is_active}
-            className="h-4 w-4"
           />
 
           <label htmlFor="is_active" className="text-sm text-slate-700">

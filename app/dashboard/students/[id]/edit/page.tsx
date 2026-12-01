@@ -78,7 +78,7 @@ export default async function EditStudentPage({
             name="telegram_username"
             type="text"
             defaultValue={student.telegram_username ?? ""}
-            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
+            className="w-full"
           />
         </div>
 
@@ -99,7 +99,7 @@ export default async function EditStudentPage({
               name="first_name"
               type="text"
               defaultValue={student.first_name ?? ""}
-              className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
+              className="w-full"
             />
           </div>
 
@@ -119,7 +119,7 @@ export default async function EditStudentPage({
               name="last_name"
               type="text"
               defaultValue={student.last_name ?? ""}
-              className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
+              className="w-full"
             />
           </div>
         </div>
@@ -140,7 +140,7 @@ export default async function EditStudentPage({
             name="phone"
             type="tel"
             defaultValue={student.phone ?? ""}
-            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
+            className="w-full"
           />
         </div>
 
@@ -159,7 +159,7 @@ export default async function EditStudentPage({
             id="university_id"
             name="university_id"
             defaultValue={student.university_id ?? ""}
-            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
+            className="w-full"
           >
             <option value="">Not assigned</option>
 

@@ -43,7 +43,7 @@ export default function NewPartnerPage() {
             type="text"
             required
             placeholder="e.g. Acme Trading"
-            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
+            className="w-full"
           />
         </div>
 
@@ -62,7 +62,7 @@ export default function NewPartnerPage() {
             id="contact_person"
             name="contact_person"
             type="text"
-            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
+            className="w-full"
           />
         </div>
 
@@ -82,7 +82,7 @@ export default function NewPartnerPage() {
               id="phone"
               name="phone"
               type="tel"
-              className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
+              className="w-full"
             />
           </div>
 
@@ -101,7 +101,7 @@ export default function NewPartnerPage() {
               id="email"
               name="email"
               type="email"
-              className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
+              className="w-full"
             />
           </div>
         </div>
@@ -121,7 +121,7 @@ export default function NewPartnerPage() {
             id="address"
             name="address"
             rows={3}
-            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
+            className="w-full"
           />
         </div>
 
@@ -148,7 +148,7 @@ export default function NewPartnerPage() {
                   min={0}
                   step={1}
                   placeholder="0"
-                  className="w-full rounded-lg border bg-white px-4 py-2.5 text-sm text-slate-900"
+                  className="w-full"
                 />
               </label>
             ))}
@@ -159,7 +159,6 @@ export default function NewPartnerPage() {
               name="received"
               type="checkbox"
               defaultChecked
-              className="h-4 w-4"
             />
             Already received. Add to stock now
           </label>
@@ -171,7 +170,6 @@ export default function NewPartnerPage() {
             name="is_active"
             type="checkbox"
             defaultChecked
-            className="h-4 w-4"
           />
 
           <label htmlFor="is_active" className="text-sm text-slate-700">

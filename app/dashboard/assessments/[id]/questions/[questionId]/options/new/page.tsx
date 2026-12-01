@@ -159,7 +159,7 @@ export default async function NewOptionPage({
                   type="text"
                   required
                   placeholder="Example: Undergraduate"
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm shadow-sm outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-slate-400 focus:ring-4 focus:ring-slate-100"
+                  className="w-full"
                 />
 
                 <p className="mt-2 text-xs text-slate-400">
@@ -186,7 +186,7 @@ export default async function NewOptionPage({
                   type="text"
                   required
                   placeholder="ምሳሌ፡ የመጀመሪያ ዲግሪ ተማሪ"
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm shadow-sm outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-slate-400 focus:ring-4 focus:ring-slate-100"
+                  className="w-full"
                 />
 
                 <p className="mt-2 text-xs text-slate-400">
@@ -216,7 +216,7 @@ export default async function NewOptionPage({
                     type="number"
                     required
                     defaultValue="0"
-                    className="w-full rounded-xl border border-slate-200 px-4 py-3 pr-16 text-sm shadow-sm outline-none transition hover:border-slate-300 focus:border-slate-400 focus:ring-4 focus:ring-slate-100"
+                    className="w-full pr-16"
                   />
 
                   <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">
@@ -242,7 +242,7 @@ export default async function NewOptionPage({
                     id="is_disqualifier"
                     name="is_disqualifier"
                     type="checkbox"
-                    className="mt-1 h-4 w-4 rounded border-slate-300 text-red-600 focus:ring-red-500"
+                    className="mt-0.5"
                   />
 
                   <span>

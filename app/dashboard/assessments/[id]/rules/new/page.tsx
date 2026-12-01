@@ -129,7 +129,7 @@ export default async function NewRulePage({
                   type="text"
                   required
                   placeholder="Example: Eligible"
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm shadow-sm outline-none placeholder:text-slate-400 focus:border-slate-400 focus:ring-4 focus:ring-slate-100"
+                  className="w-full"
                 />
 
               </div>
@@ -159,7 +159,7 @@ export default async function NewRulePage({
                       name="minimum_score"
                       type="number"
                       placeholder="0"
-                      className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm shadow-sm outline-none focus:border-slate-400 focus:ring-4 focus:ring-slate-100"
+                      className="w-full"
                     />
 
                   </div>
@@ -179,7 +179,7 @@ export default async function NewRulePage({
                       name="maximum_score"
                       type="number"
                       placeholder="100"
-                      className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm shadow-sm outline-none focus:border-slate-400 focus:ring-4 focus:ring-slate-100"
+                      className="w-full"
                     />
 
                   </div>
@@ -206,7 +206,7 @@ export default async function NewRulePage({
                   name="result"
                   required
                   defaultValue="ELIGIBLE"
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm outline-none focus:border-slate-400 focus:ring-4 focus:ring-slate-100"
+                  className="w-full"
                 >
                   <option value="ELIGIBLE">
                     Eligible
@@ -240,7 +240,7 @@ export default async function NewRulePage({
                   name="reason"
                   rows={4}
                   placeholder="Explain why this score range produces this result..."
-                  className="w-full resize-none rounded-xl border border-slate-200 px-4 py-3 text-sm shadow-sm outline-none placeholder:text-slate-400 focus:border-slate-400 focus:ring-4 focus:ring-slate-100"
+                  className="w-full resize-none"
                 />
 
               </div>
@@ -264,7 +264,7 @@ export default async function NewRulePage({
                   min="1"
                   required
                   defaultValue={nextPriority}
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm shadow-sm outline-none focus:border-slate-400 focus:ring-4 focus:ring-slate-100"
+                  className="w-full"
                 />
 
                 <p className="mt-2 text-xs text-slate-400">

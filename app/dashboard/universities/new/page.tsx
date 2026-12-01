@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { createUniversity } from "@/app/actions/universities"
+import SubmitButton from "@/app/dashboard/SubmitButton"
 
 export default function NewUniversityPage() {
   return (
@@ -74,12 +75,7 @@ export default function NewUniversityPage() {
           </label>
         </div>
 
-        <button
-          type="submit"
-          className="btn btn-primary w-full"
-        >
-          Add University
-        </button>
+        <SubmitButton className="btn btn-primary w-full">Add University</SubmitButton>
       </form>
     </div>
   )

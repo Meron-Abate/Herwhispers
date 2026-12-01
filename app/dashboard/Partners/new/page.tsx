@@ -4,6 +4,7 @@ import {
   PRODUCT_CATEGORIES,
   PRODUCT_CATEGORY_LABELS,
 } from "@/lib/productCategories"
+import SubmitButton from "@/app/dashboard/SubmitButton"
 
 export default function NewPartnerPage() {
   return (
@@ -177,12 +178,7 @@ export default function NewPartnerPage() {
           </label>
         </div>
 
-        <button
-          type="submit"
-          className="btn btn-primary w-full"
-        >
-          Add Partner
-        </button>
+        <SubmitButton className="btn btn-primary w-full">Add Partner</SubmitButton>
       </form>
     </div>
   )

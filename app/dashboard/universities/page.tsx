@@ -2,6 +2,7 @@ import Link from "next/link"
 import { prisma } from "@/lib/prisma"
 import StatusBadge from "@/app/dashboard/StatusBadge"
 import { deleteUniversity } from "@/app/actions/universities"
+import SubmitButton from "@/app/dashboard/SubmitButton"
 
 export default async function UniversitiesPage() {
   const universities = await prisma.universities.findMany({
@@ -96,12 +97,12 @@ export default async function UniversitiesPage() {
                     <form action={deleteUniversity}>
                       <input type="hidden" name="id" value={university.id} />
 
-                      <button
-                        type="submit"
+                      <SubmitButton
                         className="font-medium text-red-600 hover:underline"
+                        confirm={`Delete ${university.name}? This can't be undone.`}
                       >
                         Delete
-                      </button>
+                      </SubmitButton>
                     </form>
                   </div>
                 </td>

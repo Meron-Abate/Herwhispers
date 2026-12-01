@@ -4,6 +4,7 @@ import { markContributionDelivered } from "@/app/actions/contributions";
 import CategoryBadge from "@/app/dashboard/CategoryBadge";
 import PageHeader from "@/app/dashboard/PageHeader";
 import StatusBadge from "@/app/dashboard/StatusBadge";
+import SubmitButton from "@/app/dashboard/SubmitButton";
 
 const th =
   "px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500";
@@ -79,12 +80,7 @@ export default async function ContributionsPage() {
                     c.delivery_status === "PARTIALLY_DELIVERED") && (
                     <form action={markContributionDelivered}>
                       <input type="hidden" name="id" value={c.id} />
-                      <button
-                        type="submit"
-                        className="font-medium text-violet-700 hover:underline"
-                      >
-                        Mark delivered
-                      </button>
+                      <SubmitButton className="font-medium text-violet-700 hover:underline">Mark delivered</SubmitButton>
                     </form>
                   )}
                 </td>

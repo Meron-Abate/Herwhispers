@@ -6,6 +6,7 @@ import {
   PRODUCT_CATEGORIES,
   PRODUCT_CATEGORY_LABELS,
 } from "@/lib/productCategories"
+import SubmitButton from "@/app/dashboard/SubmitButton"
 
 type EditProductPageProps = {
   params: Promise<{
@@ -146,12 +147,7 @@ export default async function EditProductPage({
           </label>
         </div>
 
-        <button
-          type="submit"
-          className="btn btn-primary w-full"
-        >
-          Save Changes
-        </button>
+        <SubmitButton className="btn btn-primary w-full">Save Changes</SubmitButton>
       </form>
     </div>
   )

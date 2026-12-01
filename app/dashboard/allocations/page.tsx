@@ -6,6 +6,7 @@ import CategoryBadge from "@/app/dashboard/CategoryBadge"
 import { getInventory } from "@/lib/inventory"
 import AssignStockForm from "@/app/dashboard/Products/AssignStockForm"
 import AssignmentRow from "@/app/dashboard/Products/AssignmentRow"
+import SubmitButton from "@/app/dashboard/SubmitButton"
 
 export const dynamic = "force-dynamic"
 
@@ -400,12 +401,12 @@ export default async function AllocationsPage() {
                                   allocation.id
                                 )}
                               >
-                                <button
-                                  type="submit"
+                                <SubmitButton
                                   className="btn btn-primary btn-sm"
+                                  confirm={`Approve ${allocation.campaign_products.products.name} for ${allocation.participants.students.first_name} ${allocation.participants.students.last_name}? This can't be undone.`}
                                 >
                                   Approve
-                                </button>
+                                </SubmitButton>
                               </form>
                             )}
                           </div>

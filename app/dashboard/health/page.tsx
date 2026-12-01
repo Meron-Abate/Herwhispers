@@ -7,6 +7,7 @@ import {
   setStoryStatus,
   toggleDoctor,
 } from "@/app/actions/health"
+import SubmitButton from "@/app/dashboard/SubmitButton"
 
 export const dynamic = "force-dynamic"
 
@@ -124,12 +125,9 @@ export default async function HealthPage() {
                         ))}
                       </select>
 
-                      <button
-                        type="submit"
-                        className="btn btn-primary btn-sm"
-                      >
+                      <SubmitButton className="btn btn-primary btn-sm">
                         {question.assigned_doctor_id ? "Reassign" : "Assign"}
-                      </button>
+                      </SubmitButton>
                     </form>
                   )}
                 </td>
@@ -201,12 +199,7 @@ export default async function HealthPage() {
           </select>
         </label>
 
-        <button
-          type="submit"
-          className="btn btn-primary"
-        >
-          + Add doctor
-        </button>
+        <SubmitButton>+ Add doctor</SubmitButton>
       </form>
 
       <p className="mb-3 text-xs text-slate-500">
@@ -257,12 +250,16 @@ export default async function HealthPage() {
                 <td className="px-6 py-4 text-right text-sm">
                   <form action={toggleDoctor}>
                     <input type="hidden" name="id" value={doctor.id} />
-                    <button
-                      type="submit"
+                    <SubmitButton
                       className="font-medium text-slate-900 hover:underline"
+                      confirm={
+                        doctor.is_active
+                          ? `Deactivate ${doctor.full_name}? They will stop receiving new questions.`
+                          : undefined
+                      }
                     >
                       {doctor.is_active ? "Deactivate" : "Activate"}
-                    </button>
+                    </SubmitButton>
                   </form>
                 </td>
               </tr>
@@ -318,23 +315,18 @@ export default async function HealthPage() {
                 <form action={setStoryStatus}>
                   <input type="hidden" name="id" value={story.id} />
                   <input type="hidden" name="status" value="APPROVED" />
-                  <button
-                    type="submit"
-                    className="font-medium text-green-700 hover:underline"
-                  >
-                    Approve
-                  </button>
+                  <SubmitButton className="font-medium text-green-700 hover:underline">Approve</SubmitButton>
                 </form>
 
                 <form action={setStoryStatus}>
                   <input type="hidden" name="id" value={story.id} />
                   <input type="hidden" name="status" value="REJECTED" />
-                  <button
-                    type="submit"
+                  <SubmitButton
                     className="font-medium text-red-600 hover:underline"
+                    confirm="Reject this story? It won't be published."
                   >
                     Reject
-                  </button>
+                  </SubmitButton>
                 </form>
               </div>
             </div>

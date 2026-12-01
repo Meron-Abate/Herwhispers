@@ -4,6 +4,7 @@ import {
   PRODUCT_CATEGORIES,
   PRODUCT_CATEGORY_LABELS,
 } from "@/lib/productCategories"
+import SubmitButton from "@/app/dashboard/SubmitButton"
 
 export default function NewProductPage() {
   return (
@@ -119,12 +120,7 @@ export default function NewProductPage() {
           </label>
         </div>
 
-        <button
-          type="submit"
-          className="btn btn-primary w-full"
-        >
-          Add Product
-        </button>
+        <SubmitButton className="btn btn-primary w-full">Add Product</SubmitButton>
       </form>
     </div>
   )

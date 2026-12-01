@@ -2,6 +2,7 @@ import Link from "next/link"
 import { prisma } from "@/lib/prisma"
 import StatusBadge from "@/app/dashboard/StatusBadge"
 import { completeCampaign } from "@/app/actions/campaigns"
+import SubmitButton from "@/app/dashboard/SubmitButton"
 
 function formatDate(date: Date | null) {
 return date ? date.toLocaleString() : "Not scheduled"
@@ -91,12 +92,12 @@ created_at: "desc",
                   {campaign.status === "ACTIVE" ? (
                     <form action={completeCampaign}>
                       <input type="hidden" name="campaignId" value={campaign.id} />
-                      <button
-                        type="submit"
+                      <SubmitButton
                         className="btn btn-secondary"
+                        confirm={`Mark ${campaign.name} as completed? It can't be reopened.`}
                       >
                         Complete
-                      </button>
+                      </SubmitButton>
                     </form>
                   ) : (
                     <span className="text-sm text-slate-400">—</span>

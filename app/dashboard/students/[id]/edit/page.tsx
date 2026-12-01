@@ -2,6 +2,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import { updateStudent } from "@/app/actions/students"
+import SubmitButton from "@/app/dashboard/SubmitButton"
 
 type EditStudentPageProps = {
   params: Promise<{
@@ -171,12 +172,7 @@ export default async function EditStudentPage({
           </select>
         </div>
 
-        <button
-          type="submit"
-          className="btn btn-primary w-full"
-        >
-          Save Changes
-        </button>
+        <SubmitButton className="btn btn-primary w-full">Save Changes</SubmitButton>
       </form>
     </div>
   )

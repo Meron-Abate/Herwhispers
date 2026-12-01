@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma"
 import StatusBadge from "@/app/dashboard/StatusBadge"
 import { deletePartner } from "@/app/actions/partners"
 import PageHeader from "../PageHeader"
+import SubmitButton from "@/app/dashboard/SubmitButton"
 
 export default async function PartnersPage() {
   const partners = await prisma.partners.findMany({
@@ -101,12 +102,12 @@ export default async function PartnersPage() {
                       <form action={deletePartner}>
                         <input type="hidden" name="id" value={partner.id} />
 
-                        <button
-                          type="submit"
+                        <SubmitButton
                           className="text-sm font-medium text-red-600 hover:underline"
+                          confirm={`Delete ${partner.company_name}? This can't be undone.`}
                         >
                           Delete
-                        </button>
+                        </SubmitButton>
                       </form>
                     </div>
                   </td>

@@ -5,6 +5,7 @@ import { getInventory } from "@/lib/inventory"
 import PageHeader from "../PageHeader"
 import CategoryBadge from "../CategoryBadge"
 import StatusBadge from "../StatusBadge"
+import SubmitButton from "@/app/dashboard/SubmitButton"
 
 const th =
   "px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
@@ -236,12 +237,12 @@ export default async function InventoryPage() {
                       <form action={deleteProduct}>
                         <input type="hidden" name="id" value={product.id} />
 
-                        <button
-                          type="submit"
+                        <SubmitButton
                           className="text-sm font-medium text-rose-600 hover:underline"
+                          confirm={`Delete ${product.name}? This can't be undone.`}
                         >
                           Delete
-                        </button>
+                        </SubmitButton>
                       </form>
                     </div>
                   </td>

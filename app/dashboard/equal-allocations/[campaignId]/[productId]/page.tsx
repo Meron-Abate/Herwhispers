@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import { getEqualAllocationPreview } from "@/lib/allocations"
 import { triggerEqualAllocation } from "@/app/actions/allocations"
+import SubmitButton from "@/app/dashboard/SubmitButton"
 
 export const dynamic = "force-dynamic"
 
@@ -195,13 +196,13 @@ export default async function EqualAllocationPage({
               )}
               className="mt-6"
             >
-              <button
-                type="submit"
+              <SubmitButton
                 className="btn btn-primary w-full"
+                confirm={`Give ${preview.quantityPerParticipant} ${product.unit || "unit(s)"} of ${product.name} to each of ${preview.eligibleParticipantCount} participants? This can't be undone.`}
               >
                 Allocate Equally Among{" "}
                 {preview.eligibleParticipantCount} Participants
-              </button>
+              </SubmitButton>
             </form>
           )}
         </div>

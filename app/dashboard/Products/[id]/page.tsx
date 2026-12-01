@@ -49,10 +49,9 @@ export default async function ProductDetailPage({
     notFound()
   }
 
-  const totalContributed = product.partner_contributions.reduce(
-    (sum, contribution) => sum + contribution.quantity,
-    0
-  )
+  const totalContributed = product.partner_contributions
+    .filter((contribution) => contribution.delivery_status !== "CANCELLED")
+    .reduce((sum, contribution) => sum + contribution.quantity, 0)
 
   const field = (label: string, value: React.ReactNode) => (
     <div>

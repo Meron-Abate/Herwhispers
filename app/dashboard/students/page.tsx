@@ -192,7 +192,7 @@ export default async function StudentsPage() {
             {students.length === 0 && (
               <tr>
                 <td
-                  colSpan={7}
+                  colSpan={8}
                   className="px-6 py-16 text-center"
                 >
                   <p className="text-sm font-medium text-slate-900">

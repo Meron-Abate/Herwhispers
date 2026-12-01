@@ -44,10 +44,9 @@ export default async function PartnerDetailPage({
     notFound()
   }
 
-  const totalContributed = partner.partner_contributions.reduce(
-    (sum, contribution) => sum + contribution.quantity,
-    0
-  )
+  const totalContributed = partner.partner_contributions
+    .filter((contribution) => contribution.delivery_status !== "CANCELLED")
+    .reduce((sum, contribution) => sum + contribution.quantity, 0)
 
   const field = (label: string, value: React.ReactNode) => (
     <div>
@@ -128,7 +127,7 @@ export default async function PartnerDetailPage({
           </p>
 
           <p className="mt-1 text-sm text-slate-500">
-            Units across all contributions
+            Units, excluding cancelled contributions
           </p>
         </div>
       </div>

@@ -88,6 +88,7 @@ export default async function DashboardPage() {
     }),
     prisma.partners.count(),
     prisma.partner_contributions.aggregate({
+      where: { delivery_status: { not: "CANCELLED" } },
       _sum: { quantity: true },
     }),
     prisma.distributions.aggregate({
@@ -100,6 +101,7 @@ export default async function DashboardPage() {
     prisma.campaigns.findMany({
       include: {
         _count: { select: { participants: true } },
+        campaign_products: { select: { assigned_quantity: true } },
       },
       orderBy: { created_at: "desc" },
       take: 4,
@@ -132,6 +134,14 @@ export default async function DashboardPage() {
 
   const activeCampaign =
     campaigns.find((c) => c.status === "ACTIVE") ?? campaigns[0] ?? null
+  const campaignSecured =
+    activeCampaign?.campaign_products.reduce(
+      (sum, p) => sum + p.assigned_quantity,
+      0
+    ) ?? 0
+  const campaignDistributed = activeCampaign
+    ? distributedByCampaign.get(activeCampaign.id) ?? 0
+    : 0
 
   // Donut geometry
   const radius = 70
@@ -209,7 +219,7 @@ export default async function DashboardPage() {
 
               <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
                 <div className="border-l border-slate-100 pl-4 first:border-l-0 first:pl-0">
-                  <p className="text-sm text-slate-500">Eligible Students</p>
+                  <p className="text-sm text-slate-500">Participants</p>
                   <p className="mt-1 text-xl font-bold text-slate-900">
                     {activeCampaign._count.participants.toLocaleString()}
                   </p>
@@ -217,14 +227,14 @@ export default async function DashboardPage() {
                 <div className="border-l border-slate-100 pl-4">
                   <p className="text-sm text-slate-500">Products Secured</p>
                   <p className="mt-1 text-xl font-bold text-slate-900">
-                    {secured.toLocaleString()}{" "}
+                    {campaignSecured.toLocaleString()}{" "}
                     <span className="text-sm font-medium">packs</span>
                   </p>
                 </div>
                 <div className="border-l border-slate-100 pl-4">
                   <p className="text-sm text-slate-500">Distributed</p>
                   <p className="mt-1 text-xl font-bold text-slate-900">
-                    {distributed.toLocaleString()}{" "}
+                    {campaignDistributed.toLocaleString()}{" "}
                     <span className="text-sm font-medium">packs</span>
                   </p>
                 </div>
@@ -366,7 +376,7 @@ export default async function DashboardPage() {
                     <th className="px-4 py-3.5">Campaign</th>
                     <th className="px-4 py-3.5">Period</th>
                     <th className="px-4 py-3.5">
-                      Eligible Students
+                      Participants
                     </th>
                     <th className="px-4 py-3.5">
                       Products Distributed

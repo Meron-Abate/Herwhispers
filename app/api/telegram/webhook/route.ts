@@ -26,6 +26,9 @@ async function getHandler(): Promise<UpdateHandler> {
   // without the check anyone could post forged updates as any student.
   handleUpdate = webhookCallback(bot, "std/http", {
     secretToken: process.env.TELEGRAM_WEBHOOK_SECRET,
+    // Answer 200 on a slow update instead of 500, which Telegram would
+    // redeliver again and again; the handler still finishes.
+    onTimeout: "return",
   })
 
   return handleUpdate

@@ -111,6 +111,7 @@ export async function saveDoctorAnswer(input: {
 
     return {
       studentTelegramId: question.students.telegram_id,
+      studentLanguage: question.students.language,
       questionText: question.question_text,
     }
   })

@@ -1,4 +1,4 @@
-import { Bot, InlineKeyboard, type Context } from "grammy"
+import { Bot, BotError, InlineKeyboard, type Context } from "grammy"
 
 import {
   getActiveCampaign as fetchActiveCampaign,
@@ -44,6 +44,23 @@ import { t } from "./i18n"
 export const bot = new Bot(
   process.env.TELEGRAM_BOT_TOKEN!
 )
+
+/*
+ * Any handler error: log it and tell the user, in their language when
+ * known. bot.catch only covers polling, so the same handler also wraps
+ * every handler below as an error boundary: errors never reach the
+ * webhook, Telegram gets a 200 and does not redeliver the update in a loop.
+ */
+async function onError({ ctx, error }: BotError<Context>) {
+  console.error(`BOT ERROR (update ${ctx.update.update_id}):`, error)
+
+  const lang = studentCache.get(String(ctx.from?.id))?.value.language
+
+  await ctx.reply(t(lang).genericError).catch(() => {})
+}
+
+bot.catch(onError)
+bot.use((ctx, next) => next().catch((error) => onError(new BotError(error, ctx))))
 
 /*
 |--------------------------------------------------------------------------
@@ -410,10 +427,14 @@ bot.callbackQuery(/^hq_reply:(.+)$/, async (ctx) => {
   } catch {}
 
   const telegramId = BigInt(ctx.from.id)
-  const doctor = await findDoctorByTelegramId(telegramId)
+  const [doctor, student] = await Promise.all([
+    findDoctorByTelegramId(telegramId),
+    getOrCreateStudent({ telegramId }),
+  ])
+  const tr = t(student.language)
 
   if (!doctor) {
-    await ctx.reply("You are not registered as a doctor.")
+    await ctx.reply(tr.notADoctor)
     return
   }
 
@@ -422,9 +443,7 @@ bot.callbackQuery(/^hq_reply:(.+)$/, async (ctx) => {
     doctor_id: doctor.id,
   })
 
-  await ctx.reply(
-    "Type your answer in one message and it will be sent to the student."
-  )
+  await ctx.reply(tr.doctorReplyPrompt)
 })
 
 /*
@@ -502,16 +521,16 @@ bot.on("message:text", async (ctx) => {
       await clearBotState(telegramId)
 
       if (!saved) {
-        await ctx.reply("This question is not assigned to you.")
+        await ctx.reply(tr.doctorReplyRefused)
         return
       }
 
       await bot.api.sendMessage(
         saved.studentTelegramId.toString(),
-        `A doctor answered your question.\n\nYour question:\n${saved.questionText}\n\nAnswer:\n${text}`
+        t(saved.studentLanguage).doctorAnswered(saved.questionText, text)
       )
 
-      await ctx.reply("Your answer was sent to the student.")
+      await ctx.reply(tr.doctorAnswerSent)
     }
   } catch (error) {
     console.error("TEXT HANDLER ERROR:", error)
@@ -557,6 +576,17 @@ async function openAssessment(
   }
 
   const questions = campaign.assessments.questions
+
+  if (
+    !campaign.assessments.is_active ||
+    questions.length === 0 ||
+    questions.some((q) => q.type !== "NUMBER" && q.answer_options.length === 0)
+  ) {
+    console.error(`Assessment of campaign ${campaign.id} is inactive, empty or has a question without options.`)
+    await ctx.reply(tr.assessmentUnavailable)
+    return
+  }
+
   let attempt = await getAssessmentAttempt(student.id, campaign.id)
 
   if (attempt?.submitted_at) {

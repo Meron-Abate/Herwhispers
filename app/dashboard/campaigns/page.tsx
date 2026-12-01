@@ -2,7 +2,7 @@ import PageHeader from "@/app/dashboard/PageHeader"
 import Link from "next/link"
 import { prisma } from "@/lib/prisma"
 import StatusBadge from "@/app/dashboard/StatusBadge"
-import { completeCampaign } from "@/app/actions/campaigns"
+import { completeCampaign, publishCampaign } from "@/app/actions/campaigns"
 import SubmitButton from "@/app/dashboard/SubmitButton"
 import { formatDate } from "@/lib/format"
 
@@ -87,6 +87,11 @@ created_at: "desc",
                       >
                         Complete
                       </SubmitButton>
+                    </form>
+                  ) : campaign.status === "DRAFT" ? (
+                    <form action={publishCampaign}>
+                      <input type="hidden" name="campaignId" value={campaign.id} />
+                      <SubmitButton className="btn btn-secondary">Publish</SubmitButton>
                     </form>
                   ) : (
                     <span className="text-sm text-slate-400">—</span>

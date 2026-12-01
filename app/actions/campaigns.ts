@@ -63,6 +63,8 @@ export async function createCampaign(
   ) {
     errors.registration_end =
       "Registration end must be after registration start.";
+  } else if (registrationEnd && registrationEnd < new Date()) {
+    errors.registration_end = "Registration end is already in the past.";
   }
 
   // Distribution date — optional
@@ -90,15 +92,10 @@ export async function createCampaign(
     where: { status: "ACTIVE" },
   });
 
-  let status: "DRAFT" | "UPCOMING" | "ACTIVE";
-
-  if (!activeCampaign && registrationStart! <= now && registrationEnd! >= now) {
-    status = "ACTIVE";
-  } else if (registrationStart! > now) {
-    status = "UPCOMING";
-  } else {
-    status = "DRAFT";
-  }
+  // Open now if nothing else is running; otherwise queue it. It opens by
+  // itself once the running campaign ends (see syncCampaignStatuses).
+  const status =
+    !activeCampaign && registrationStart! <= now ? "ACTIVE" : "UPCOMING";
 
   const failed = await save(() => prisma.campaigns.create({
       data: {
@@ -116,6 +113,19 @@ export async function createCampaign(
   revalidatePath("/dashboard/campaigns");
   revalidatePath("/dashboard");
   redirect("/dashboard/campaigns");
+}
+
+/* DRAFT -> UPCOMING: the campaign opens when its registration window starts. */
+export async function publishCampaign(formData: FormData) {
+  await requireAdmin()
+
+  await prisma.campaigns.updateMany({
+    where: { id: String(formData.get("campaignId") ?? ""), status: "DRAFT" },
+    data: { status: "UPCOMING", updated_at: new Date() },
+  });
+  await syncCampaignStatuses();
+  revalidatePath("/dashboard/campaigns");
+  revalidatePath("/dashboard");
 }
 
 export async function completeCampaign(formData: FormData) {

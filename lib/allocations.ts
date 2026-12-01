@@ -227,6 +227,12 @@ export async function createEqualAllocations(
       // waits here, then sees the allocations the first run created.
       await tx.$executeRaw`SELECT 1 FROM campaign_products WHERE id = ${campaignProductId}::uuid FOR UPDATE`
 
+      // Products can't be handed over once a campaign is completed or cancelled.
+      const campaign = await tx.campaigns.findUnique({ where: { id: campaignId }, select: { status: true } })
+      if (!campaign || ["COMPLETED", "CANCELLED", "DRAFT"].includes(campaign.status)) {
+        throw new Error("This campaign isn't open for allocations.")
+      }
+
       const campaignProduct =
         await findCampaignProduct(
           tx,

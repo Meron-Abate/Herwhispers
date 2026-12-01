@@ -3,7 +3,7 @@ import PageHeader from "@/app/dashboard/PageHeader"
 import { prisma } from "@/lib/prisma"
 import StatusBadge from "@/app/dashboard/StatusBadge"
 import { formatDate } from "@/lib/format"
-import { approveAllocation } from "@/app/actions/allocations"
+import { approveAllocation, cancelAllocation } from "@/app/actions/allocations"
 import CategoryBadge from "@/app/dashboard/CategoryBadge"
 import { getInventory } from "@/lib/inventory"
 import AssignStockForm from "@/app/dashboard/Products/AssignStockForm"
@@ -22,6 +22,7 @@ export default async function AllocationsPage() {
           },
         },
         campaigns: true,
+        distributions: true,
         campaign_products: {
           include: {
             products: true,
@@ -379,6 +380,17 @@ export default async function AllocationsPage() {
                                   confirm={`Approve ${allocation.campaign_products.products.name} for ${allocation.participants.students.first_name} ${allocation.participants.students.last_name}? This can't be undone.`}
                                 >
                                   Approve
+                                </SubmitButton>
+                              </form>
+                            )}
+
+                            {allocation.status !== "CANCELLED" && !allocation.distributions && (
+                              <form action={cancelAllocation.bind(null, allocation.id)}>
+                                <SubmitButton
+                                  className="btn btn-danger btn-sm"
+                                  confirm={`Cancel this allocation of ${allocation.quantity} for ${allocation.participants.participant_code}? The stock goes back to the campaign.`}
+                                >
+                                  Cancel
                                 </SubmitButton>
                               </form>
                             )}

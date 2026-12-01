@@ -69,3 +69,40 @@ export async function approveAllocation(
 
   revalidatePath(LIST_PATH)
 }
+
+/**
+ * Cancels a PROPOSED or not-yet-handed-over CONFIRMED allocation, which
+ * frees its stock. A participant left with no live allocation goes back
+ * to VERIFIED (or SUPPORTED if everything left was already handed over).
+ */
+export async function cancelAllocation(allocationId: string) {
+  await requireAdmin()
+
+  await prisma.$transaction(async (tx) => {
+    const allocation = await tx.allocations.findUnique({ where: { id: allocationId } })
+    if (!allocation) return
+    // Same lock as confirmHandover, so a handover and a cancel can't interleave.
+    await tx.$executeRaw`SELECT 1 FROM participants WHERE id = ${allocation.participant_id}::uuid FOR UPDATE`
+
+    const { count } = await tx.allocations.updateMany({
+      where: { id: allocationId, status: { in: ["PROPOSED", "CONFIRMED"] }, distributions: { is: null } },
+      data: { status: "CANCELLED" },
+    })
+    if (!count) return
+
+    const live = await tx.allocations.findMany({
+      where: { participant_id: allocation.participant_id, status: { not: "CANCELLED" } },
+      include: { distributions: true },
+    })
+    if (live.every((a) => a.distributions)) {
+      await tx.participants.updateMany({
+        where: { id: allocation.participant_id, status: "ALLOCATED" },
+        data: { status: live.length ? "SUPPORTED" : "VERIFIED" },
+      })
+    }
+  })
+
+  revalidatePath(LIST_PATH)
+  revalidatePath("/dashboard/participants")
+  revalidatePath("/dashboard/equal-allocations", "layout")
+}

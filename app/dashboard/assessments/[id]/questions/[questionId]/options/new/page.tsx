@@ -2,6 +2,9 @@ import Link from "next/link"
 import PageHeader from "@/app/dashboard/PageHeader"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
+import { createOption } from "@/app/actions/assessments"
+import ActionForm from "@/app/dashboard/ActionForm"
+import SubmitButton from "@/app/dashboard/SubmitButton"
 
 type NewOptionPageProps = {
   params: Promise<{
@@ -83,11 +86,12 @@ export default async function NewOptionPage({
 
         <div className="mt-6">
 
-          <form
-            action="/api/assessments/options"
-            method="POST"
+          <ActionForm
+            action={createOption}
             className="card overflow-hidden"
           >
+
+            <input type="hidden" name="redirect" value="1" />
 
             <input
               type="hidden"
@@ -246,17 +250,14 @@ export default async function NewOptionPage({
                 Cancel
               </Link>
 
-              <button
-                type="submit"
-                className="btn btn-primary"
-              >
+              <SubmitButton>
                 <span>+</span>
                 Create Answer Option
-              </button>
+              </SubmitButton>
 
             </div>
 
-          </form>
+          </ActionForm>
 
         </div>
 

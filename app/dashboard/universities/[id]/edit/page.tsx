@@ -36,7 +36,7 @@ export default async function EditUniversityPage({
       <div className="mb-8">
         <Link
           href="/dashboard/universities"
-          className="text-sm font-medium text-gray-500 hover:text-gray-900"
+          className="text-sm font-medium text-slate-500 hover:text-slate-900"
         >
           ← Back to Universities
         </Link>
@@ -55,7 +55,7 @@ export default async function EditUniversityPage({
         <div>
           <label
             htmlFor="name"
-            className="mb-2 block text-sm font-medium text-gray-700"
+            className="mb-2 block text-sm font-medium text-slate-700"
           >
             University name
           </label>
@@ -66,14 +66,14 @@ export default async function EditUniversityPage({
             type="text"
             required
             defaultValue={university.name}
-            className="w-full rounded-lg border px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2"
+            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
           />
         </div>
 
         <div>
           <label
             htmlFor="code"
-            className="mb-2 block text-sm font-medium text-gray-700"
+            className="mb-2 block text-sm font-medium text-slate-700"
           >
             Code
           </label>
@@ -84,7 +84,7 @@ export default async function EditUniversityPage({
             type="text"
             required
             defaultValue={university.code}
-            className="w-full rounded-lg border px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2"
+            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
           />
         </div>
 
@@ -97,7 +97,7 @@ export default async function EditUniversityPage({
             className="h-4 w-4"
           />
 
-          <label htmlFor="is_active" className="text-sm text-gray-700">
+          <label htmlFor="is_active" className="text-sm text-slate-700">
             Active and accepting students
           </label>
         </div>

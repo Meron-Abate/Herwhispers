@@ -36,7 +36,7 @@ export default async function EditPartnerPage({
       <div className="mb-8">
         <Link
           href="/dashboard/Partners"
-          className="text-sm font-medium text-gray-500 hover:text-gray-900"
+          className="text-sm font-medium text-slate-500 hover:text-slate-900"
         >
           ← Back to Partners
         </Link>
@@ -55,7 +55,7 @@ export default async function EditPartnerPage({
         <div>
           <label
             htmlFor="company_name"
-            className="mb-2 block text-sm font-medium text-gray-700"
+            className="mb-2 block text-sm font-medium text-slate-700"
           >
             Company name
           </label>
@@ -66,17 +66,17 @@ export default async function EditPartnerPage({
             type="text"
             required
             defaultValue={partner.company_name}
-            className="w-full rounded-lg border px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2"
+            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
           />
         </div>
 
         <div>
           <label
             htmlFor="contact_person"
-            className="mb-2 block text-sm font-medium text-gray-700"
+            className="mb-2 block text-sm font-medium text-slate-700"
           >
             Contact person
-            <span className="ml-2 text-xs font-normal text-gray-400">
+            <span className="ml-2 text-xs font-normal text-slate-400">
               Optional
             </span>
           </label>
@@ -86,7 +86,7 @@ export default async function EditPartnerPage({
             name="contact_person"
             type="text"
             defaultValue={partner.contact_person ?? ""}
-            className="w-full rounded-lg border px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2"
+            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
           />
         </div>
 
@@ -94,10 +94,10 @@ export default async function EditPartnerPage({
           <div>
             <label
               htmlFor="phone"
-              className="mb-2 block text-sm font-medium text-gray-700"
+              className="mb-2 block text-sm font-medium text-slate-700"
             >
               Phone
-              <span className="ml-2 text-xs font-normal text-gray-400">
+              <span className="ml-2 text-xs font-normal text-slate-400">
                 Optional
               </span>
             </label>
@@ -107,17 +107,17 @@ export default async function EditPartnerPage({
               name="phone"
               type="tel"
               defaultValue={partner.phone ?? ""}
-              className="w-full rounded-lg border px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2"
+              className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
             />
           </div>
 
           <div>
             <label
               htmlFor="email"
-              className="mb-2 block text-sm font-medium text-gray-700"
+              className="mb-2 block text-sm font-medium text-slate-700"
             >
               Email
-              <span className="ml-2 text-xs font-normal text-gray-400">
+              <span className="ml-2 text-xs font-normal text-slate-400">
                 Optional
               </span>
             </label>
@@ -127,7 +127,7 @@ export default async function EditPartnerPage({
               name="email"
               type="email"
               defaultValue={partner.email ?? ""}
-              className="w-full rounded-lg border px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2"
+              className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
             />
           </div>
         </div>
@@ -135,10 +135,10 @@ export default async function EditPartnerPage({
         <div>
           <label
             htmlFor="address"
-            className="mb-2 block text-sm font-medium text-gray-700"
+            className="mb-2 block text-sm font-medium text-slate-700"
           >
             Address
-            <span className="ml-2 text-xs font-normal text-gray-400">
+            <span className="ml-2 text-xs font-normal text-slate-400">
               Optional
             </span>
           </label>
@@ -148,7 +148,7 @@ export default async function EditPartnerPage({
             name="address"
             rows={3}
             defaultValue={partner.address ?? ""}
-            className="w-full rounded-lg border px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2"
+            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
           />
         </div>
 
@@ -161,7 +161,7 @@ export default async function EditPartnerPage({
             className="h-4 w-4"
           />
 
-          <label htmlFor="is_active" className="text-sm text-gray-700">
+          <label htmlFor="is_active" className="text-sm text-slate-700">
             Active partner
           </label>
         </div>

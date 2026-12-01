@@ -34,23 +34,23 @@ export default async function PartnersPage() {
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-100 bg-slate-50/80">
               <tr>
-                <th className="px-6 py-4 font-semibold text-gray-700">
+                <th className="px-6 py-4 font-semibold text-slate-700">
                   Company
                 </th>
 
-                <th className="px-6 py-4 font-semibold text-gray-700">
+                <th className="px-6 py-4 font-semibold text-slate-700">
                   Contact
                 </th>
 
-                <th className="px-6 py-4 font-semibold text-gray-700">
+                <th className="px-6 py-4 font-semibold text-slate-700">
                   Contributions
                 </th>
 
-                <th className="px-6 py-4 font-semibold text-gray-700">
+                <th className="px-6 py-4 font-semibold text-slate-700">
                   Status
                 </th>
 
-                <th className="px-6 py-4 text-right font-semibold text-gray-700">
+                <th className="px-6 py-4 text-right font-semibold text-slate-700">
                   Actions
                 </th>
               </tr>
@@ -60,7 +60,7 @@ export default async function PartnersPage() {
               {partners.map((partner) => (
                 <tr key={partner.id} className="border-b last:border-b-0 hover:bg-violet-50/40">
                   <td className="px-6 py-4">
-                    <div className="font-medium text-gray-900">
+                    <div className="font-medium text-slate-900">
                       <Link
                         href={`/dashboard/Partners/${partner.id}`}
                         className="hover:underline"
@@ -70,17 +70,17 @@ export default async function PartnersPage() {
                     </div>
 
                     {partner.email && (
-                      <div className="mt-1 text-xs text-gray-500">
+                      <div className="mt-1 text-xs text-slate-500">
                         {partner.email}
                       </div>
                     )}
                   </td>
 
-                  <td className="px-6 py-4 text-gray-600">
+                  <td className="px-6 py-4 text-slate-600">
                     {partner.contact_person ?? "—"}
                   </td>
 
-                  <td className="px-6 py-4 text-gray-600">
+                  <td className="px-6 py-4 text-slate-600">
                     {partner.partner_contributions.length}
                   </td>
 
@@ -89,7 +89,7 @@ export default async function PartnersPage() {
                       className={`rounded-full px-3 py-1 text-xs font-medium ${
                         partner.is_active
                           ? "bg-green-100 text-green-700"
-                          : "bg-gray-100 text-gray-600"
+                          : "bg-slate-100 text-slate-600"
                       }`}
                     >
                       {partner.is_active ? "ACTIVE" : "INACTIVE"}
@@ -100,7 +100,7 @@ export default async function PartnersPage() {
                     <div className="flex items-center justify-end gap-3">
                       <Link
                         href={`/dashboard/Partners/${partner.id}/edit`}
-                        className="text-sm font-medium text-black hover:underline"
+                        className="text-sm font-medium text-slate-900 hover:underline"
                       >
                         Edit
                       </Link>
@@ -124,7 +124,7 @@ export default async function PartnersPage() {
                 <tr>
                   <td
                     colSpan={5}
-                    className="px-6 py-12 text-center text-sm text-gray-500"
+                    className="px-6 py-12 text-center text-sm text-slate-500"
                   >
                     No partners found.
                   </td>

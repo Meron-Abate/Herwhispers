@@ -22,7 +22,7 @@ export default async function StudentsPage() {
             Students
           </h1>
 
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-slate-500">
             Everyone who has used the bot, verified or not
           </p>
         </div>
@@ -83,13 +83,13 @@ export default async function StudentsPage() {
                 Created
               </th>
 
-              <th className="px-6 py-4 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
+              <th className="px-6 py-4 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
                 Actions
               </th>
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-slate-100">
             {students.map((student) => {
               const fullName = [student.first_name, student.last_name]
                 .filter(Boolean)
@@ -108,11 +108,11 @@ export default async function StudentsPage() {
                 <tr key={student.id} className="hover:bg-violet-50/40">
                   <td className="px-6 py-4 text-sm">
                     <div className="flex items-center gap-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-semibold text-gray-600">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">
                         {initials}
                       </span>
                       <div>
-                        <p className="font-medium text-gray-900">
+                        <p className="font-medium text-slate-900">
                           <Link
                             href={`/dashboard/students/${student.id}`}
                             className="hover:underline"
@@ -121,7 +121,7 @@ export default async function StudentsPage() {
                           </Link>
                         </p>
                         {!fullName && (
-                          <p className="text-xs text-gray-400">
+                          <p className="text-xs text-slate-400">
                             Telegram ID {String(student.telegram_id)}
                           </p>
                         )}
@@ -129,23 +129,23 @@ export default async function StudentsPage() {
                     </div>
                   </td>
 
-                  <td className="px-6 py-4 text-sm text-gray-900">
+                  <td className="px-6 py-4 text-sm text-slate-900">
                     {student.telegram_username ? (
                       `@${student.telegram_username}`
                     ) : (
-                      <span className="text-gray-400">Not linked</span>
+                      <span className="text-slate-400">Not linked</span>
                     )}
                   </td>
 
-                  <td className="px-6 py-4 text-sm text-gray-900">
+                  <td className="px-6 py-4 text-sm text-slate-900">
                     {student.phone ?? (
-                      <span className="text-gray-400">Not provided</span>
+                      <span className="text-slate-400">Not provided</span>
                     )}
                   </td>
 
-                  <td className="px-6 py-4 text-sm text-gray-900">
+                  <td className="px-6 py-4 text-sm text-slate-900">
                     {student.universities?.name ?? (
-                      <span className="text-gray-400">Not assigned</span>
+                      <span className="text-slate-400">Not assigned</span>
                     )}
                   </td>
 
@@ -168,7 +168,7 @@ export default async function StudentsPage() {
                     />
                   </td>
 
-                  <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
+                  <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-500">
                     {new Date(student.created_at).toLocaleDateString("en-GB", {
                       day: "numeric",
                       month: "short",
@@ -180,7 +180,7 @@ export default async function StudentsPage() {
                     <div className="flex items-center justify-end gap-3">
                       <Link
                         href={`/dashboard/students/${student.id}/edit`}
-                        className="font-medium text-black hover:underline"
+                        className="font-medium text-slate-900 hover:underline"
                       >
                         Edit
                       </Link>
@@ -201,10 +201,10 @@ export default async function StudentsPage() {
                   colSpan={7}
                   className="px-6 py-16 text-center"
                 >
-                  <p className="text-sm font-medium text-gray-900">
+                  <p className="text-sm font-medium text-slate-900">
                     No students found.
                   </p>
-                  <p className="mt-1 text-sm text-gray-500">
+                  <p className="mt-1 text-sm text-slate-500">
                     Students will appear here once they register via Telegram.
                   </p>
                 </td>

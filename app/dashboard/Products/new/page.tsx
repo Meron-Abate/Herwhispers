@@ -11,7 +11,7 @@ export default function NewProductPage() {
       <div className="mb-8">
         <Link
           href="/dashboard/Products"
-          className="text-sm font-medium text-gray-500 hover:text-gray-900"
+          className="text-sm font-medium text-slate-500 hover:text-slate-900"
         >
           ← Back to Products
         </Link>
@@ -20,7 +20,7 @@ export default function NewProductPage() {
           Add Product
         </h1>
 
-        <p className="mt-1 text-sm text-gray-500">
+        <p className="mt-1 text-sm text-slate-500">
           Add a new product to the inventory.
         </p>
       </div>
@@ -32,7 +32,7 @@ export default function NewProductPage() {
         <div>
           <label
             htmlFor="name"
-            className="mb-2 block text-sm font-medium text-gray-700"
+            className="mb-2 block text-sm font-medium text-slate-700"
           >
             Product name
           </label>
@@ -43,17 +43,17 @@ export default function NewProductPage() {
             type="text"
             required
             placeholder="e.g. Disposable Pads"
-            className="w-full rounded-lg border px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2"
+            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
           />
         </div>
 
         <div>
           <label
             htmlFor="description"
-            className="mb-2 block text-sm font-medium text-gray-700"
+            className="mb-2 block text-sm font-medium text-slate-700"
           >
             Description
-            <span className="ml-2 text-xs font-normal text-gray-400">
+            <span className="ml-2 text-xs font-normal text-slate-400">
               Optional
             </span>
           </label>
@@ -63,14 +63,14 @@ export default function NewProductPage() {
             name="description"
             rows={3}
             placeholder="Describe this product..."
-            className="w-full rounded-lg border px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2"
+            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
           />
         </div>
 
         <div>
           <label
             htmlFor="category"
-            className="mb-2 block text-sm font-medium text-gray-700"
+            className="mb-2 block text-sm font-medium text-slate-700"
           >
             Category
           </label>
@@ -79,7 +79,7 @@ export default function NewProductPage() {
             id="category"
             name="category"
             defaultValue="DISPOSABLE_PAD"
-            className="w-full rounded-lg border bg-white px-4 py-3 text-sm text-gray-900"
+            className="w-full rounded-lg border bg-white px-4 py-3 text-sm text-slate-900"
           >
             {PRODUCT_CATEGORIES.map((category) => (
               <option key={category} value={category}>
@@ -92,7 +92,7 @@ export default function NewProductPage() {
         <div>
           <label
             htmlFor="unit"
-            className="mb-2 block text-sm font-medium text-gray-700"
+            className="mb-2 block text-sm font-medium text-slate-700"
           >
             Unit
           </label>
@@ -102,7 +102,7 @@ export default function NewProductPage() {
             name="unit"
             type="text"
             defaultValue="piece"
-            className="w-full rounded-lg border px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2"
+            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
           />
         </div>
 
@@ -115,7 +115,7 @@ export default function NewProductPage() {
             className="h-4 w-4"
           />
 
-          <label htmlFor="is_active" className="text-sm text-gray-700">
+          <label htmlFor="is_active" className="text-sm text-slate-700">
             Active product
           </label>
         </div>

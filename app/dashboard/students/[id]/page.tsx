@@ -54,11 +54,11 @@ export default async function StudentDetailPage({
 
   const field = (label: string, value: string | null | undefined) => (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">
+      <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
         {label}
       </p>
-      <p className="mt-1 text-sm text-gray-900">
-        {value ?? <span className="text-gray-400">—</span>}
+      <p className="mt-1 text-sm text-slate-900">
+        {value ?? <span className="text-slate-400">—</span>}
       </p>
     </div>
   )
@@ -67,7 +67,7 @@ export default async function StudentDetailPage({
     <div>
       <Link
         href="/dashboard/students"
-        className="text-sm font-medium text-gray-500 hover:text-gray-900"
+        className="text-sm font-medium text-slate-500 hover:text-slate-900"
       >
         ← Back to Students
       </Link>
@@ -76,7 +76,7 @@ export default async function StudentDetailPage({
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">{fullName}</h1>
 
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-slate-500">
             Student details and activity
           </p>
         </div>
@@ -100,7 +100,7 @@ export default async function StudentDetailPage({
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <div className="rounded-xl border bg-white p-6 shadow-sm">
-          <h2 className="mb-4 text-sm font-semibold text-gray-900">
+          <h2 className="mb-4 text-sm font-semibold text-slate-900">
             Profile
           </h2>
 
@@ -118,7 +118,7 @@ export default async function StudentDetailPage({
         </div>
 
         <div className="rounded-xl border bg-white p-6 shadow-sm">
-          <h2 className="mb-4 text-sm font-semibold text-gray-900">
+          <h2 className="mb-4 text-sm font-semibold text-slate-900">
             Status
           </h2>
 
@@ -148,12 +148,12 @@ export default async function StudentDetailPage({
         </div>
 
         <div className="rounded-xl border bg-white p-6 shadow-sm">
-          <h2 className="mb-4 text-sm font-semibold text-gray-900">
+          <h2 className="mb-4 text-sm font-semibold text-slate-900">
             Assessment Attempts
           </h2>
 
           {student.assessment_attempts.length === 0 ? (
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-slate-500">
               No assessment attempts yet.
             </p>
           ) : (
@@ -164,10 +164,10 @@ export default async function StudentDetailPage({
                   className="flex items-center justify-between gap-3 text-sm"
                 >
                   <div className="min-w-0">
-                    <p className="truncate font-medium text-gray-900">
+                    <p className="truncate font-medium text-slate-900">
                       {attempt.assessments.title}
                     </p>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-slate-500">
                       Score {attempt.total_score}
                     </p>
                   </div>
@@ -180,7 +180,7 @@ export default async function StudentDetailPage({
                           ? "bg-red-100 text-red-700"
                           : attempt.result === "NEEDS_REVIEW"
                             ? "bg-amber-100 text-amber-700"
-                            : "bg-gray-100 text-gray-600"
+                            : "bg-slate-100 text-slate-600"
                     }`}
                   >
                     {attempt.result?.replaceAll("_", " ") ?? "Pending"}
@@ -194,29 +194,29 @@ export default async function StudentDetailPage({
 
       <div className="mt-4 rounded-2xl border border-slate-200/70 bg-white shadow-sm">
         <div className="border-b px-6 py-4">
-          <h2 className="text-sm font-semibold text-gray-900">
+          <h2 className="text-sm font-semibold text-slate-900">
             Campaign Participation
           </h2>
         </div>
 
         {student.participants.length === 0 ? (
-          <p className="px-6 py-8 text-center text-sm text-gray-500">
+          <p className="px-6 py-8 text-center text-sm text-slate-500">
             This student has not joined any campaigns yet.
           </p>
         ) : (
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-100 bg-slate-50/80">
               <tr>
-                <th className="px-6 py-3 font-semibold text-gray-700">
+                <th className="px-6 py-3 font-semibold text-slate-700">
                   Campaign
                 </th>
-                <th className="px-6 py-3 font-semibold text-gray-700">
+                <th className="px-6 py-3 font-semibold text-slate-700">
                   Participant code
                 </th>
-                <th className="px-6 py-3 font-semibold text-gray-700">
+                <th className="px-6 py-3 font-semibold text-slate-700">
                   Status
                 </th>
-                <th className="px-6 py-3 font-semibold text-gray-700">
+                <th className="px-6 py-3 font-semibold text-slate-700">
                   Registered
                 </th>
               </tr>
@@ -225,10 +225,10 @@ export default async function StudentDetailPage({
             <tbody className="divide-y divide-slate-100">
               {student.participants.map((participant) => (
                 <tr key={participant.id}>
-                  <td className="px-6 py-3 text-gray-900">
+                  <td className="px-6 py-3 text-slate-900">
                     {participant.campaigns.name}
                   </td>
-                  <td className="px-6 py-3 text-gray-700">
+                  <td className="px-6 py-3 text-slate-700">
                     {participant.participant_code}
                   </td>
                   <td className="px-6 py-3">
@@ -236,7 +236,7 @@ export default async function StudentDetailPage({
                       {participant.status}
                     </span>
                   </td>
-                  <td className="px-6 py-3 text-gray-500">
+                  <td className="px-6 py-3 text-slate-500">
                     {participant.registered_at.toLocaleDateString("en-GB", {
                       day: "numeric",
                       month: "short",

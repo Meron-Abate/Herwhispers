@@ -57,7 +57,7 @@ export default async function AssessmentsPage() {
             Assessments
           </h1>
 
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-slate-500">
             Manage eligibility assessments used for HerWhispers campaigns.
           </p>
         </div>
@@ -67,11 +67,11 @@ export default async function AssessmentsPage() {
       <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm">
         {assessments.length === 0 ? (
           <div className="p-8 text-center">
-            <h2 className="text-lg font-semibold text-gray-900">
+            <h2 className="text-lg font-semibold text-slate-900">
               No assessments found
             </h2>
 
-            <p className="mt-2 text-sm text-gray-500">
+            <p className="mt-2 text-sm text-slate-500">
               Create an assessment before creating a campaign.
             </p>
           </div>
@@ -79,39 +79,39 @@ export default async function AssessmentsPage() {
           <table className="w-full">
             <thead className="border-b border-slate-100 bg-slate-50/80">
               <tr>
-                <th className="px-6 py-4 text-left text-xs font-semibold uppercase text-gray-500">
+                <th className="px-6 py-4 text-left text-xs font-semibold uppercase text-slate-500">
                   Assessment
                 </th>
 
-                <th className="px-6 py-4 text-left text-xs font-semibold uppercase text-gray-500">
+                <th className="px-6 py-4 text-left text-xs font-semibold uppercase text-slate-500">
                   Questions
                 </th>
 
-                <th className="px-6 py-4 text-left text-xs font-semibold uppercase text-gray-500">
+                <th className="px-6 py-4 text-left text-xs font-semibold uppercase text-slate-500">
                   Campaigns
                 </th>
 
-                <th className="px-6 py-4 text-left text-xs font-semibold uppercase text-gray-500">
+                <th className="px-6 py-4 text-left text-xs font-semibold uppercase text-slate-500">
                   Eligible
                 </th>
 
-                <th className="px-6 py-4 text-left text-xs font-semibold uppercase text-gray-500">
+                <th className="px-6 py-4 text-left text-xs font-semibold uppercase text-slate-500">
                   Not Eligible
                 </th>
 
-                <th className="px-6 py-4 text-left text-xs font-semibold uppercase text-gray-500">
+                <th className="px-6 py-4 text-left text-xs font-semibold uppercase text-slate-500">
                   Needs Review
                 </th>
 
-                <th className="px-6 py-4 text-left text-xs font-semibold uppercase text-gray-500">
+                <th className="px-6 py-4 text-left text-xs font-semibold uppercase text-slate-500">
                   Status
                 </th>
 
-                <th className="px-6 py-4 text-left text-xs font-semibold uppercase text-gray-500">
+                <th className="px-6 py-4 text-left text-xs font-semibold uppercase text-slate-500">
                   Created
                 </th>
 
-                <th className="px-6 py-4 text-right text-xs font-semibold uppercase text-gray-500">
+                <th className="px-6 py-4 text-right text-xs font-semibold uppercase text-slate-500">
                   Action
                 </th>
               </tr>
@@ -129,21 +129,21 @@ export default async function AssessmentsPage() {
                   <tr key={assessment.id} className="hover:bg-violet-50/40">
                     <td className="px-6 py-4">
                       <div>
-                        <p className="font-medium text-gray-900">
+                        <p className="font-medium text-slate-900">
                           {assessment.title}
                         </p>
 
-                        <p className="mt-1 text-sm text-gray-500">
+                        <p className="mt-1 text-sm text-slate-500">
                           {assessment.description ?? "No description"}
                         </p>
                       </div>
                     </td>
 
-                    <td className="px-6 py-4 text-sm text-gray-700">
+                    <td className="px-6 py-4 text-sm text-slate-700">
                       {assessment.questions.length}
                     </td>
 
-                    <td className="px-6 py-4 text-sm text-gray-700">
+                    <td className="px-6 py-4 text-sm text-slate-700">
                       {assessment.campaigns.length}
                     </td>
 
@@ -170,21 +170,21 @@ export default async function AssessmentsPage() {
                       className={`rounded-full px-3 py-1 text-xs font-medium ${
                         assessment.is_active
                           ? "bg-green-100 text-green-700"
-                          : "bg-gray-100 text-gray-600"
+                          : "bg-slate-100 text-slate-600"
                       }`}
                     >
                       {assessment.is_active ? "ACTIVE" : "INACTIVE"}
                     </span>
                   </td>
 
-                  <td className="px-6 py-4 text-sm text-gray-500">
+                  <td className="px-6 py-4 text-sm text-slate-500">
                     {assessment.created_at.toLocaleDateString()}
                   </td>
 
                   <td className="px-6 py-4 text-right">
                     <Link
                       href={`/dashboard/assessments/${assessment.id}`}
-                      className="text-sm font-medium text-black hover:underline"
+                      className="text-sm font-medium text-slate-900 hover:underline"
                     >
                       Manage
                     </Link>

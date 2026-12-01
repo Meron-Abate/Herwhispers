@@ -3,13 +3,13 @@ import { prisma } from "@/lib/prisma"
 import { completeCampaign } from "@/app/actions/campaigns"
 
 const statusStyles: Record<string, string> = {
-DRAFT: "bg-gray-100 text-gray-700",
+DRAFT: "bg-slate-100 text-slate-700",
 UPCOMING: "bg-blue-100 text-blue-700",
 ACTIVE: "bg-green-100 text-green-700",
 PAUSED: "bg-yellow-100 text-yellow-700",
 REGISTRATION_CLOSED: "bg-orange-100 text-orange-700",
 DISTRIBUTION: "bg-purple-100 text-purple-700",
-COMPLETED: "bg-gray-200 text-gray-800",
+COMPLETED: "bg-slate-200 text-slate-800",
 CANCELLED: "bg-red-100 text-red-700",
 }
 
@@ -33,7 +33,7 @@ created_at: "desc",
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Campaigns</h1>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-slate-500">
             Manage HerWhispers support campaigns.
           </p>
         </div>
@@ -50,31 +50,31 @@ created_at: "desc",
         <table className="w-full min-w-[1100px] text-left text-sm">
           <thead className="border-b border-slate-100 bg-slate-50/80">
             <tr>
-              <th className="px-6 py-4 font-semibold text-gray-700">Campaign</th>
-              <th className="px-6 py-4 font-semibold text-gray-700">Assessment</th>
-              <th className="px-6 py-4 font-semibold text-gray-700">Registration</th>
-              <th className="px-6 py-4 font-semibold text-gray-700">Distribution Date</th>
-              <th className="px-6 py-4 font-semibold text-gray-700">Participants</th>
-              <th className="px-6 py-4 font-semibold text-gray-700">Status</th>
-              <th className="px-6 py-4 font-semibold text-gray-700">Action</th>
+              <th className="px-6 py-4 font-semibold text-slate-700">Campaign</th>
+              <th className="px-6 py-4 font-semibold text-slate-700">Assessment</th>
+              <th className="px-6 py-4 font-semibold text-slate-700">Registration</th>
+              <th className="px-6 py-4 font-semibold text-slate-700">Distribution Date</th>
+              <th className="px-6 py-4 font-semibold text-slate-700">Participants</th>
+              <th className="px-6 py-4 font-semibold text-slate-700">Status</th>
+              <th className="px-6 py-4 font-semibold text-slate-700">Action</th>
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-slate-100">
             {campaigns.map((campaign) => (
               <tr key={campaign.id} className="hover:bg-violet-50/40">
                 <td className="px-6 py-5">
-                  <div className="font-medium text-gray-900">{campaign.name}</div>
-                  <div className="mt-1 max-w-xs text-xs text-gray-500">
+                  <div className="font-medium text-slate-900">{campaign.name}</div>
+                  <div className="mt-1 max-w-xs text-xs text-slate-500">
                     {campaign.description || "No description provided"}
                   </div>
                 </td>
 
-                <td className="px-6 py-5 text-gray-600">
+                <td className="px-6 py-5 text-slate-600">
                   {campaign.assessments.title}
                 </td>
 
-                <td className="px-6 py-5 text-gray-600">
+                <td className="px-6 py-5 text-slate-600">
                   <div>
                     <span className="font-medium">Start: </span>
                     {formatDate(campaign.registration_start)}
@@ -85,18 +85,18 @@ created_at: "desc",
                   </div>
                 </td>
 
-                <td className="px-6 py-5 text-gray-600">
+                <td className="px-6 py-5 text-slate-600">
                   {formatDate(campaign.distribution_date)}
                 </td>
 
-                <td className="px-6 py-5 text-gray-600">
+                <td className="px-6 py-5 text-slate-600">
                   {campaign.participants.length}
                 </td>
 
                 <td className="px-6 py-5">
                   <span
                     className={`inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${
-                      statusStyles[campaign.status] ?? "bg-gray-100 text-gray-700"
+                      statusStyles[campaign.status] ?? "bg-slate-100 text-slate-700"
                     }`}
                   >
                     {campaign.status.replace(/_/g, " ")}
@@ -109,13 +109,13 @@ created_at: "desc",
                       <input type="hidden" name="campaignId" value={campaign.id} />
                       <button
                         type="submit"
-                        className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+                        className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
                       >
                         Complete
                       </button>
                     </form>
                   ) : (
-                    <span className="text-sm text-gray-400">—</span>
+                    <span className="text-sm text-slate-400">—</span>
                   )}
                 </td>
               </tr>
@@ -124,8 +124,8 @@ created_at: "desc",
             {campaigns.length === 0 && (
               <tr>
                 <td colSpan={7} className="px-6 py-12 text-center">
-                  <p className="font-medium text-gray-900">No campaigns found</p>
-                  <p className="mt-1 text-sm text-gray-500">
+                  <p className="font-medium text-slate-900">No campaigns found</p>
+                  <p className="mt-1 text-sm text-slate-500">
                     Create a campaign to see it listed here.
                   </p>
                   <Link

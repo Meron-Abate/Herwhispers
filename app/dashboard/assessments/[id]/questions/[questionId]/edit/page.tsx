@@ -49,7 +49,7 @@ export default async function EditQuestionPage({
         <div className="mb-6">
           <Link
             href={`/dashboard/assessments/${id}`}
-            className="text-sm font-medium text-gray-600 hover:text-gray-900"
+            className="text-sm font-medium text-slate-600 hover:text-slate-900"
           >
             ← Back to Assessment
           </Link>
@@ -60,7 +60,7 @@ export default async function EditQuestionPage({
             Edit Question
           </h1>
 
-          <p className="mt-2 text-sm text-gray-600">
+          <p className="mt-2 text-sm text-slate-600">
             Update the question text, Amharic translation, question type, or required status.
           </p>
         </div>

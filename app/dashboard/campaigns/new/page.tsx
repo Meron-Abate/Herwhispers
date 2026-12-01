@@ -12,7 +12,7 @@ export default async function NewCampaignPage() {
     <div className="max-w-xl">
       <div className="mb-8">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">Create Campaign</h1>
-        <p className="mt-1 text-sm text-gray-500">
+        <p className="mt-1 text-sm text-slate-500">
           Create a new HerWhispers support campaign.
         </p>
       </div>

@@ -79,12 +79,12 @@ export default function EditQuestionForm({
   }
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
       <form onSubmit={handleSubmit} className="space-y-6">
         <div>
           <label
             htmlFor="prompt"
-            className="mb-2 block text-sm font-medium text-gray-900"
+            className="mb-2 block text-sm font-medium text-slate-900"
           >
             Question (English)
             <span className="ml-1 text-red-500">*</span>
@@ -97,14 +97,14 @@ export default function EditQuestionForm({
             rows={3}
             required
             placeholder="Enter question in English..."
-            className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-gray-900 focus:ring-1 focus:ring-gray-900"
+            className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
           />
         </div>
 
         <div>
           <label
             htmlFor="promptAm"
-            className="mb-2 block text-sm font-medium text-gray-900"
+            className="mb-2 block text-sm font-medium text-slate-900"
           >
             Question (Amharic / አማርኛ)
             <span className="ml-1 text-red-500">*</span>
@@ -117,9 +117,9 @@ export default function EditQuestionForm({
             rows={3}
             required
             placeholder="ጥያቄውን በአማርኛ እዚህ ያስገቡ..."
-            className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-gray-900 focus:ring-1 focus:ring-gray-900"
+            className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
           />
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-1 text-xs text-slate-500">
             Required. Students who select Amharic will see this wording.
           </p>
         </div>
@@ -127,7 +127,7 @@ export default function EditQuestionForm({
         <div>
           <label
             htmlFor="type"
-            className="mb-2 block text-sm font-medium text-gray-900"
+            className="mb-2 block text-sm font-medium text-slate-900"
           >
             Question Type
           </label>
@@ -143,7 +143,7 @@ export default function EditQuestionForm({
                   | "NUMBER"
               )
             }
-            className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-gray-900 focus:ring-1 focus:ring-gray-900"
+            className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
           >
             <option value="SINGLE_CHOICE">
               Single Choice
@@ -167,18 +167,18 @@ export default function EditQuestionForm({
             onChange={(event) =>
               setIsRequired(event.target.checked)
             }
-            className="mt-1 h-4 w-4 rounded border-gray-300"
+            className="mt-1 h-4 w-4 rounded border-slate-300"
           />
 
           <div>
             <label
               htmlFor="isRequired"
-              className="text-sm font-medium text-gray-900"
+              className="text-sm font-medium text-slate-900"
             >
               Required question
             </label>
 
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-1 text-xs text-slate-500">
               Students must answer this question before submitting
               the assessment.
             </p>
@@ -193,10 +193,10 @@ export default function EditQuestionForm({
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-3 border-t border-gray-200 pt-6">
+        <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-6">
           <Link
             href={`/dashboard/assessments/${assessmentId}/questions/${question.id}`}
-            className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-violet-50/40"
+            className="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-violet-50/40"
           >
             Cancel
           </Link>
@@ -204,7 +204,7 @@ export default function EditQuestionForm({
           <button
             type="submit"
             disabled={saving}
-            className="rounded-lg bg-gray-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving ? "Saving..." : "Save Changes"}
           </button>

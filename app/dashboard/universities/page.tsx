@@ -20,7 +20,7 @@ export default async function UniversitiesPage() {
             Universities
           </h1>
 
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-slate-500">
             Manage participating universities
           </p>
         </div>
@@ -62,7 +62,7 @@ export default async function UniversitiesPage() {
           <tbody className="divide-y divide-slate-100">
             {universities.map((university) => (
               <tr key={university.id} className="hover:bg-violet-50/40">
-                <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                <td className="px-6 py-4 text-sm font-medium text-slate-900">
                   <Link
                     href={`/dashboard/universities/${university.id}`}
                     className="hover:underline"
@@ -71,11 +71,11 @@ export default async function UniversitiesPage() {
                   </Link>
                 </td>
 
-                <td className="px-6 py-4 text-sm text-gray-600">
+                <td className="px-6 py-4 text-sm text-slate-600">
                   {university.code}
                 </td>
 
-                <td className="px-6 py-4 text-sm text-gray-600">
+                <td className="px-6 py-4 text-sm text-slate-600">
                   {university.students.length}
                 </td>
 
@@ -84,7 +84,7 @@ export default async function UniversitiesPage() {
                     className={`rounded-full px-3 py-1 text-xs font-medium ${
                       university.is_active
                         ? "bg-green-100 text-green-700"
-                        : "bg-gray-100 text-gray-600"
+                        : "bg-slate-100 text-slate-600"
                     }`}
                   >
                     {university.is_active ? "ACTIVE" : "INACTIVE"}
@@ -95,7 +95,7 @@ export default async function UniversitiesPage() {
                   <div className="flex items-center justify-end gap-3">
                     <Link
                       href={`/dashboard/universities/${university.id}/edit`}
-                      className="font-medium text-black hover:underline"
+                      className="font-medium text-slate-900 hover:underline"
                     >
                       Edit
                     </Link>
@@ -119,7 +119,7 @@ export default async function UniversitiesPage() {
               <tr>
                 <td
                   colSpan={5}
-                  className="px-6 py-10 text-center text-sm text-gray-500"
+                  className="px-6 py-10 text-center text-sm text-slate-500"
                 >
                   No universities found.
                 </td>

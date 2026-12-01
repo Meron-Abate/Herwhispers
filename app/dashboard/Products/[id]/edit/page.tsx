@@ -40,7 +40,7 @@ export default async function EditProductPage({
       <div className="mb-8">
         <Link
           href="/dashboard/Products"
-          className="text-sm font-medium text-gray-500 hover:text-gray-900"
+          className="text-sm font-medium text-slate-500 hover:text-slate-900"
         >
           ← Back to Products
         </Link>
@@ -59,7 +59,7 @@ export default async function EditProductPage({
         <div>
           <label
             htmlFor="name"
-            className="mb-2 block text-sm font-medium text-gray-700"
+            className="mb-2 block text-sm font-medium text-slate-700"
           >
             Product name
           </label>
@@ -70,17 +70,17 @@ export default async function EditProductPage({
             type="text"
             required
             defaultValue={product.name}
-            className="w-full rounded-lg border px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2"
+            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
           />
         </div>
 
         <div>
           <label
             htmlFor="description"
-            className="mb-2 block text-sm font-medium text-gray-700"
+            className="mb-2 block text-sm font-medium text-slate-700"
           >
             Description
-            <span className="ml-2 text-xs font-normal text-gray-400">
+            <span className="ml-2 text-xs font-normal text-slate-400">
               Optional
             </span>
           </label>
@@ -90,14 +90,14 @@ export default async function EditProductPage({
             name="description"
             rows={3}
             defaultValue={product.description ?? ""}
-            className="w-full rounded-lg border px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2"
+            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
           />
         </div>
 
         <div>
           <label
             htmlFor="category"
-            className="mb-2 block text-sm font-medium text-gray-700"
+            className="mb-2 block text-sm font-medium text-slate-700"
           >
             Category
           </label>
@@ -106,7 +106,7 @@ export default async function EditProductPage({
             id="category"
             name="category"
             defaultValue={product.category}
-            className="w-full rounded-lg border bg-white px-4 py-3 text-sm text-gray-900"
+            className="w-full rounded-lg border bg-white px-4 py-3 text-sm text-slate-900"
           >
             {PRODUCT_CATEGORIES.map((category) => (
               <option key={category} value={category}>
@@ -119,7 +119,7 @@ export default async function EditProductPage({
         <div>
           <label
             htmlFor="unit"
-            className="mb-2 block text-sm font-medium text-gray-700"
+            className="mb-2 block text-sm font-medium text-slate-700"
           >
             Unit
           </label>
@@ -129,7 +129,7 @@ export default async function EditProductPage({
             name="unit"
             type="text"
             defaultValue={product.unit}
-            className="w-full rounded-lg border px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2"
+            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
           />
         </div>
 
@@ -142,7 +142,7 @@ export default async function EditProductPage({
             className="h-4 w-4"
           />
 
-          <label htmlFor="is_active" className="text-sm text-gray-700">
+          <label htmlFor="is_active" className="text-sm text-slate-700">
             Active product
           </label>
         </div>

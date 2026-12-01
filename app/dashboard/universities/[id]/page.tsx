@@ -43,11 +43,11 @@ export default async function UniversityDetailPage({
 
   const field = (label: string, value: string | null | undefined) => (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">
+      <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
         {label}
       </p>
-      <p className="mt-1 text-sm text-gray-900">
-        {value ?? <span className="text-gray-400">—</span>}
+      <p className="mt-1 text-sm text-slate-900">
+        {value ?? <span className="text-slate-400">—</span>}
       </p>
     </div>
   )
@@ -56,7 +56,7 @@ export default async function UniversityDetailPage({
     <div>
       <Link
         href="/dashboard/universities"
-        className="text-sm font-medium text-gray-500 hover:text-gray-900"
+        className="text-sm font-medium text-slate-500 hover:text-slate-900"
       >
         ← Back to Universities
       </Link>
@@ -67,7 +67,7 @@ export default async function UniversityDetailPage({
             {university.name}
           </h1>
 
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-slate-500">
             University details and enrolled students
           </p>
         </div>
@@ -82,7 +82,7 @@ export default async function UniversityDetailPage({
 
       <div className="grid gap-4 md:grid-cols-3">
         <div className="rounded-xl border bg-white p-6 shadow-sm">
-          <h2 className="mb-4 text-sm font-semibold text-gray-900">
+          <h2 className="mb-4 text-sm font-semibold text-slate-900">
             Details
           </h2>
 
@@ -112,26 +112,26 @@ export default async function UniversityDetailPage({
         </div>
 
         <div className="rounded-xl border bg-white p-6 shadow-sm">
-          <h2 className="mb-4 text-sm font-semibold text-gray-900">
+          <h2 className="mb-4 text-sm font-semibold text-slate-900">
             Students
           </h2>
 
-          <p className="text-3xl font-bold text-gray-900">
+          <p className="text-3xl font-bold text-slate-900">
             {university.students.length}
           </p>
 
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-slate-500">
             Enrolled at this university
           </p>
         </div>
 
         <div className="rounded-xl border bg-white p-6 shadow-sm">
-          <h2 className="mb-4 text-sm font-semibold text-gray-900">
+          <h2 className="mb-4 text-sm font-semibold text-slate-900">
             Linked Assessments
           </h2>
 
           {university.assessment_universities.length === 0 ? (
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-slate-500">
               No assessments linked yet.
             </p>
           ) : (
@@ -139,7 +139,7 @@ export default async function UniversityDetailPage({
               {university.assessment_universities.map((link) => (
                 <li
                   key={link.assessment_id}
-                  className="text-sm text-gray-900"
+                  className="text-sm text-slate-900"
                 >
                   {link.assessments.title}
                 </li>
@@ -151,32 +151,32 @@ export default async function UniversityDetailPage({
 
       <div className="mt-4 rounded-2xl border border-slate-200/70 bg-white shadow-sm">
         <div className="border-b px-6 py-4">
-          <h2 className="text-sm font-semibold text-gray-900">
+          <h2 className="text-sm font-semibold text-slate-900">
             Enrolled Students
           </h2>
         </div>
 
         {university.students.length === 0 ? (
-          <p className="px-6 py-8 text-center text-sm text-gray-500">
+          <p className="px-6 py-8 text-center text-sm text-slate-500">
             No students are enrolled at this university yet.
           </p>
         ) : (
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-100 bg-slate-50/80">
               <tr>
-                <th className="px-6 py-3 font-semibold text-gray-700">
+                <th className="px-6 py-3 font-semibold text-slate-700">
                   Name
                 </th>
-                <th className="px-6 py-3 font-semibold text-gray-700">
+                <th className="px-6 py-3 font-semibold text-slate-700">
                   Telegram
                 </th>
-                <th className="px-6 py-3 font-semibold text-gray-700">
+                <th className="px-6 py-3 font-semibold text-slate-700">
                   Phone
                 </th>
-                <th className="px-6 py-3 font-semibold text-gray-700">
+                <th className="px-6 py-3 font-semibold text-slate-700">
                   Status
                 </th>
-                <th className="px-6 py-3 font-semibold text-gray-700">
+                <th className="px-6 py-3 font-semibold text-slate-700">
                   Joined
                 </th>
               </tr>
@@ -194,17 +194,17 @@ export default async function UniversityDetailPage({
                     <td className="px-6 py-3">
                       <Link
                         href={`/dashboard/students/${student.id}`}
-                        className="font-medium text-gray-900 hover:underline"
+                        className="font-medium text-slate-900 hover:underline"
                       >
                         {fullName}
                       </Link>
                     </td>
-                    <td className="px-6 py-3 text-gray-700">
+                    <td className="px-6 py-3 text-slate-700">
                       {student.telegram_username
                         ? `@${student.telegram_username}`
                         : "—"}
                     </td>
-                    <td className="px-6 py-3 text-gray-700">
+                    <td className="px-6 py-3 text-slate-700">
                       {student.phone ?? "—"}
                     </td>
                     <td className="px-6 py-3">
@@ -212,7 +212,7 @@ export default async function UniversityDetailPage({
                         {student.status}
                       </span>
                     </td>
-                    <td className="px-6 py-3 text-gray-500">
+                    <td className="px-6 py-3 text-slate-500">
                       {student.created_at.toLocaleDateString("en-GB", {
                         day: "numeric",
                         month: "short",

@@ -42,7 +42,7 @@ export default async function EditStudentPage({
       <div className="mb-8">
         <Link
           href="/dashboard/students"
-          className="text-sm font-medium text-gray-500 hover:text-gray-900"
+          className="text-sm font-medium text-slate-500 hover:text-slate-900"
         >
           ← Back to Students
         </Link>
@@ -51,7 +51,7 @@ export default async function EditStudentPage({
           Edit Student
         </h1>
 
-        <p className="mt-1 text-sm text-gray-500">
+        <p className="mt-1 text-sm text-slate-500">
           Telegram ID {String(student.telegram_id)} cannot be changed.
         </p>
       </div>
@@ -65,10 +65,10 @@ export default async function EditStudentPage({
         <div>
           <label
             htmlFor="telegram_username"
-            className="mb-2 block text-sm font-medium text-gray-700"
+            className="mb-2 block text-sm font-medium text-slate-700"
           >
             Telegram username
-            <span className="ml-2 text-xs font-normal text-gray-400">
+            <span className="ml-2 text-xs font-normal text-slate-400">
               Optional
             </span>
           </label>
@@ -78,7 +78,7 @@ export default async function EditStudentPage({
             name="telegram_username"
             type="text"
             defaultValue={student.telegram_username ?? ""}
-            className="w-full rounded-lg border px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2"
+            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
           />
         </div>
 
@@ -86,10 +86,10 @@ export default async function EditStudentPage({
           <div>
             <label
               htmlFor="first_name"
-              className="mb-2 block text-sm font-medium text-gray-700"
+              className="mb-2 block text-sm font-medium text-slate-700"
             >
               First name
-              <span className="ml-2 text-xs font-normal text-gray-400">
+              <span className="ml-2 text-xs font-normal text-slate-400">
                 Optional
               </span>
             </label>
@@ -99,17 +99,17 @@ export default async function EditStudentPage({
               name="first_name"
               type="text"
               defaultValue={student.first_name ?? ""}
-              className="w-full rounded-lg border px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2"
+              className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
             />
           </div>
 
           <div>
             <label
               htmlFor="last_name"
-              className="mb-2 block text-sm font-medium text-gray-700"
+              className="mb-2 block text-sm font-medium text-slate-700"
             >
               Last name
-              <span className="ml-2 text-xs font-normal text-gray-400">
+              <span className="ml-2 text-xs font-normal text-slate-400">
                 Optional
               </span>
             </label>
@@ -119,7 +119,7 @@ export default async function EditStudentPage({
               name="last_name"
               type="text"
               defaultValue={student.last_name ?? ""}
-              className="w-full rounded-lg border px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2"
+              className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
             />
           </div>
         </div>
@@ -127,10 +127,10 @@ export default async function EditStudentPage({
         <div>
           <label
             htmlFor="phone"
-            className="mb-2 block text-sm font-medium text-gray-700"
+            className="mb-2 block text-sm font-medium text-slate-700"
           >
             Phone
-            <span className="ml-2 text-xs font-normal text-gray-400">
+            <span className="ml-2 text-xs font-normal text-slate-400">
               Optional
             </span>
           </label>
@@ -140,17 +140,17 @@ export default async function EditStudentPage({
             name="phone"
             type="tel"
             defaultValue={student.phone ?? ""}
-            className="w-full rounded-lg border px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2"
+            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
           />
         </div>
 
         <div>
           <label
             htmlFor="university_id"
-            className="mb-2 block text-sm font-medium text-gray-700"
+            className="mb-2 block text-sm font-medium text-slate-700"
           >
             University
-            <span className="ml-2 text-xs font-normal text-gray-400">
+            <span className="ml-2 text-xs font-normal text-slate-400">
               Optional
             </span>
           </label>
@@ -159,7 +159,7 @@ export default async function EditStudentPage({
             id="university_id"
             name="university_id"
             defaultValue={student.university_id ?? ""}
-            className="w-full rounded-lg border px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2"
+            className="w-full rounded-lg border px-4 py-3 text-sm text-slate-900 outline-none focus:ring-2"
           >
             <option value="">Not assigned</option>
 

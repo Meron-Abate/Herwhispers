@@ -27,7 +27,7 @@ function getResultStyles(result: string) {
       return "bg-red-50 text-red-700 ring-1 ring-inset ring-red-200"
 
     default:
-      return "bg-gray-100 text-gray-700 ring-1 ring-inset ring-gray-200"
+      return "bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-200"
   }
 }
 
@@ -43,7 +43,7 @@ function getResultDot(result: string) {
       return "bg-red-500"
 
     default:
-      return "bg-gray-400"
+      return "bg-slate-400"
   }
 }
 

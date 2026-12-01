@@ -47,7 +47,7 @@ export default async function HealthPage() {
       />
 
       {/* Questions */}
-      <h2 className="mb-3 text-lg font-semibold text-gray-900">
+      <h2 className="mb-3 text-lg font-semibold text-slate-900">
         Questions ({questions.length})
       </h2>
 
@@ -76,11 +76,11 @@ export default async function HealthPage() {
           <tbody className="divide-y divide-slate-100">
             {questions.map((question) => (
               <tr key={question.id} className="align-top hover:bg-violet-50/40">
-                <td className="max-w-md whitespace-pre-wrap px-6 py-4 text-sm text-gray-900">
+                <td className="max-w-md whitespace-pre-wrap px-6 py-4 text-sm text-slate-900">
                   {question.question_text}
                 </td>
 
-                <td className="px-6 py-4 text-sm text-gray-600">
+                <td className="px-6 py-4 text-sm text-slate-600">
                   {question.health_categories.name}
                 </td>
 
@@ -92,7 +92,7 @@ export default async function HealthPage() {
 
                 <td className="px-6 py-4 text-sm">
                   {question.status === "ANSWERED" ? (
-                    <span className="text-gray-600">
+                    <span className="text-slate-600">
                       {question.doctors?.full_name ?? "—"}
                     </span>
                   ) : (
@@ -135,7 +135,7 @@ export default async function HealthPage() {
                   )}
                 </td>
 
-                <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
+                <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-500">
                   {new Date(question.created_at).toLocaleDateString(
                     "en-GB",
                     dateFormat
@@ -148,7 +148,7 @@ export default async function HealthPage() {
               <tr>
                 <td
                   colSpan={5}
-                  className="px-6 py-10 text-center text-sm text-gray-500"
+                  className="px-6 py-10 text-center text-sm text-slate-500"
                 >
                   No questions yet.
                 </td>
@@ -159,7 +159,7 @@ export default async function HealthPage() {
       </div>
 
       {/* Doctors */}
-      <h2 className="mb-3 mt-10 text-lg font-semibold text-gray-900">
+      <h2 className="mb-3 mt-10 text-lg font-semibold text-slate-900">
         Doctors ({doctors.length})
       </h2>
 
@@ -168,7 +168,7 @@ export default async function HealthPage() {
         className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border bg-white p-4 shadow-sm"
       >
         <label className="text-sm">
-          <span className="mb-1 block text-gray-600">Name</span>
+          <span className="mb-1 block text-slate-600">Name</span>
           <input
             name="full_name"
             required
@@ -177,7 +177,7 @@ export default async function HealthPage() {
         </label>
 
         <label className="text-sm">
-          <span className="mb-1 block text-gray-600">Telegram ID</span>
+          <span className="mb-1 block text-slate-600">Telegram ID</span>
           <input
             name="telegram_id"
             inputMode="numeric"
@@ -187,7 +187,7 @@ export default async function HealthPage() {
         </label>
 
         <label className="text-sm">
-          <span className="mb-1 block text-gray-600">Specialty</span>
+          <span className="mb-1 block text-slate-600">Specialty</span>
           <select
             name="category_id"
             defaultValue=""
@@ -210,7 +210,7 @@ export default async function HealthPage() {
         </button>
       </form>
 
-      <p className="mb-3 text-xs text-gray-500">
+      <p className="mb-3 text-xs text-slate-500">
         A doctor can only receive questions in Telegram if their Telegram ID is
         set. They can find it by messaging @userinfobot, and must have started
         the bot first.
@@ -241,15 +241,15 @@ export default async function HealthPage() {
           <tbody className="divide-y divide-slate-100">
             {doctors.map((doctor) => (
               <tr key={doctor.id} className="hover:bg-violet-50/40">
-                <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                <td className="px-6 py-4 text-sm font-medium text-slate-900">
                   {doctor.full_name}
                 </td>
-                <td className="px-6 py-4 text-sm text-gray-600">
+                <td className="px-6 py-4 text-sm text-slate-600">
                   {doctor.health_categories?.name ?? "Any"}
                 </td>
-                <td className="px-6 py-4 text-sm text-gray-600">
+                <td className="px-6 py-4 text-sm text-slate-600">
                   {doctor.telegram_id?.toString() ?? (
-                    <span className="text-gray-400">Not set</span>
+                    <span className="text-slate-400">Not set</span>
                   )}
                 </td>
                 <td className="px-6 py-4 text-sm">
@@ -257,7 +257,7 @@ export default async function HealthPage() {
                     className={`rounded-full px-3 py-1 text-xs font-medium ${
                       doctor.is_active
                         ? "bg-green-100 text-green-700"
-                        : "bg-gray-100 text-gray-600"
+                        : "bg-slate-100 text-slate-600"
                     }`}
                   >
                     {doctor.is_active ? "ACTIVE" : "INACTIVE"}
@@ -268,7 +268,7 @@ export default async function HealthPage() {
                     <input type="hidden" name="id" value={doctor.id} />
                     <button
                       type="submit"
-                      className="font-medium text-black hover:underline"
+                      className="font-medium text-slate-900 hover:underline"
                     >
                       {doctor.is_active ? "Deactivate" : "Activate"}
                     </button>
@@ -281,7 +281,7 @@ export default async function HealthPage() {
               <tr>
                 <td
                   colSpan={5}
-                  className="px-6 py-10 text-center text-sm text-gray-500"
+                  className="px-6 py-10 text-center text-sm text-slate-500"
                 >
                   No doctors yet.
                 </td>
@@ -292,7 +292,7 @@ export default async function HealthPage() {
       </div>
 
       {/* Stories */}
-      <h2 className="mb-3 mt-10 text-lg font-semibold text-gray-900">
+      <h2 className="mb-3 mt-10 text-lg font-semibold text-slate-900">
         Anonymous stories ({stories.length})
       </h2>
 
@@ -312,13 +312,13 @@ export default async function HealthPage() {
                 </span>
               </div>
 
-              <p className="mt-3 whitespace-pre-wrap text-sm text-gray-900">
+              <p className="mt-3 whitespace-pre-wrap text-sm text-slate-900">
                 {story.story_text}
               </p>
             </div>
 
             <div className="mt-4 flex items-center justify-between border-t pt-3">
-              <span className="text-xs text-gray-500">
+              <span className="text-xs text-slate-500">
                 {new Date(story.created_at).toLocaleDateString(
                   "en-GB",
                   dateFormat
@@ -353,7 +353,7 @@ export default async function HealthPage() {
         ))}
 
         {stories.length === 0 && (
-          <div className="col-span-full rounded-xl border bg-white p-10 text-center text-sm text-gray-500">
+          <div className="col-span-full rounded-xl border bg-white p-10 text-center text-sm text-slate-500">
             No stories yet.
           </div>
         )}

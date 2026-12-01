@@ -1,3 +1,4 @@
+import ReviewQueue from "./ReviewQueue"
 import PageHeader from "@/app/dashboard/PageHeader"
 
 import Link from "next/link"
@@ -57,6 +58,8 @@ export default async function AssessmentsPage() {
         title="Assessments"
         description="Manage eligibility assessments used for HerWhispers campaigns."
       />
+
+      <ReviewQueue />
 
       {/* Table */}
       <div className="card overflow-hidden">

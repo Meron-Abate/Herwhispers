@@ -142,7 +142,7 @@ export default async function DashboardPage() {
   const distributedArc = (distributedShare / 100) * circumference
 
   return (
-    <div className="p-8">
+    <div>
       <h1 className="text-3xl font-bold text-slate-900">
         {greeting()}, Admin
       </h1>

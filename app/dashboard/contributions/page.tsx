@@ -19,7 +19,7 @@ export default async function ContributionsPage() {
   });
 
   return (
-    <div className="p-8">
+    <div>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <PageHeader
           title="Partner Contributions"

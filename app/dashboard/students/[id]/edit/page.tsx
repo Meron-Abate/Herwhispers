@@ -38,7 +38,7 @@ export default async function EditStudentPage({
   }
 
   return (
-    <div className="max-w-xl p-8">
+    <div className="max-w-xl">
       <div className="mb-8">
         <Link
           href="/dashboard/students"

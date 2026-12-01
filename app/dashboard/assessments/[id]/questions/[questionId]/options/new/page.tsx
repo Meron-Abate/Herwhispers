@@ -41,7 +41,7 @@ export default async function NewOptionPage({
 
   return (
     <div>
-      <div className="p-8">
+      <div>
 
         <Link
           href={`/dashboard/assessments/${id}`}

@@ -47,7 +47,7 @@ export default async function NewRulePage({
 
   return (
     <div>
-      <div className="p-8">
+      <div>
 
         <Link
           href={`/dashboard/assessments/${id}`}

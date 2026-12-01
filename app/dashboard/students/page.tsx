@@ -15,7 +15,7 @@ export default async function StudentsPage() {
   })
 
   return (
-    <div className="p-8">
+    <div>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">

@@ -44,7 +44,7 @@ export default async function EditQuestionPage({
   }
 
   return (
-    <main className="p-8">
+    <div>
       <div className="mx-auto max-w-3xl">
         <div className="mb-6">
           <Link
@@ -108,6 +108,6 @@ export default async function EditQuestionPage({
           />
         </div>
       </div>
-    </main>
+    </div>
   )
 }

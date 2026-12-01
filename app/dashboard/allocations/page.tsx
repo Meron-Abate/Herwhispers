@@ -56,7 +56,7 @@ export default async function AllocationsPage() {
 
   return (
     <div>
-      <div className="p-8">
+      <div>
 
         {/* Header */}
         <div>

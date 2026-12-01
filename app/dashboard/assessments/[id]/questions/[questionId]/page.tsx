@@ -39,7 +39,7 @@ export default async function QuestionDetailPage({
   }
 
   return (
-    <main className="p-8">
+    <div>
       <div className="mx-auto max-w-4xl">
 
         {/* Back */}
@@ -199,6 +199,6 @@ export default async function QuestionDetailPage({
 
         </div>
       </div>
-    </main>
+    </div>
   )
 }

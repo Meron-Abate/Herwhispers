@@ -58,7 +58,7 @@ export default async function PartnerDetailPage({
   )
 
   return (
-    <div className="p-8">
+    <div>
       <Link
         href="/dashboard/Partners"
         className="text-sm font-medium text-gray-500 hover:text-gray-900"

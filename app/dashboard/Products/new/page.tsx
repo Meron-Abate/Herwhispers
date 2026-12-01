@@ -7,7 +7,7 @@ import {
 
 export default function NewProductPage() {
   return (
-    <div className="max-w-xl p-8">
+    <div className="max-w-xl">
       <div className="mb-8">
         <Link
           href="/dashboard/Products"

@@ -18,7 +18,7 @@ export default async function VerificationPage() {
   })
 
   return (
-    <div className="p-8">
+    <div>
       <div className="mb-8">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
           Distribution & Eligibility Verification

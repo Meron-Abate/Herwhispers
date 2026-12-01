@@ -49,7 +49,7 @@ export default async function AssessmentsPage() {
   }
 
   return (
-    <div className="p-8">
+    <div>
       {/* Header */}
       <div className="mb-8 flex items-center justify-between">
         <div>

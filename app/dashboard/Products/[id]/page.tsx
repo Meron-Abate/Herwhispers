@@ -63,7 +63,7 @@ export default async function ProductDetailPage({
   )
 
   return (
-    <div className="p-8">
+    <div>
       <Link
         href="/dashboard/Products"
         className="text-sm font-medium text-gray-500 hover:text-gray-900"

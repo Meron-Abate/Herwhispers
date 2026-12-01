@@ -90,7 +90,7 @@ export default async function AssessmentPage({
 
   return (
     <div>
-      <div className="p-8">
+      <div>
 
         {/* ========================================= */}
         {/* PAGE HEADER */}

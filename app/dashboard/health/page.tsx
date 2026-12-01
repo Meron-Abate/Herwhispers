@@ -40,7 +40,7 @@ export default async function HealthPage() {
   const activeDoctors = doctors.filter((doctor) => doctor.is_active)
 
   return (
-    <div className="p-8">
+    <div>
       <PageHeader
         title="Health"
         description="Assign doctors to health questions and review anonymous stories"

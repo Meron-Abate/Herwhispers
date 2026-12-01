@@ -23,7 +23,7 @@ export default async function DistributionsPage() {
   )
 
   return (
-    <div className="p-8">
+    <div>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <PageHeader
           title="Supported Students"

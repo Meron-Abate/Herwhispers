@@ -33,7 +33,7 @@ export default async function ParticipantsPage() {
   ).length
 
   return (
-    <div className="p-8">
+    <div>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <PageHeader
           title="Participants"

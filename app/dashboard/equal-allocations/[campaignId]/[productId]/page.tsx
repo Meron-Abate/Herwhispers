@@ -61,7 +61,7 @@ export default async function EqualAllocationPage({
     preview.eligibleParticipantCount > 0
 
   return (
-    <div className="p-8">
+    <div>
       <div className="mb-8">
         <Link
           href="/dashboard/allocations"

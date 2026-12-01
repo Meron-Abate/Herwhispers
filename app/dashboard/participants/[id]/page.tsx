@@ -91,7 +91,7 @@ export default async function ParticipantDetailPage({
     "Name not provided"
 
   return (
-    <div className="p-8">
+    <div>
       <Link
         href="/dashboard/participants"
         className="text-sm font-medium text-slate-500 hover:text-slate-900"

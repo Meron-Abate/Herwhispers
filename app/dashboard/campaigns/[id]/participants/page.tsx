@@ -50,7 +50,7 @@ export default async function CampaignParticipantsPage({
 
   return (
     <div>
-      <div className="p-8">
+      <div>
 
         {/* Back */}
         <Link

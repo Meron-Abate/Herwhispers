@@ -110,7 +110,7 @@ export default async function NewQuestionPage({
 
   return (
     <div>
-      <div className="p-8">
+      <div>
 
         {/* Header */}
         <div className="mb-8">

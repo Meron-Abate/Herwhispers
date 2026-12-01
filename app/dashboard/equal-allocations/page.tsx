@@ -31,7 +31,7 @@ export default async function EqualAllocationIndexPage() {
 
   return (
     <div>
-      <div className="p-8">
+      <div>
         <Link
           href="/dashboard/allocations"
           className="group inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-900"

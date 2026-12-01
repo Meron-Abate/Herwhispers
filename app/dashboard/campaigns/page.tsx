@@ -29,7 +29,7 @@ created_at: "desc",
 })
 
   return (
-    <div className="p-8">
+    <div>
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Campaigns</h1>

@@ -53,7 +53,7 @@ export default async function UniversityDetailPage({
   )
 
   return (
-    <div className="p-8">
+    <div>
       <Link
         href="/dashboard/universities"
         className="text-sm font-medium text-gray-500 hover:text-gray-900"

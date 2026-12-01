@@ -3,7 +3,7 @@ import { createUniversity } from "@/app/actions/universities"
 
 export default function NewUniversityPage() {
   return (
-    <div className="max-w-xl p-8">
+    <div className="max-w-xl">
       <div className="mb-8">
         <Link
           href="/dashboard/universities"

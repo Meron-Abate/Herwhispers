@@ -32,7 +32,7 @@ export default async function EditUniversityPage({
   }
 
   return (
-    <div className="max-w-xl p-8">
+    <div className="max-w-xl">
       <div className="mb-8">
         <Link
           href="/dashboard/universities"

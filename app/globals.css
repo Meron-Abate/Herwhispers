@@ -138,6 +138,16 @@ body {
     outline: 2px solid var(--color-violet-500);
     outline-offset: 2px;
   }
+  /* Scroll shadows: a soft edge appears only on the side that has more. */
+  .card.overflow-x-auto,
+  .card .overflow-x-auto {
+    background:
+      linear-gradient(to right, #fff 30%, transparent) left / 3rem 100% no-repeat local,
+      linear-gradient(to left, #fff 30%, transparent) right / 3rem 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgb(15 23 42 / 0.12), transparent) left / 0.75rem 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgb(15 23 42 / 0.12), transparent) right / 0.75rem 100% no-repeat scroll,
+      #fff;
+  }
   /* Let wide children (tables) scroll instead of stretching the grid. */
   .grid > * {
     min-width: 0;

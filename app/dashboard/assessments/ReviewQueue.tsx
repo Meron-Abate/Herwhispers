@@ -102,7 +102,12 @@ export default async function ReviewQueue() {
                           <input type="hidden" name="attempt_id" value={attempt.id} />
                           <input type="hidden" name="decision" value={decision} />
                           {decision === "ELIGIBLE" ? (
-                            <SubmitButton className="btn btn-primary btn-sm">Approve</SubmitButton>
+                            <SubmitButton
+                              className="btn btn-primary btn-sm"
+                              confirm="Approve this student? They'll be registered and sent their QR code."
+                            >
+                              Approve
+                            </SubmitButton>
                           ) : (
                             <SubmitButton
                               className="btn btn-danger btn-sm"

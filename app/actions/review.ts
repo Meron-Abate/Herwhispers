@@ -31,6 +31,16 @@ export async function reviewAttempt(
     const reason =
       decision === "ELIGIBLE" ? "Approved after review." : "Not approved after review."
 
+    if (decision === "ELIGIBLE") {
+      const { campaigns } = await prisma.assessment_attempts.findUniqueOrThrow({
+        where: { id },
+        select: { campaigns: { select: { status: true } } },
+      })
+      if (["COMPLETED", "CANCELLED"].includes(campaigns.status)) {
+        return { error: "This campaign has ended, so the student can't be registered." }
+      }
+    }
+
     // Only a submitted attempt still waiting for review can be decided, once.
     const { count } = await prisma.assessment_attempts.updateMany({
       where: { id, result: "NEEDS_REVIEW", submitted_at: { not: null } },

@@ -3,6 +3,7 @@
 import { requireAdmin } from "@/lib/auth"
 
 import { prisma } from "@/lib/prisma";
+import { syncCampaignStatuses } from "@/lib/campaigns";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -146,27 +147,8 @@ export async function completeCampaign(formData: FormData) {
     },
   });
 
-  const now = new Date();
-
-  const nextCampaign = await prisma.campaigns.findFirst({
-    where: {
-      id: { not: campaignId },
-      status: { in: ["UPCOMING", "DRAFT"] },
-      registration_start: { lte: now },
-      registration_end: { gte: now },
-    },
-    orderBy: { registration_start: "asc" },
-  });
-
-  if (nextCampaign) {
-    await prisma.campaigns.update({
-      where: { id: nextCampaign.id },
-      data: {
-        status: "ACTIVE",
-        updated_at: new Date(),
-      },
-    });
-  }
+  // Opens the next scheduled campaign, if any (drafts stay drafts).
+  await syncCampaignStatuses();
 
   revalidatePath("/dashboard/campaigns");
   revalidatePath("/dashboard");

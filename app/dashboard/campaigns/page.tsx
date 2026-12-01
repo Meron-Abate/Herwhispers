@@ -78,7 +78,7 @@ created_at: "desc",
                 </td>
 
                 <td data-label="Action" className="relative z-10 px-6 py-5">
-                  {campaign.status === "ACTIVE" ? (
+                  {["ACTIVE", "REGISTRATION_CLOSED", "DISTRIBUTION"].includes(campaign.status) ? (
                     <form action={completeCampaign}>
                       <input type="hidden" name="campaignId" value={campaign.id} />
                       <SubmitButton

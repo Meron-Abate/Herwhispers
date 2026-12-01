@@ -143,7 +143,7 @@ export default function SidebarNav({ onNavigate }: { onNavigate?: () => void }) 
             href={item.href}
             onNavigate={onNavigate}
             aria-current={active ? "page" : undefined}
-            className={`relative isolate flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
+            className={`relative isolate flex items-center gap-3 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
               active ? "text-violet-700" : "text-slate-600 hover:bg-white/70 hover:text-slate-900"
             }`}
           >

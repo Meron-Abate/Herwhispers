@@ -236,12 +236,12 @@ export default async function NewQuestionPage({
               </div>
 
               {/* Information */}
-              <div className="rounded-xl border border-blue-100 bg-blue-50 p-4">
-                <p className="text-sm font-semibold text-blue-900">
+              <div className="rounded-xl border border-violet-100 bg-violet-50 p-4">
+                <p className="text-sm font-semibold text-violet-900">
                   Answer options
                 </p>
 
-                <p className="mt-1 text-sm leading-6 text-blue-700">
+                <p className="mt-1 text-sm leading-6 text-violet-700">
                   For Single Choice and Multiple Choice questions, you can add
                   the answer options (in both English and Amharic) after creating the question.
                 </p>

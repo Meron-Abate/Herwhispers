@@ -204,8 +204,9 @@ export default async function CampaignParticipantsPage({
                         </td>
 
                         <td className="px-6 py-4 text-sm text-slate-600">
-                          {participant.students.universities
-                            ?.name ?? "—"}
+                          <span title={participant.students.universities?.name} className="block max-w-[16rem] truncate">
+                            {participant.students.universities?.name ?? "—"}
+                          </span>
                         </td>
 
                         <td className="px-6 py-4">

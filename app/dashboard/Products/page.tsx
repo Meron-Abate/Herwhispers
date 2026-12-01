@@ -217,7 +217,7 @@ export default async function InventoryPage() {
                     <div className="flex items-center justify-end gap-3">
                       <Link
                         href={`/dashboard/Products/${product.id}/edit`}
-                        className="text-sm font-medium text-slate-900 hover:underline"
+                        className="text-sm -my-1.5 inline-flex py-1.5 font-medium text-violet-700 hover:text-violet-900"
                       >
                         Edit
                       </Link>

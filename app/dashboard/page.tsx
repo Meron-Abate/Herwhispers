@@ -380,7 +380,8 @@ export default async function DashboardPage() {
                       <td className="px-4 py-4 font-medium text-slate-900">
                         <Link
                           href={`/dashboard/campaigns/${campaign.id}/participants`}
-                          className="after:absolute after:inset-0 hover:text-violet-700 hover:underline"
+                          title={campaign.name}
+                          className="block max-w-[16rem] truncate after:absolute after:inset-0 hover:text-violet-700 hover:underline"
                         >
                           {campaign.name}
                         </Link>

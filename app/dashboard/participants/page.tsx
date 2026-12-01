@@ -107,7 +107,11 @@ export default async function ParticipantsPage() {
                   </td>
 
                   <td className="px-6 py-4 text-sm text-slate-700">
-                    {student.universities?.name ?? (
+                    {student.universities?.name ? (
+                      <span title={student.universities.name} className="block max-w-[16rem] truncate">
+                        {student.universities.name}
+                      </span>
+                    ) : (
                       <span className="text-slate-400">Not assigned</span>
                     )}
                   </td>

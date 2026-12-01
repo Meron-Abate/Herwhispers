@@ -140,7 +140,11 @@ export default async function StudentsPage() {
                   </td>
 
                   <td className="px-6 py-4 text-sm text-slate-900">
-                    {student.universities?.name ?? (
+                    {student.universities?.name ? (
+                      <span title={student.universities.name} className="block max-w-[16rem] truncate">
+                        {student.universities.name}
+                      </span>
+                    ) : (
                       <span className="text-slate-400">Not assigned</span>
                     )}
                   </td>
@@ -170,7 +174,7 @@ export default async function StudentsPage() {
                     <div className="relative z-10 flex items-center justify-end gap-3">
                       <Link
                         href={`/dashboard/students/${student.id}/edit`}
-                        className="font-medium text-slate-900 hover:underline"
+                        className="-my-1.5 inline-flex py-1.5 font-medium text-violet-700 hover:text-violet-900"
                       >
                         Edit
                       </Link>

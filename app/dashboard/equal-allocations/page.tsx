@@ -96,13 +96,19 @@ export default async function EqualAllocationIndexPage() {
                         className="transition hover:bg-slate-50"
                       >
                         <td className="px-6 py-4">
-                          <p className="max-w-[220px] truncate text-sm font-semibold text-slate-700">
+                          <p
+                            title={campaignProduct.campaigns.name}
+                            className="max-w-[16rem] truncate text-sm font-semibold text-slate-700"
+                          >
                             {campaignProduct.campaigns.name}
                           </p>
                         </td>
 
                         <td className="px-6 py-4">
-                          <p className="text-sm font-semibold text-slate-800">
+                          <p
+                            title={campaignProduct.products.name}
+                            className="max-w-[16rem] truncate text-sm font-semibold text-slate-800"
+                          >
                             {campaignProduct.products.name}
                           </p>
 

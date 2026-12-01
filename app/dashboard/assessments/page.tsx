@@ -172,7 +172,7 @@ export default async function AssessmentsPage() {
                     <td className="px-6 py-4 text-right">
                       <Link
                         href={`/dashboard/assessments/${assessment.id}`}
-                        className="text-sm font-medium text-slate-900 hover:underline"
+                        className="text-sm -my-1.5 inline-flex py-1.5 font-medium text-violet-700 hover:text-violet-900"
                       >
                         Manage
                       </Link>

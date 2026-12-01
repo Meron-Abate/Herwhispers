@@ -2,20 +2,15 @@ import Link from "next/link"
 import PageHeader from "@/app/dashboard/PageHeader"
 import { prisma } from "@/lib/prisma"
 import StatusBadge from "@/app/dashboard/StatusBadge"
+import { formatDate, plural } from "@/lib/format"
 
-function formatDate(value: Date) {
-  return value.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  })
-}
-
-function monthsBetween(start: Date, end: Date) {
+function periodBetween(start: Date, end: Date) {
   const months =
     (end.getFullYear() - start.getFullYear()) * 12 +
-    (end.getMonth() - start.getMonth())
-  return Math.max(months, 1)
+    (end.getMonth() - start.getMonth()) -
+    (end.getDate() < start.getDate() ? 1 : 0)
+  if (months >= 1) return plural(months, "month")
+  return plural(Math.max(Math.round((+end - +start) / 86_400_000), 1), "day")
 }
 
 function greeting() {
@@ -236,11 +231,10 @@ export default async function DashboardPage() {
                 <div className="border-l border-slate-100 pl-4">
                   <p className="text-sm text-slate-500">Coverage Period</p>
                   <p className="mt-1 text-xl font-bold text-slate-900">
-                    {monthsBetween(
+                    {periodBetween(
                       activeCampaign.registration_start,
                       activeCampaign.registration_end
-                    )}{" "}
-                    <span className="text-sm font-medium">months</span>
+                    )}
                   </p>
                 </div>
               </div>

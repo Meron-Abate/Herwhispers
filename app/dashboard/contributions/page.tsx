@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { formatDate } from "@/lib/format";
 import { markContributionDelivered } from "@/app/actions/contributions";
 import CategoryBadge from "@/app/dashboard/CategoryBadge";
 import PageHeader from "@/app/dashboard/PageHeader";
@@ -59,13 +60,9 @@ export default async function ContributionsPage() {
                 <td className="px-6 py-4">
                   <StatusBadge status={c.delivery_status} />
                 </td>
-                <td className="px-6 py-4 text-slate-500">
+                <td className="whitespace-nowrap px-6 py-4 text-slate-500">
                   {c.delivered_at
-                    ? c.delivered_at.toLocaleDateString("en-GB", {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      })
+                    ? formatDate(c.delivered_at)
                     : "—"}
                 </td>
                 <td className="px-6 py-4 text-right">

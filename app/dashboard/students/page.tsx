@@ -1,6 +1,7 @@
 import PageHeader from "@/app/dashboard/PageHeader"
 import Link from "next/link"
 import { prisma } from "@/lib/prisma"
+import { formatDate } from "@/lib/format"
 import StatusBadge from "@/app/dashboard/StatusBadge"
 import DeleteStudentButton from "./DeleteStudentButton"
 
@@ -162,11 +163,7 @@ export default async function StudentsPage() {
                   </td>
 
                   <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-500">
-                    {new Date(student.created_at).toLocaleDateString("en-GB", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })}
+                    {formatDate(student.created_at)}
                   </td>
 
                   <td className="whitespace-nowrap px-6 py-4 text-sm">

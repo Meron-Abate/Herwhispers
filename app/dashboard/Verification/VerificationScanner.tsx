@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useTransition } from "react"
 import { verifyTokenOrCode, confirmHandover, VerificationResult } from "@/app/actions/verification"
 import StatusBadge from "@/app/dashboard/StatusBadge"
+import { formatDateTime, plural } from "@/lib/format"
 
 export function VerificationScanner() {
   const [query, setQuery] = useState("")
@@ -166,7 +167,7 @@ export function VerificationScanner() {
       try {
         await confirmHandover(currentParticipant.id, quantity)
         setSuccessMsg(
-          `Handover confirmed! Successfully recorded distribution of ${quantity} pack(s) to ${currentParticipant.participant_code}.`
+          `Handover confirmed! Successfully recorded distribution of ${plural(quantity, "pack")} to ${currentParticipant.participant_code}.`
         )
         const refreshed = await verifyTokenOrCode(
           currentParticipant.participant_code
@@ -358,8 +359,8 @@ export function VerificationScanner() {
                     <span>Handover Already Completed</span>
                   </div>
                   <p className="mt-1 text-xs">
-                    This participant received {p.distributions[0].quantity} pack(s) on{" "}
-                    {new Date(p.distributions[0].distributed_at).toLocaleString()}. Duplicate pickup is blocked.
+                    This participant received {plural(p.distributions[0].quantity, "pack")} on{" "}
+                    {formatDateTime(p.distributions[0].distributed_at)}. Duplicate pickup is blocked.
                   </p>
                 </div>
               ) : isEligible ? (

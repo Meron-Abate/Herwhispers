@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import StatusBadge from "@/app/dashboard/StatusBadge"
+import { formatDate } from "@/lib/format"
 import CategoryBadge from "@/app/dashboard/CategoryBadge"
 
 type PartnerDetailPageProps = {
@@ -107,19 +108,11 @@ export default async function PartnerDetailPage({
             {field("Status", <StatusBadge status={partner.is_active ? "Active" : "Inactive"} />)}
             {field(
               "Created",
-              partner.created_at.toLocaleDateString("en-GB", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })
+              formatDate(partner.created_at)
             )}
             {field(
               "Updated",
-              partner.updated_at.toLocaleDateString("en-GB", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })
+              formatDate(partner.updated_at)
             )}
             {field("Contributions", String(partner.partner_contributions.length))}
           </div>
@@ -195,12 +188,8 @@ export default async function PartnerDetailPage({
                     <td className="px-6 py-3">
                       <StatusBadge status={contribution.delivery_status} />
                     </td>
-                    <td className="px-6 py-3 text-slate-500">
-                      {contribution.created_at.toLocaleDateString("en-GB", {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      })}
+                    <td className="whitespace-nowrap px-6 py-3 text-slate-500">
+                      {formatDate(contribution.created_at)}
                     </td>
                   </tr>
                 ))}

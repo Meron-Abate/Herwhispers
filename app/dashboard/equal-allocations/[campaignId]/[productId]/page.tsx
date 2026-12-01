@@ -2,6 +2,7 @@ import PageHeader from "@/app/dashboard/PageHeader"
 import { categoryLabel } from "@/lib/productCategories"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
+import { plural } from "@/lib/format"
 import { getEqualAllocationPreview } from "@/lib/allocations"
 import { triggerEqualAllocation } from "@/app/actions/allocations"
 import SubmitButton from "@/app/dashboard/SubmitButton"
@@ -142,14 +143,14 @@ export default async function EqualAllocationPage({
               <p className="text-sm text-slate-600">
                 Each participant will receive{" "}
                 <span className="font-bold text-slate-900">
-                  {preview.quantityPerParticipant}
+                  {plural(preview.quantityPerParticipant, product.unit || "unit")}
                 </span>
-                {product.unit ? ` ${product.unit}` : " unit(s)"}.
+                .
               </p>
 
               {preview.remainderQuantity > 0 && (
                 <p className="mt-1 text-sm text-slate-500">
-                  {preview.remainderQuantity} unit(s) cannot be divided
+                  {plural(preview.remainderQuantity, product.unit || "unit")} cannot be divided
                   equally and will remain unallocated.
                 </p>
               )}

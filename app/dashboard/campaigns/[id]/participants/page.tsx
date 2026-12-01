@@ -2,6 +2,7 @@ import PageHeader from "@/app/dashboard/PageHeader"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import StatusBadge from "@/app/dashboard/StatusBadge"
+import { formatDate } from "@/lib/format"
 
 type PageProps = {
   params: Promise<{
@@ -207,8 +208,8 @@ export default async function CampaignParticipantsPage({
                           <StatusBadge status={participant.status} />
                         </td>
 
-                        <td className="px-6 py-4 text-sm text-slate-500">
-                          {participant.registered_at.toLocaleDateString()}
+                        <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-500">
+                          {formatDate(participant.registered_at)}
                         </td>
 
                       </tr>

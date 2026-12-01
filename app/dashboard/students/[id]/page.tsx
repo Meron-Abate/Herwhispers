@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import StatusBadge from "@/app/dashboard/StatusBadge"
+import { formatDate } from "@/lib/format"
 import DeleteStudentButton from "../DeleteStudentButton"
 
 type StudentDetailPageProps = {
@@ -118,19 +119,11 @@ export default async function StudentDetailPage({
             {field("Status", <StatusBadge status={student.status} />)}
             {field(
               "Created",
-              student.created_at.toLocaleDateString("en-GB", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })
+              formatDate(student.created_at)
             )}
             {field(
               "Updated",
-              student.updated_at.toLocaleDateString("en-GB", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })
+              formatDate(student.updated_at)
             )}
             {field(
               "Campaigns joined",
@@ -215,12 +208,8 @@ export default async function StudentDetailPage({
                     <td className="px-6 py-3">
                       <StatusBadge status={participant.status} />
                     </td>
-                    <td className="px-6 py-3 text-slate-500">
-                      {participant.registered_at.toLocaleDateString("en-GB", {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      })}
+                    <td className="whitespace-nowrap px-6 py-3 text-slate-500">
+                      {formatDate(participant.registered_at)}
                     </td>
                   </tr>
                 ))}

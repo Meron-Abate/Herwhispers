@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import StatusBadge from "@/app/dashboard/StatusBadge"
+import { formatDate } from "@/lib/format"
 
 type UniversityDetailPageProps = {
   params: Promise<{
@@ -77,19 +78,11 @@ export default async function UniversityDetailPage({
             )}
             {field(
               "Created",
-              university.created_at.toLocaleDateString("en-GB", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })
+              formatDate(university.created_at)
             )}
             {field(
               "Updated",
-              university.updated_at.toLocaleDateString("en-GB", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })
+              formatDate(university.updated_at)
             )}
           </div>
         </div>
@@ -194,12 +187,8 @@ export default async function UniversityDetailPage({
                       <td className="px-6 py-3">
                         <StatusBadge status={student.status} />
                       </td>
-                      <td className="px-6 py-3 text-slate-500">
-                        {student.created_at.toLocaleDateString("en-GB", {
-                          day: "numeric",
-                          month: "short",
-                          year: "numeric",
-                        })}
+                      <td className="whitespace-nowrap px-6 py-3 text-slate-500">
+                        {formatDate(student.created_at)}
                       </td>
                     </tr>
                   )

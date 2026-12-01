@@ -5,6 +5,7 @@ import { notFound } from "next/navigation"
 import type { ReactNode } from "react"
 import { prisma } from "@/lib/prisma"
 import StatusBadge from "@/app/dashboard/StatusBadge"
+import { formatDate, formatDateTime } from "@/lib/format"
 
 export const dynamic = "force-dynamic"
 
@@ -12,29 +13,6 @@ function isValidUUID(value: string) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
     value
   )
-}
-
-function formatDate(value: Date | null | undefined) {
-  if (!value) {
-    return "—"
-  }
-
-  return new Intl.DateTimeFormat("en-GB", {
-    dateStyle: "medium",
-    timeZone: "UTC",
-  }).format(value)
-}
-
-function formatDateTime(value: Date | null | undefined) {
-  if (!value) {
-    return "—"
-  }
-
-  return new Intl.DateTimeFormat("en-GB", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "UTC",
-  }).format(value)
 }
 
 function DetailItem({

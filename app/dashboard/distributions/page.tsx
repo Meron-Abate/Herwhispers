@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma"
+import { formatDate } from "@/lib/format"
 import PageHeader from "@/app/dashboard/PageHeader"
 import StatusBadge from "@/app/dashboard/StatusBadge"
 
@@ -99,12 +100,8 @@ export default async function DistributionsPage() {
                     {distribution.quantity ?? "—"}
                   </td>
 
-                  <td className="px-6 py-4 text-sm text-slate-500">
-                    {distribution.distributed_at.toLocaleDateString("en-GB", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })}
+                  <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-500">
+                    {formatDate(distribution.distributed_at)}
                   </td>
 
                   <td className="px-6 py-4">

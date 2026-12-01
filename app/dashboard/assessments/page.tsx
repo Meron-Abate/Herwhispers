@@ -3,6 +3,7 @@ import PageHeader from "@/app/dashboard/PageHeader"
 import Link from "next/link"
 import { prisma } from "@/lib/prisma"
 import StatusBadge from "@/app/dashboard/StatusBadge"
+import { formatDate } from "@/lib/format"
 
 export default async function AssessmentsPage() {
   const [assessments, resultCounts] = await Promise.all([
@@ -164,8 +165,8 @@ export default async function AssessmentsPage() {
                       <StatusBadge status={assessment.is_active ? "Active" : "Inactive"} />
                     </td>
   
-                    <td className="px-6 py-4 text-sm text-slate-500">
-                      {assessment.created_at.toLocaleDateString()}
+                    <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-500">
+                      {formatDate(assessment.created_at)}
                     </td>
   
                     <td className="px-6 py-4 text-right">

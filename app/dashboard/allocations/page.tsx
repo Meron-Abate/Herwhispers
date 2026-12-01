@@ -2,6 +2,7 @@ import Link from "next/link"
 import PageHeader from "@/app/dashboard/PageHeader"
 import { prisma } from "@/lib/prisma"
 import StatusBadge from "@/app/dashboard/StatusBadge"
+import { formatDate } from "@/lib/format"
 import { approveAllocation } from "@/app/actions/allocations"
 import CategoryBadge from "@/app/dashboard/CategoryBadge"
 import { getInventory } from "@/lib/inventory"
@@ -345,13 +346,13 @@ export default async function AllocationsPage() {
                         </td>
 
                         {/* Created */}
-                        <td className="px-6 py-4 text-sm text-slate-500">
-                          {allocation.created_at.toLocaleDateString()}
+                        <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-500">
+                          {formatDate(allocation.created_at)}
                         </td>
 
-                        <td className="px-6 py-4 text-sm text-slate-500">
+                        <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-500">
                           {allocation.confirmed_at
-                            ? allocation.confirmed_at.toLocaleDateString()
+                            ? formatDate(allocation.confirmed_at)
                             : "Pending"}
                         </td>
 

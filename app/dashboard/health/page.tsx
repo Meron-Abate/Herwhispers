@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma"
 import StatusBadge from "@/app/dashboard/StatusBadge"
+import { formatDate } from "@/lib/format"
 import PageHeader from "@/app/dashboard/PageHeader"
 import {
   assignHealthQuestion,
@@ -10,12 +11,6 @@ import {
 import SubmitButton from "@/app/dashboard/SubmitButton"
 
 export const dynamic = "force-dynamic"
-
-const dateFormat: Intl.DateTimeFormatOptions = {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-}
 
 export default async function HealthPage() {
   const [questions, doctors, categories, stories] = await Promise.all([
@@ -135,10 +130,7 @@ export default async function HealthPage() {
                 </td>
 
                 <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-500">
-                  {new Date(question.created_at).toLocaleDateString(
-                    "en-GB",
-                    dateFormat
-                  )}
+                  {formatDate(question.created_at)}
                 </td>
               </tr>
             ))}
@@ -307,10 +299,7 @@ export default async function HealthPage() {
 
             <div className="mt-4 flex items-center justify-between border-t pt-3">
               <span className="text-xs text-slate-500">
-                {new Date(story.created_at).toLocaleDateString(
-                  "en-GB",
-                  dateFormat
-                )}
+                {formatDate(story.created_at)}
               </span>
 
               <div className="flex gap-3 text-sm">

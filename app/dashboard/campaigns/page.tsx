@@ -4,10 +4,7 @@ import { prisma } from "@/lib/prisma"
 import StatusBadge from "@/app/dashboard/StatusBadge"
 import { completeCampaign } from "@/app/actions/campaigns"
 import SubmitButton from "@/app/dashboard/SubmitButton"
-
-function formatDate(date: Date | null) {
-return date ? date.toLocaleString() : "Not scheduled"
-}
+import { formatDate } from "@/lib/format"
 
 export default async function CampaignsPage() {
 const campaigns = await prisma.campaigns.findMany({
@@ -56,19 +53,15 @@ created_at: "desc",
                   {campaign.assessments.title}
                 </td>
 
-                <td className="px-6 py-5 text-slate-600">
-                  <div>
-                    <span className="font-medium">Start: </span>
-                    {formatDate(campaign.registration_start)}
-                  </div>
-                  <div className="mt-2">
-                    <span className="font-medium">End: </span>
-                    {formatDate(campaign.registration_end)}
-                  </div>
+                <td className="whitespace-nowrap px-6 py-5 text-slate-600">
+                  {formatDate(campaign.registration_start)} –{" "}
+                  {formatDate(campaign.registration_end)}
                 </td>
 
-                <td className="px-6 py-5 text-slate-600">
-                  {formatDate(campaign.distribution_date)}
+                <td className="whitespace-nowrap px-6 py-5 text-slate-600">
+                  {campaign.distribution_date
+                    ? formatDate(campaign.distribution_date)
+                    : "Not scheduled"}
                 </td>
 
                 <td className="px-6 py-5 text-slate-600">

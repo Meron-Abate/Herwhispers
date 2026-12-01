@@ -2,6 +2,7 @@ import PageHeader from "@/app/dashboard/PageHeader"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
+import { formatDate } from "@/lib/format"
 import StatusBadge from "@/app/dashboard/StatusBadge"
 import CategoryBadge from "@/app/dashboard/CategoryBadge"
 
@@ -15,12 +16,6 @@ function isValidUUID(value: string) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
     value
   )
-}
-
-const dateFormat: Intl.DateTimeFormatOptions = {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
 }
 
 function Field({
@@ -126,10 +121,7 @@ export default async function ParticipantDetailPage({
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Campaign">{participant.campaigns.name}</Field>
             <Field label="Registered">
-              {participant.registered_at.toLocaleDateString(
-                "en-GB",
-                dateFormat
-              )}
+              {formatDate(participant.registered_at)}
             </Field>
             <Field label="QR code">
               {participant.qr_codes ? (
@@ -153,7 +145,7 @@ export default async function ParticipantDetailPage({
             <Field label="Score">{String(attempt.total_score)}</Field>
             <Field label="Submitted">
               {attempt.submitted_at
-                ? attempt.submitted_at.toLocaleDateString("en-GB", dateFormat)
+                ? formatDate(attempt.submitted_at)
                 : null}
             </Field>
           </div>
@@ -212,12 +204,9 @@ export default async function ParticipantDetailPage({
                     <td className="px-6 py-3">
                       <StatusBadge status={allocation.status} />
                     </td>
-                    <td className="px-6 py-3 text-slate-500">
+                    <td className="whitespace-nowrap px-6 py-3 text-slate-500">
                       {allocation.confirmed_at
-                        ? allocation.confirmed_at.toLocaleDateString(
-                            "en-GB",
-                            dateFormat
-                          )
+                        ? formatDate(allocation.confirmed_at)
                         : "Pending"}
                     </td>
                   </tr>
@@ -265,11 +254,8 @@ export default async function ParticipantDetailPage({
                     <td className="px-6 py-3">
                       <StatusBadge status={distribution.status} />
                     </td>
-                    <td className="px-6 py-3 text-slate-500">
-                      {distribution.distributed_at.toLocaleDateString(
-                        "en-GB",
-                        dateFormat
-                      )}
+                    <td className="whitespace-nowrap px-6 py-3 text-slate-500">
+                      {formatDate(distribution.distributed_at)}
                     </td>
                   </tr>
                 ))}

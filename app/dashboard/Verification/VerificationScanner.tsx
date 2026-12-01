@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, useTransition } from "react"
 import { verifyTokenOrCode, confirmHandover, VerificationResult } from "@/app/actions/verification"
+import StatusBadge from "@/app/dashboard/StatusBadge"
 
 export function VerificationScanner() {
   const [query, setQuery] = useState("")
@@ -314,25 +315,9 @@ export function VerificationScanner() {
               </div>
 
               <div className="flex items-center gap-3">
-                <span
-                  className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${
-                    isEligible
-                      ? "bg-emerald-100 text-emerald-800"
-                      : "bg-amber-100 text-amber-800"
-                  }`}
-                >
-                  {isEligible ? "ELIGIBLE FOR SUPPORT" : p.assessment?.result || "PENDING"}
-                </span>
+                <StatusBadge status={isEligible ? "ELIGIBLE FOR SUPPORT" : p.assessment?.result || "PENDING"} />
 
-                <span
-                  className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${
-                    isDistributed
-                      ? "bg-purple-100 text-purple-800"
-                      : "bg-blue-100 text-blue-800"
-                  }`}
-                >
-                  {isDistributed ? "DISTRIBUTED" : "AWAITING PICKUP"}
-                </span>
+                <StatusBadge status={isDistributed ? "DISTRIBUTED" : "AWAITING PICKUP"} />
               </div>
             </div>
 

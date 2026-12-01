@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { prisma } from "@/lib/prisma"
+import StatusBadge from "@/app/dashboard/StatusBadge"
 import { deletePartner } from "@/app/actions/partners"
 import PageHeader from "../PageHeader"
 
@@ -85,15 +86,7 @@ export default async function PartnersPage() {
                   </td>
 
                   <td className="px-6 py-4">
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-medium ${
-                        partner.is_active
-                          ? "bg-green-100 text-green-700"
-                          : "bg-slate-100 text-slate-600"
-                      }`}
-                    >
-                      {partner.is_active ? "ACTIVE" : "INACTIVE"}
-                    </span>
+                    <StatusBadge status={partner.is_active ? "Active" : "Inactive"} />
                   </td>
 
                   <td className="px-6 py-4">

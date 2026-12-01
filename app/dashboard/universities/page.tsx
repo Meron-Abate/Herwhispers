@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { prisma } from "@/lib/prisma"
+import StatusBadge from "@/app/dashboard/StatusBadge"
 import { deleteUniversity } from "@/app/actions/universities"
 
 export default async function UniversitiesPage() {
@@ -80,15 +81,7 @@ export default async function UniversitiesPage() {
                 </td>
 
                 <td className="px-6 py-4 text-sm">
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-medium ${
-                      university.is_active
-                        ? "bg-green-100 text-green-700"
-                        : "bg-slate-100 text-slate-600"
-                    }`}
-                  >
-                    {university.is_active ? "ACTIVE" : "INACTIVE"}
-                  </span>
+                  <StatusBadge status={university.is_active ? "Active" : "Inactive"} />
                 </td>
 
                 <td className="px-6 py-4 text-sm">

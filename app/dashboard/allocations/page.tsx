@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { prisma } from "@/lib/prisma"
+import StatusBadge from "@/app/dashboard/StatusBadge"
 import { approveAllocation } from "@/app/actions/allocations"
 import CategoryBadge from "@/app/dashboard/CategoryBadge"
 import { getInventory } from "@/lib/inventory"
@@ -368,21 +369,7 @@ export default async function AllocationsPage() {
 
                         {/* Status */}
                         <td className="px-6 py-4">
-                          {allocation.status ===
-                          "CONFIRMED" ? (
-                            <span className="inline-flex rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 ring-1 ring-inset ring-emerald-200">
-                              CONFIRMED
-                            </span>
-                          ) : allocation.status ===
-                            "CANCELLED" ? (
-                            <span className="inline-flex rounded-full bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 ring-1 ring-inset ring-red-200">
-                              CANCELLED
-                            </span>
-                          ) : (
-                            <span className="inline-flex rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700 ring-1 ring-inset ring-amber-200">
-                              PROPOSED
-                            </span>
-                          )}
+                          <StatusBadge status={allocation.status} />
                         </td>
 
                         {/* Created */}

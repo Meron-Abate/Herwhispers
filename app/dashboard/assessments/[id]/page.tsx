@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
+import StatusBadge from "@/app/dashboard/StatusBadge"
 import DeleteQuestionButton from "./DeleteQuestionButton"
 
 type AssessmentPageProps = {
@@ -13,42 +14,6 @@ function isValidUUID(value: string) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
     value
   )
-}
-
-function getResultStyles(result: string) {
-  switch (result) {
-    case "ELIGIBLE":
-      return "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200"
-
-    case "NEEDS_REVIEW":
-      return "bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200"
-
-    case "NOT_ELIGIBLE":
-      return "bg-red-50 text-red-700 ring-1 ring-inset ring-red-200"
-
-    default:
-      return "bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-200"
-  }
-}
-
-function getResultDot(result: string) {
-  switch (result) {
-    case "ELIGIBLE":
-      return "bg-emerald-500"
-
-    case "NEEDS_REVIEW":
-      return "bg-amber-500"
-
-    case "NOT_ELIGIBLE":
-      return "bg-red-500"
-
-    default:
-      return "bg-slate-400"
-  }
-}
-
-function formatResult(result: string) {
-  return result.replaceAll("_", " ")
 }
 
 export default async function AssessmentPage({
@@ -115,10 +80,7 @@ export default async function AssessmentPage({
 
               <div className="mb-3 flex flex-wrap items-center gap-3">
 
-                <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  ACTIVE
-                </span>
+                <StatusBadge status={assessment.is_active ? "Active" : "Inactive"} />
 
                 <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
                   Assessment
@@ -641,21 +603,7 @@ export default async function AssessmentPage({
 
                       <td className="px-6 py-5">
 
-                        <span
-                          className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wide ${getResultStyles(
-                            rule.result
-                          )}`}
-                        >
-
-                          <span
-                            className={`h-1.5 w-1.5 rounded-full ${getResultDot(
-                              rule.result
-                            )}`}
-                          />
-
-                          {formatResult(rule.result)}
-
-                        </span>
+                        <StatusBadge status={rule.result} />
 
                       </td>
 

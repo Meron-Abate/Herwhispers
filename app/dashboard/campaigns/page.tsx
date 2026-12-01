@@ -1,17 +1,7 @@
 import Link from "next/link"
 import { prisma } from "@/lib/prisma"
+import StatusBadge from "@/app/dashboard/StatusBadge"
 import { completeCampaign } from "@/app/actions/campaigns"
-
-const statusStyles: Record<string, string> = {
-DRAFT: "bg-slate-100 text-slate-700",
-UPCOMING: "bg-blue-100 text-blue-700",
-ACTIVE: "bg-green-100 text-green-700",
-PAUSED: "bg-yellow-100 text-yellow-700",
-REGISTRATION_CLOSED: "bg-orange-100 text-orange-700",
-DISTRIBUTION: "bg-purple-100 text-purple-700",
-COMPLETED: "bg-slate-200 text-slate-800",
-CANCELLED: "bg-red-100 text-red-700",
-}
 
 function formatDate(date: Date | null) {
 return date ? date.toLocaleString() : "Not scheduled"
@@ -94,13 +84,7 @@ created_at: "desc",
                 </td>
 
                 <td className="px-6 py-5">
-                  <span
-                    className={`inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${
-                      statusStyles[campaign.status] ?? "bg-slate-100 text-slate-700"
-                    }`}
-                  >
-                    {campaign.status.replace(/_/g, " ")}
-                  </span>
+                  <StatusBadge status={campaign.status} />
                 </td>
 
                 <td className="px-6 py-5">

@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
+import StatusBadge from "@/app/dashboard/StatusBadge"
 
 type PageProps = {
   params: Promise<{
@@ -234,26 +235,7 @@ export default async function CampaignParticipantsPage({
                         </td>
 
                         <td className="px-6 py-4">
-                          {participant.status ===
-                          "SUPPORTED" ? (
-                            <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
-                              SUPPORTED
-                            </span>
-                          ) : participant.status ===
-                            "ALLOCATED" ? (
-                            <span className="rounded-full bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-700">
-                              ALLOCATED
-                            </span>
-                          ) : participant.status ===
-                            "CANCELLED" ? (
-                            <span className="rounded-full bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700">
-                              CANCELLED
-                            </span>
-                          ) : (
-                            <span className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700">
-                              VERIFIED
-                            </span>
-                          )}
+                          <StatusBadge status={participant.status} />
                         </td>
 
                         <td className="px-6 py-4 text-sm text-slate-500">

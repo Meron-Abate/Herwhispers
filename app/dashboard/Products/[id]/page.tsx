@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
+import StatusBadge from "@/app/dashboard/StatusBadge"
 
 type ProductDetailPageProps = {
   params: Promise<{
@@ -51,7 +52,7 @@ export default async function ProductDetailPage({
     0
   )
 
-  const field = (label: string, value: string | null | undefined) => (
+  const field = (label: string, value: React.ReactNode) => (
     <div>
       <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
         {label}
@@ -98,10 +99,7 @@ export default async function ProductDetailPage({
 
           <div className="grid gap-4 sm:grid-cols-2">
             {field("Unit", product.unit)}
-            {field(
-              "Status",
-              product.is_active ? "ACTIVE" : "INACTIVE"
-            )}
+            {field("Status", <StatusBadge status={product.is_active ? "Active" : "Inactive"} />)}
             {field("Description", product.description)}
             {field(
               "Created",
@@ -212,17 +210,7 @@ export default async function ProductDetailPage({
                       {product.unit}
                     </td>
                     <td className="px-6 py-3">
-                      <span
-                        className={`rounded-full px-3 py-1 text-xs font-medium ${
-                          contribution.delivery_status === "DELIVERED"
-                            ? "bg-green-100 text-green-700"
-                            : contribution.delivery_status === "CANCELLED"
-                              ? "bg-red-100 text-red-700"
-                              : "bg-amber-100 text-amber-700"
-                        }`}
-                      >
-                        {contribution.delivery_status.replaceAll("_", " ")}
-                      </span>
+                      <StatusBadge status={contribution.delivery_status} />
                     </td>
                     <td className="px-6 py-3 text-slate-500">
                       {contribution.created_at.toLocaleDateString("en-GB", {

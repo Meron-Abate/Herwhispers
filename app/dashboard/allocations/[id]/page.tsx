@@ -3,6 +3,7 @@ import { categoryLabel } from "@/lib/productCategories"
 import { notFound } from "next/navigation"
 import type { ReactNode } from "react"
 import { prisma } from "@/lib/prisma"
+import StatusBadge from "@/app/dashboard/StatusBadge"
 
 export const dynamic = "force-dynamic"
 
@@ -33,30 +34,6 @@ function formatDateTime(value: Date | null | undefined) {
     timeStyle: "short",
     timeZone: "UTC",
   }).format(value)
-}
-
-function StatusBadge({ status }: { status: string }) {
-  if (status === "CONFIRMED") {
-    return (
-      <span className="inline-flex rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 ring-1 ring-inset ring-emerald-200">
-        CONFIRMED
-      </span>
-    )
-  }
-
-  if (status === "CANCELLED") {
-    return (
-      <span className="inline-flex rounded-full bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 ring-1 ring-inset ring-red-200">
-        CANCELLED
-      </span>
-    )
-  }
-
-  return (
-    <span className="inline-flex rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700 ring-1 ring-inset ring-amber-200">
-      PROPOSED
-    </span>
-  )
 }
 
 function DetailItem({

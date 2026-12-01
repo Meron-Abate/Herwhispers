@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma"
+import StatusBadge from "@/app/dashboard/StatusBadge"
 import PageHeader from "@/app/dashboard/PageHeader"
 import {
   assignHealthQuestion,
@@ -85,9 +86,7 @@ export default async function HealthPage() {
                 </td>
 
                 <td className="px-6 py-4 text-sm">
-                  <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 ring-1 ring-inset ring-slate-500/20">
-                    {question.status}
-                  </span>
+                  <StatusBadge status={question.status} />
                 </td>
 
                 <td className="px-6 py-4 text-sm">
@@ -253,15 +252,7 @@ export default async function HealthPage() {
                   )}
                 </td>
                 <td className="px-6 py-4 text-sm">
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-medium ${
-                      doctor.is_active
-                        ? "bg-green-100 text-green-700"
-                        : "bg-slate-100 text-slate-600"
-                    }`}
-                  >
-                    {doctor.is_active ? "ACTIVE" : "INACTIVE"}
-                  </span>
+                  <StatusBadge status={doctor.is_active ? "Active" : "Inactive"} />
                 </td>
                 <td className="px-6 py-4 text-right text-sm">
                   <form action={toggleDoctor}>
@@ -307,9 +298,7 @@ export default async function HealthPage() {
                 <span className="text-xs font-semibold text-violet-700">
                   {story.health_categories.name}
                 </span>
-                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 ring-1 ring-inset ring-slate-500/20">
-                  {story.status}
-                </span>
+                <StatusBadge status={story.status} />
               </div>
 
               <p className="mt-3 whitespace-pre-wrap text-sm text-slate-900">

@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
+import StatusBadge from "@/app/dashboard/StatusBadge"
 
 type UniversityDetailPageProps = {
   params: Promise<{
@@ -209,9 +210,7 @@ export default async function UniversityDetailPage({
                         {student.phone ?? "—"}
                       </td>
                       <td className="px-6 py-3">
-                        <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
-                          {student.status}
-                        </span>
+                        <StatusBadge status={student.status} />
                       </td>
                       <td className="px-6 py-3 text-slate-500">
                         {student.created_at.toLocaleDateString("en-GB", {

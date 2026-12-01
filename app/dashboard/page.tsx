@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { prisma } from "@/lib/prisma"
+import StatusBadge from "@/app/dashboard/StatusBadge"
 
 function formatDate(value: Date) {
   return value.toLocaleDateString("en-US", {
@@ -194,18 +195,7 @@ export default async function DashboardPage() {
               Current Campaign
             </h2>
             {activeCampaign && (
-              <span
-                className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                  activeCampaign.status === "ACTIVE"
-                    ? "bg-emerald-100 text-emerald-700"
-                    : "bg-violet-100 text-violet-700"
-                }`}
-              >
-                {activeCampaign.status === "ACTIVE"
-                  ? "Active"
-                  : activeCampaign.status.charAt(0) +
-                    activeCampaign.status.slice(1).toLowerCase()}
-              </span>
+              <StatusBadge status={activeCampaign.status} />
             )}
           </div>
 
@@ -412,20 +402,7 @@ export default async function DashboardPage() {
                         packs
                       </td>
                       <td className="px-4 py-4">
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                            campaign.status === "ACTIVE"
-                              ? "bg-emerald-100 text-emerald-700"
-                              : campaign.status === "COMPLETED"
-                                ? "bg-violet-100 text-violet-700"
-                                : "bg-slate-100 text-slate-600"
-                          }`}
-                        >
-                          {campaign.status === "ACTIVE"
-                            ? "Active"
-                            : campaign.status.charAt(0) +
-                              campaign.status.slice(1).toLowerCase()}
-                        </span>
+                        <StatusBadge status={campaign.status} />
                       </td>
                     </tr>
                   ))}

@@ -1,6 +1,7 @@
 
 import Link from "next/link"
 import { prisma } from "@/lib/prisma"
+import StatusBadge from "@/app/dashboard/StatusBadge"
 
 export default async function AssessmentsPage() {
   const [assessments, resultCounts] = await Promise.all([
@@ -167,15 +168,7 @@ export default async function AssessmentsPage() {
                       </td>
   
                     <td className="px-6 py-4">
-                      <span
-                        className={`rounded-full px-3 py-1 text-xs font-medium ${
-                          assessment.is_active
-                            ? "bg-green-100 text-green-700"
-                            : "bg-slate-100 text-slate-600"
-                        }`}
-                      >
-                        {assessment.is_active ? "ACTIVE" : "INACTIVE"}
-                      </span>
+                      <StatusBadge status={assessment.is_active ? "Active" : "Inactive"} />
                     </td>
   
                     <td className="px-6 py-4 text-sm text-slate-500">

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma"
+import StatusBadge from "@/app/dashboard/StatusBadge"
 import { VerificationScanner } from "./VerificationScanner"
 
 export const dynamic = "force-dynamic"
@@ -43,7 +44,6 @@ export default async function VerificationPage() {
         <div className="mt-4 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {participants.map((participant) => {
             const isDistributed = participant.distributions.length > 0
-            const isEligible = participant.assessment_attempts?.result === "ELIGIBLE"
 
             return (
               <div
@@ -56,15 +56,7 @@ export default async function VerificationPage() {
                       {participant.participant_code}
                     </h3>
 
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                        isEligible
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-slate-100 text-slate-700"
-                      }`}
-                    >
-                      {participant.status}
-                    </span>
+                    <StatusBadge status={participant.status} />
                   </div>
 
                   <p className="mt-3 text-sm text-slate-700">

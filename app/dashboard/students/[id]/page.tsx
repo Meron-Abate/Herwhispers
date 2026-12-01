@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
+import StatusBadge from "@/app/dashboard/StatusBadge"
 import DeleteStudentButton from "../DeleteStudentButton"
 
 type StudentDetailPageProps = {
@@ -52,7 +53,7 @@ export default async function StudentDetailPage({
     [student.first_name, student.last_name].filter(Boolean).join(" ") ||
     "Unnamed student"
 
-  const field = (label: string, value: string | null | undefined) => (
+  const field = (label: string, value: React.ReactNode) => (
     <div>
       <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
         {label}
@@ -123,7 +124,7 @@ export default async function StudentDetailPage({
           </h2>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            {field("Status", student.status)}
+            {field("Status", <StatusBadge status={student.status} />)}
             {field(
               "Created",
               student.created_at.toLocaleDateString("en-GB", {
@@ -172,19 +173,7 @@ export default async function StudentDetailPage({
                     </p>
                   </div>
 
-                  <span
-                    className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${
-                      attempt.result === "ELIGIBLE"
-                        ? "bg-green-100 text-green-700"
-                        : attempt.result === "NOT_ELIGIBLE"
-                          ? "bg-red-100 text-red-700"
-                          : attempt.result === "NEEDS_REVIEW"
-                            ? "bg-amber-100 text-amber-700"
-                            : "bg-slate-100 text-slate-600"
-                    }`}
-                  >
-                    {attempt.result?.replaceAll("_", " ") ?? "Pending"}
-                  </span>
+                  <StatusBadge status={attempt.result ?? "Pending"} />
                 </li>
               ))}
             </ul>
@@ -233,9 +222,7 @@ export default async function StudentDetailPage({
                       {participant.participant_code}
                     </td>
                     <td className="px-6 py-3">
-                      <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 ring-1 ring-inset ring-slate-500/20">
-                        {participant.status}
-                      </span>
+                      <StatusBadge status={participant.status} />
                     </td>
                     <td className="px-6 py-3 text-slate-500">
                       {participant.registered_at.toLocaleDateString("en-GB", {

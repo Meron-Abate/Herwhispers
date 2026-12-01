@@ -1,10 +1,14 @@
 "use server"
 
+import { requireAdmin } from "@/lib/auth"
+
 import { redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
 import { prisma } from "@/lib/prisma"
 
 export async function createUniversity(formData: FormData) {
+  await requireAdmin()
+
   const name = String(formData.get("name") ?? "").trim()
   const code = String(formData.get("code") ?? "").trim()
   const is_active = formData.get("is_active") === "on"
@@ -26,6 +30,8 @@ export async function createUniversity(formData: FormData) {
 }
 
 export async function updateUniversity(formData: FormData) {
+  await requireAdmin()
+
   const id = String(formData.get("id") ?? "").trim()
   const name = String(formData.get("name") ?? "").trim()
   const code = String(formData.get("code") ?? "").trim()
@@ -58,6 +64,8 @@ export async function updateUniversity(formData: FormData) {
 }
 
 export async function deleteUniversity(formData: FormData) {
+  await requireAdmin()
+
   const id = String(formData.get("id") ?? "").trim()
 
   if (!id) {

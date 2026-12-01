@@ -1,10 +1,14 @@
 "use server"
 
+import { requireAdmin } from "@/lib/auth"
+
 import { redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
 import { prisma } from "@/lib/prisma"
 
 export async function updateStudent(formData: FormData) {
+  await requireAdmin()
+
   const id = String(formData.get("id") ?? "").trim()
 
   if (!id) {
@@ -47,6 +51,8 @@ export type DeleteStudentResult = {
 export async function removeStudent(
   id: string
 ): Promise<DeleteStudentResult> {
+  await requireAdmin()
+
   if (!id) {
     return { ok: false, error: "Student ID is required." }
   }

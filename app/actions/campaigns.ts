@@ -1,5 +1,7 @@
 "use server";
 
+import { requireAdmin } from "@/lib/auth"
+
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -13,6 +15,8 @@ export async function createCampaign(
   prevState: CampaignFormState,
   formData: FormData,
 ): Promise<CampaignFormState> {
+  await requireAdmin()
+
   const name = String(formData.get("name") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
   const assessmentId = String(formData.get("assessment_id") ?? "").trim();
@@ -114,6 +118,8 @@ export async function createCampaign(
 }
 
 export async function completeCampaign(formData: FormData) {
+  await requireAdmin()
+
   const campaignId = String(formData.get("campaignId") ?? "").trim();
 
   if (!campaignId) {

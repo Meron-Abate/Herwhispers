@@ -1,5 +1,7 @@
 "use server"
 
+import { requireAdmin } from "@/lib/auth"
+
 import { redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
 import { prisma } from "@/lib/prisma"
@@ -11,6 +13,8 @@ export async function triggerEqualAllocation(
   campaignId: string,
   campaignProductId: string
 ) {
+  await requireAdmin()
+
   // Available quantity is derived on the server from delivered partner
   // contributions minus existing allocations, never from the client.
   await createEqualAllocations(
@@ -28,6 +32,8 @@ export async function triggerEqualAllocation(
 export async function approveAllocation(
   allocationId: string
 ) {
+  await requireAdmin()
+
   // updateMany with the PROPOSED guard makes repeated clicks a no-op
   // instead of overwriting an already confirmed/cancelled record.
   await prisma.allocations.updateMany({

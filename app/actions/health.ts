@@ -1,9 +1,13 @@
 "use server"
 
+import { requireAdmin } from "@/lib/auth"
+
 import { revalidatePath } from "next/cache"
 import { prisma } from "@/lib/prisma"
 
 export async function createDoctor(formData: FormData) {
+  await requireAdmin()
+
   const fullName = String(formData.get("full_name") ?? "").trim()
   const telegramIdValue = String(formData.get("telegram_id") ?? "").trim()
   const categoryId = String(formData.get("category_id") ?? "").trim()
@@ -28,6 +32,8 @@ export async function createDoctor(formData: FormData) {
 }
 
 export async function toggleDoctor(formData: FormData) {
+  await requireAdmin()
+
   const id = String(formData.get("id") ?? "").trim()
 
   if (!id) {
@@ -49,6 +55,8 @@ export async function toggleDoctor(formData: FormData) {
 }
 
 export async function assignHealthQuestion(formData: FormData) {
+  await requireAdmin()
+
   const questionId = String(formData.get("question_id") ?? "").trim()
   const doctorId = String(formData.get("doctor_id") ?? "").trim()
 
@@ -74,6 +82,8 @@ export async function assignHealthQuestion(formData: FormData) {
 }
 
 export async function setStoryStatus(formData: FormData) {
+  await requireAdmin()
+
   const id = String(formData.get("id") ?? "").trim()
   const status = String(formData.get("status") ?? "").trim()
 

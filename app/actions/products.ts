@@ -1,5 +1,7 @@
 "use server"
 
+import { requireAdmin } from "@/lib/auth"
+
 import { redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
 import { prisma } from "@/lib/prisma"
@@ -18,6 +20,8 @@ function readCategory(formData: FormData) {
 }
 
 export async function createProduct(formData: FormData) {
+  await requireAdmin()
+
   const name = String(formData.get("name") ?? "").trim()
   const description = String(formData.get("description") ?? "").trim()
   const unit = String(formData.get("unit") ?? "").trim() || "piece"
@@ -43,6 +47,8 @@ export async function createProduct(formData: FormData) {
 }
 
 export async function updateProduct(formData: FormData) {
+  await requireAdmin()
+
   const id = String(formData.get("id") ?? "").trim()
   const name = String(formData.get("name") ?? "").trim()
   const description = String(formData.get("description") ?? "").trim()
@@ -74,6 +80,8 @@ export async function updateProduct(formData: FormData) {
 }
 
 export async function deleteProduct(formData: FormData) {
+  await requireAdmin()
+
   const id = String(formData.get("id") ?? "").trim()
 
   if (!id) {

@@ -1,5 +1,7 @@
 "use server";
 
+import { requireAdmin } from "@/lib/auth"
+
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -15,6 +17,8 @@ export async function createContribution(
   prevState: ContributionFormState,
   formData: FormData,
 ): Promise<ContributionFormState> {
+  await requireAdmin()
+
   // 1. Extract data
   const partnerId = String(formData.get("partner_id") ?? "").trim();
   const category = String(formData.get("category") ?? "").trim();
@@ -87,6 +91,8 @@ export async function createContribution(
 
 /** A pending donation has arrived: it now counts as stock. */
 export async function markContributionDelivered(formData: FormData) {
+  await requireAdmin()
+
   const id = String(formData.get("id") ?? "").trim();
 
   if (!id) {

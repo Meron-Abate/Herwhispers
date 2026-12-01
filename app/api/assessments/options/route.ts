@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 
@@ -8,6 +9,8 @@ function isValidUUID(value: string) {
 }
 
 export async function POST(request: Request) {
+  await requireAdmin()
+
   try {
     const formData = await request.formData()
 

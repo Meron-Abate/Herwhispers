@@ -1,5 +1,7 @@
 "use server"
 
+import { requireAdmin } from "@/lib/auth"
+
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 
@@ -53,6 +55,8 @@ export type VerificationResult = {
 export async function verifyTokenOrCode(
   input: string
 ): Promise<VerificationResult> {
+  await requireAdmin()
+
   let query = input.trim()
 
   if (!query) {
@@ -209,6 +213,8 @@ export async function confirmHandover(
   participantId: string,
   quantityToDistribute: number = 2
 ) {
+  await requireAdmin()
+
   const participant = await prisma.participants.findUnique({
     where: { id: participantId },
     include: {

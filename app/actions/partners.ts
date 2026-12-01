@@ -1,5 +1,7 @@
 "use server"
 
+import { requireAdmin } from "@/lib/auth"
+
 import { redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
 import { prisma } from "@/lib/prisma"
@@ -9,6 +11,8 @@ import { PRODUCT_CATEGORIES } from "@/lib/productCategories"
 const LIST_PATH = "/dashboard/Partners"
 
 export async function createPartner(formData: FormData) {
+  await requireAdmin()
+
   const company_name = String(formData.get("company_name") ?? "").trim()
   const contact_person = String(formData.get("contact_person") ?? "").trim()
   const phone = String(formData.get("phone") ?? "").trim()
@@ -78,6 +82,8 @@ export async function createPartner(formData: FormData) {
 }
 
 export async function updatePartner(formData: FormData) {
+  await requireAdmin()
+
   const id = String(formData.get("id") ?? "").trim()
   const company_name = String(formData.get("company_name") ?? "").trim()
   const contact_person = String(formData.get("contact_person") ?? "").trim()
@@ -112,6 +118,8 @@ export async function updatePartner(formData: FormData) {
 }
 
 export async function deletePartner(formData: FormData) {
+  await requireAdmin()
+
   const id = String(formData.get("id") ?? "").trim()
 
   if (!id) {

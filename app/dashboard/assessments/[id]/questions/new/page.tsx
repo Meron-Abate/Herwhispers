@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth"
 import Link from "next/link"
 import PageHeader from "@/app/dashboard/PageHeader"
 import { notFound, redirect } from "next/navigation"
@@ -17,6 +18,7 @@ function isValidUUID(value: string) {
 
 async function createQuestion(formData: FormData) {
   "use server"
+  await requireAdmin()
 
   const assessmentId = String(formData.get("assessmentId") || "")
   const prompt = String(formData.get("prompt") || "").trim()

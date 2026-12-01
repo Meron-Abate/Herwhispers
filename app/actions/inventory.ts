@@ -1,5 +1,7 @@
 "use server"
 
+import { requireAdmin } from "@/lib/auth"
+
 import { revalidatePath } from "next/cache"
 import { prisma } from "@/lib/prisma"
 import { ensureCategoryProduct, getInventory } from "@/lib/inventory"
@@ -24,6 +26,8 @@ export async function assignStockToCampaign(
   _prev: InventoryActionResult,
   formData: FormData
 ): Promise<InventoryActionResult> {
+  await requireAdmin()
+
   const category = String(formData.get("category") ?? "").trim()
   const campaignId = String(formData.get("campaign_id") ?? "").trim()
   const quantity = Number(formData.get("quantity"))
@@ -87,6 +91,8 @@ export async function setCampaignStock(
   campaignProductId: string,
   quantity: number
 ): Promise<InventoryActionResult> {
+  await requireAdmin()
+
   if (!Number.isInteger(quantity) || quantity < 0) {
     return { ok: false, error: "Quantity must be a whole number, 0 or more." }
   }

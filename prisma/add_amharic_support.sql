@@ -7,3 +7,7 @@ ALTER TABLE answer_options ADD COLUMN IF NOT EXISTS label_am TEXT;
 
 ALTER TABLE assessments ADD COLUMN IF NOT EXISTS title_am VARCHAR(200);
 ALTER TABLE assessments ADD COLUMN IF NOT EXISTS description_am TEXT;
+
+ALTER TABLE health_categories ADD COLUMN IF NOT EXISTS name_am VARCHAR(100);
+
+ALTER TABLE eligibility_rules ADD COLUMN IF NOT EXISTS reason_am TEXT;

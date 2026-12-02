@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache"
 import { prisma } from "@/lib/prisma"
 import { registerParticipant } from "@/lib/registration"
 import { notify, qrPhoto } from "@/telegram/notify"
-import { t } from "@/telegram/i18n"
+import { localizeReason, t } from "@/telegram/i18n"
 import type { FormState } from "@/lib/forms"
 
 /**
@@ -55,7 +55,8 @@ export async function reviewAttempt(
       where: { id },
       include: { students: true },
     })
-    const tr = t(attempt.students.language)
+    const lang = attempt.students.language
+    const tr = t(lang)
     const chatId = attempt.students.telegram_id
 
     if (decision === "ELIGIBLE") {
@@ -69,7 +70,13 @@ export async function reviewAttempt(
       )
     } else {
       await notify(chatId, (api, chat) =>
-        api.sendMessage(chat, tr.registrationStatus(tr.resultLabel.NOT_ELIGIBLE, reason))
+        api.sendMessage(
+          chat,
+          tr.registrationStatus(
+            tr.resultLabel.NOT_ELIGIBLE,
+            localizeReason(reason, null, lang)
+          )
+        )
       )
     }
 

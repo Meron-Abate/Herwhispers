@@ -26,6 +26,7 @@ export async function createRule(
   const name = text(formData, "name")
   const result = text(formData, "result") as (typeof RESULTS)[number]
   const reason = text(formData, "reason")
+  const reasonAm = text(formData, "reason_am")
   const minimumScore = optionalInt(text(formData, "minimum_score"))
   const maximumScore = optionalInt(text(formData, "maximum_score"))
   const priority = Number(text(formData, "priority"))
@@ -60,6 +61,7 @@ export async function createRule(
         maximum_score: maximumScore,
         result,
         reason: reason || null,
+        reason_am: reasonAm || null,
         priority,
       },
     })

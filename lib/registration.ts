@@ -75,9 +75,20 @@ export async function completeRegistration(attemptId: string) {
   const evaluation = await evaluateAssessment(attemptId)
 
   if (evaluation.result !== "ELIGIBLE") {
+    const matchingRule = evaluation.result_reason
+      ? await prisma.eligibility_rules.findFirst({
+          where: {
+            assessment_id: evaluation.assessment_id,
+            reason: evaluation.result_reason,
+          },
+          select: { reason_am: true },
+        })
+      : null
+
     return {
       result: evaluation.result,
       reason: evaluation.result_reason,
+      reasonAm: matchingRule?.reason_am ?? null,
     }
   }
 
@@ -91,5 +102,6 @@ export async function completeRegistration(attemptId: string) {
     participant,
     qrCode,
     reason: evaluation.result_reason,
+    reasonAm: null,
   }
 }

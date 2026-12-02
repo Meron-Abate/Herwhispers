@@ -39,7 +39,7 @@ import {
 } from "@/telegram/keyboards/mainMenu"
 
 import { qrPhoto } from "@/telegram/notify"
-import { t } from "./i18n"
+import { localizeReason, t } from "./i18n"
 
 export const bot = new Bot(
   process.env.TELEGRAM_BOT_TOKEN!
@@ -215,22 +215,16 @@ bot.command("start", async (ctx) => {
     forgetStudent(ctx.from.id)
     await clearBotState(BigInt(ctx.from.id))
 
-    await getOrCreateStudent({
+    const student = await getOrCreateStudent({
       telegramId: BigInt(ctx.from.id),
       firstName: ctx.from.first_name,
       lastName: ctx.from.last_name,
       username: ctx.from.username,
     })
 
-    // If student has already chosen a language, show welcome & main menu
-    // with a prominent Language Switch button.
-    // If it's their first time without an explicit choice, prompt language.
-    await ctx.reply(
-      "Please choose your preferred language / እባክዎ ቋንቋዎን ይምረጡ:",
-      {
-        reply_markup: languageKeyboard(),
-      }
-    )
+    await ctx.reply(t(student.language).chooseLanguage, {
+      reply_markup: languageKeyboard(),
+    })
   }
 })
 
@@ -241,12 +235,13 @@ bot.command("start", async (ctx) => {
 */
 
 bot.command(["language", "lang"], async (ctx) => {
-  await ctx.reply(
-    "Please choose your preferred language / እባክዎ ቋንቋዎን ይምረጡ:",
-    {
-      reply_markup: languageKeyboard(),
-    }
-  )
+  const student = ctx.from
+    ? await getOrCreateStudent({ telegramId: BigInt(ctx.from.id) })
+    : null
+
+  await ctx.reply(t(student?.language).chooseLanguage, {
+    reply_markup: languageKeyboard(),
+  })
 })
 
 /*
@@ -260,12 +255,13 @@ bot.callbackQuery("change_language", async (ctx) => {
     await ctx.answerCallbackQuery()
   } catch {}
 
-  await ctx.reply(
-    "Please choose your preferred language / እባክዎ ቋንቋዎን ይምረጡ:",
-    {
-      reply_markup: languageKeyboard(),
-    }
-  )
+  const student = await getOrCreateStudent({
+    telegramId: BigInt(ctx.from.id),
+  })
+
+  await ctx.reply(t(student.language).chooseLanguage, {
+    reply_markup: languageKeyboard(),
+  })
 })
 
 /*
@@ -316,7 +312,9 @@ async function sendCategoryPicker(
   const keyboard = new InlineKeyboard()
 
   for (const category of categories) {
-    keyboard.text(category.name, `${prefix}:${category.id}`).row()
+    const label =
+      lang === "am" && category.name_am ? category.name_am : category.name
+    keyboard.text(label, `${prefix}:${category.id}`).row()
   }
 
   await ctx.reply(prompt, { reply_markup: keyboard })
@@ -332,14 +330,7 @@ bot.callbackQuery("doctor_question", async (ctx) => {
   })
   const lang = student?.language || "en"
 
-  await sendCategoryPicker(
-    ctx,
-    "hq_cat",
-    lang === "am"
-      ? "ጥያቄዎ ስለምንድን ነው? እባክዎ ምድብ ይምረጡ:"
-      : "What is your question about? Choose a category:",
-    lang
-  )
+  await sendCategoryPicker(ctx, "hq_cat", t(lang).doctorChooseCategory, lang)
 })
 
 bot.callbackQuery(/^hq_cat:(.+)$/, async (ctx) => {
@@ -356,14 +347,7 @@ bot.callbackQuery(/^hq_cat:(.+)$/, async (ctx) => {
     category_id: ctx.match[1],
   })
 
-  await ctx.reply(
-    lang === "am"
-      ? "እባክዎ የጤና ጥያቄዎን በአንድ መልእክት ይጻፉ።\n\nስምዎ እና የቴሌግራም መረጃዎ ለዶክተሩ አይገለጽም። መልሱ እዚሁ በቻት ይላክልዎታል።\n\nለመሰረዝ /start ይላኩ።"
-      : "Please type your health question in one message.\n\n" +
-          "Your name and Telegram details are never shared with the doctor. " +
-          "The answer will be sent to you here in this chat.\n\n" +
-          "Send /start to cancel."
-  )
+  await ctx.reply(t(lang).doctorQuestionPrompt)
 })
 
 /*
@@ -382,14 +366,7 @@ bot.callbackQuery("anonymous_story", async (ctx) => {
   })
   const lang = student?.language || "en"
 
-  await sendCategoryPicker(
-    ctx,
-    "story_cat",
-    lang === "am"
-      ? "ለታሪክዎ የሚስማማውን ምድብ ይምረጡ:"
-      : "Choose the category that best fits your story:",
-    lang
-  )
+  await sendCategoryPicker(ctx, "story_cat", t(lang).storyChooseCategory, lang)
 })
 
 bot.callbackQuery(/^story_cat:(.+)$/, async (ctx) => {
@@ -406,13 +383,7 @@ bot.callbackQuery(/^story_cat:(.+)$/, async (ctx) => {
     category_id: ctx.match[1],
   })
 
-  await ctx.reply(
-    lang === "am"
-      ? "እባክዎ ታሪክዎን በአንድ መልእክት ይጻፉ።\n\nታሪኩ ማንነትዎ ሳይገለጽ ይቀመጣል: ስምዎ ወይም የቴሌግራም አድራሻዎ አይመዘገብም።\n\nለመሰረዝ /start ይላኩ።"
-      : "Please type your story in one message.\n\n" +
-          "It is saved anonymously: we do not store your name, username or Telegram ID with it.\n\n" +
-          "Send /start to cancel."
-  )
+  await ctx.reply(t(lang).storyPrompt)
 })
 
 /*
@@ -461,10 +432,9 @@ bot.on("message:text", async (ctx) => {
   const state = await getBotState(telegramId)
 
   if (!state) {
-    await ctx.reply(
-      lang === "am" ? "እባክዎ ከማውጫው ውስጥ አንዱን ይምረጡ።" : "Please choose an option from the menu.",
-      { reply_markup: mainMenuKeyboard(lang) }
-    )
+    await ctx.reply(tr.chooseFromMenu, {
+      reply_markup: mainMenuKeyboard(lang),
+    })
     return
   }
 
@@ -862,7 +832,41 @@ async function finishRegistration(
     return
   }
 
+  const localizedReason = localizeReason(
+    registration.reason,
+    registration.reasonAm,
+    lang
+  )
+
   await ctx.reply(
-    tr.registrationStatus(tr.resultLabel[registration.result ?? "NEEDS_REVIEW"], registration.reason)
+    tr.registrationStatus(tr.resultLabel[registration.result ?? "NEEDS_REVIEW"], localizedReason)
   )
 }
+
+/*
+|--------------------------------------------------------------------------
+| Non-text messages fallback
+|--------------------------------------------------------------------------
+*/
+
+bot.on("message", async (ctx) => {
+  if (!ctx.from) return
+  const student = await getOrCreateStudent({ telegramId: BigInt(ctx.from.id) })
+  const lang = student?.language || "en"
+  const tr = t(lang)
+  const state = await getBotState(BigInt(ctx.from.id))
+
+  if (!state) {
+    await ctx.reply(tr.pleaseSendText, {
+      reply_markup: mainMenuKeyboard(lang),
+    })
+    return
+  }
+
+  if (state.state === "assessment") {
+    await ctx.reply(tr.answerWithButtons)
+    return
+  }
+
+  await ctx.reply(tr.pleaseSendText)
+})

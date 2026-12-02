@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache"
 import { prisma } from "@/lib/prisma"
 import { assignDoctor } from "@/lib/health"
 import { notify } from "@/telegram/notify"
+import { t } from "@/telegram/i18n"
 import { save, type FormState } from "@/lib/forms"
 
 /** Runs a health mutation, refreshing the page on success and returning failures for inline display. */
@@ -104,13 +105,24 @@ export async function assignHealthQuestion(
       return { notice: "Assigned. The doctor has no Telegram ID, so they were not notified." }
     }
 
+    const doctorStudent = await prisma.students.findUnique({
+      where: { telegram_id: doctor.telegram_id },
+      select: { language: true },
+    })
+    const lang = doctorStudent?.language ?? "en"
+    const tr = t(lang)
+    const categoryLabel =
+      lang === "am" && question.health_categories.name_am
+        ? question.health_categories.name_am
+        : question.health_categories.name
+
     const sent = await notify(doctor.telegram_id, (api, chatId) =>
       api.sendMessage(
         chatId,
-        `New ${question.health_categories.name} question:\n\n${question.question_text}`,
+        tr.doctorNewQuestion(categoryLabel, question.question_text),
         {
           reply_markup: new InlineKeyboard().text(
-            "Reply",
+            tr.btnReply,
             `hq_reply:${question.id}`
           ),
         }

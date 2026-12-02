@@ -198,7 +198,7 @@ export default async function NewRulePage({
               </div>
 
 
-              {/* Reason */}
+              {/* Reason (English) */}
 
               <div>
 
@@ -206,14 +206,35 @@ export default async function NewRulePage({
                   htmlFor="reason"
                   className="mb-2 block text-sm font-semibold text-slate-800"
                 >
-                  Reason
+                  Reason (English)
                 </label>
 
                 <textarea
                   id="reason"
                   name="reason"
-                  rows={4}
+                  rows={3}
                   placeholder="Explain why this score range produces this result..."
+                  className="w-full resize-none"
+                />
+
+              </div>
+
+              {/* Reason (Amharic) */}
+
+              <div>
+
+                <label
+                  htmlFor="reason_am"
+                  className="mb-2 block text-sm font-semibold text-slate-800"
+                >
+                  Reason (Amharic / አማርኛ)
+                </label>
+
+                <textarea
+                  id="reason_am"
+                  name="reason_am"
+                  rows={3}
+                  placeholder="ውጤቱ ለምን እንደተሰጠ በአማርኛ ይግለጹ..."
                   className="w-full resize-none"
                 />
 

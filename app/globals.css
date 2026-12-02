@@ -90,8 +90,12 @@ body {
     select::picker-icon {
       display: none;
     }
+    /* At least as wide as the select, wide enough for its options, never wider than the screen. */
     ::picker(select) {
-      width: anchor-size(width);
+      min-width: anchor-size(width);
+      width: max-content;
+      max-width: calc(100vw - 2rem);
+      position-try-fallbacks: flip-inline;
       margin-block: 0.375rem;
       padding: 0.375rem;
       border: 1px solid var(--color-slate-200);

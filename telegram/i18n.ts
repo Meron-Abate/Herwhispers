@@ -57,6 +57,8 @@ export const translations = {
     doctorReplyPrompt: "Type your answer in one message and it will be sent to the student.",
     doctorReplyRefused: "This question is not assigned to you or has already been answered.",
     doctorAnswerSent: "Your answer was sent to the student.",
+    doctorAnswerSaved:
+      "Your answer was saved, but the student could not be reached on Telegram.",
     doctorNewQuestion: (category: string, text: string) =>
       `New ${category} question:\n\n${text}`,
     btnReply: "Reply",
@@ -123,6 +125,8 @@ export const translations = {
     doctorReplyPrompt: "መልስዎን በአንድ መልእክት ይጻፉ፤ ለተማሪዋ ይላካል።",
     doctorReplyRefused: "ይህ ጥያቄ ለእርስዎ አልተመደበም ወይም አስቀድሞ ተመልሷል።",
     doctorAnswerSent: "መልስዎ ለተማሪዋ ተልኳል።",
+    doctorAnswerSaved:
+      "መልስዎ ተቀምጧል፣ ነገር ግን ተማሪዋን በቴሌግራም ማግኘት አልተቻለም።",
     doctorNewQuestion: (category: string, text: string) =>
       `አዲስ የ${category} ጥያቄ:\n\n${text}`,
     btnReply: "መልስ ይስጡ",

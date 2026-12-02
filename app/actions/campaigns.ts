@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { syncCampaignStatuses } from "@/lib/campaigns";
 
 export type CampaignFormState = {
   ok: boolean;
@@ -37,12 +38,13 @@ export async function createCampaign(
   if (!registrationEndValue)
     errors.registration_end = "Registration end is required.";
 
-  // Parse dates
+  // Parse dates from datetime-local input
+  // datetime-local format: "2026-12-02T21:46" - interpret as UTC
   const registrationStart = registrationStartValue
-    ? new Date(registrationStartValue)
+    ? new Date(registrationStartValue + 'Z')
     : null;
   const registrationEnd = registrationEndValue
-    ? new Date(registrationEndValue)
+    ? new Date(registrationEndValue + 'Z')
     : null;
 
   if (registrationStart && Number.isNaN(registrationStart.getTime())) {
@@ -67,7 +69,7 @@ export async function createCampaign(
   // Distribution date — optional
   let distributionDate: Date | null = null;
   if (distributionDateValue) {
-    distributionDate = new Date(distributionDateValue);
+    distributionDate = new Date(distributionDateValue + 'Z');
     if (Number.isNaN(distributionDate.getTime())) {
       errors.distribution_date = "Invalid distribution date.";
     }
@@ -107,6 +109,9 @@ export async function createCampaign(
       status,
     },
   });
+
+  // Sync campaign statuses to ensure correct states
+  await syncCampaignStatuses();
 
   revalidatePath("/dashboard/campaigns");
   revalidatePath("/dashboard");

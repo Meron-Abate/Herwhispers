@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { prisma } from "@/lib/prisma"
 import { completeCampaign } from "@/app/actions/campaigns"
+import { syncCampaignStatuses } from "@/lib/campaigns"
 
 const statusStyles: Record<string, string> = {
 DRAFT: "bg-gray-100 text-gray-700",
@@ -18,6 +19,8 @@ return date ? date.toLocaleString() : "Not scheduled"
 }
 
 export default async function CampaignsPage() {
+await syncCampaignStatuses()
+
 const campaigns = await prisma.campaigns.findMany({
 include: {
 assessments: true,

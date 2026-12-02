@@ -1,5 +1,6 @@
 import React from "react"
 import SidebarNav from "./SidebarNav"
+import { signOut } from "@/app/login/actions"
 
 /*
  * Every dashboard page reads live data from Postgres, so
@@ -61,6 +62,15 @@ export default function DashboardLayout({
               </svg>
               <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-violet-500" />
             </button>
+
+            <form action={signOut}>
+              <button
+                type="submit"
+                className="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100"
+              >
+                Sign out
+              </button>
+            </form>
 
             <div className="flex items-center gap-2">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#8b8bb4] text-xs font-bold text-white">

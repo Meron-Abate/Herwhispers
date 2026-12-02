@@ -38,7 +38,7 @@ import {
   languageKeyboard,
 } from "@/telegram/keyboards/mainMenu"
 
-import { qrPhoto } from "@/telegram/notify"
+import { notify, qrPhoto } from "@/telegram/notify"
 import { localizeReason, t } from "./i18n"
 
 export const bot = new Bot(
@@ -495,12 +495,13 @@ bot.on("message:text", async (ctx) => {
         return
       }
 
-      await bot.api.sendMessage(
-        saved.studentTelegramId.toString(),
-        t(saved.studentLanguage).doctorAnswered(saved.questionText, text)
+      // The answer is saved; telling the student is best-effort (she may
+      // never have opened this bot), so a failure must not look like one.
+      const delivered = await notify(saved.studentTelegramId, (api, chat) =>
+        api.sendMessage(chat, t(saved.studentLanguage).doctorAnswered(saved.questionText, text))
       )
 
-      await ctx.reply(tr.doctorAnswerSent)
+      await ctx.reply(delivered ? tr.doctorAnswerSent : tr.doctorAnswerSaved)
     }
   } catch (error) {
     console.error("TEXT HANDLER ERROR:", error)

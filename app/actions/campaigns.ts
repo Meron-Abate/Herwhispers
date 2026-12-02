@@ -5,6 +5,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { syncCampaignStatuses } from "@/lib/campaigns";
 
+// datetime-local sends "YYYY-MM-DDTHH:mm" with no zone; admins enter Ethiopia time (UTC+3, no DST),
+// but the server runs in UTC.
+function parseEthiopiaDateTime(value: string) {
+  return new Date(`${value}:00+03:00`);
+}
+
 export type CampaignFormState = {
   ok: boolean;
   errors?: Record<string, string>;
@@ -38,13 +44,11 @@ export async function createCampaign(
   if (!registrationEndValue)
     errors.registration_end = "Registration end is required.";
 
-  // Parse dates from datetime-local input
-  // datetime-local format: "2026-12-02T21:46" - interpret as UTC
   const registrationStart = registrationStartValue
-    ? new Date(registrationStartValue + 'Z')
+    ? parseEthiopiaDateTime(registrationStartValue)
     : null;
   const registrationEnd = registrationEndValue
-    ? new Date(registrationEndValue + 'Z')
+    ? parseEthiopiaDateTime(registrationEndValue)
     : null;
 
   if (registrationStart && Number.isNaN(registrationStart.getTime())) {
@@ -69,7 +73,7 @@ export async function createCampaign(
   // Distribution date — optional
   let distributionDate: Date | null = null;
   if (distributionDateValue) {
-    distributionDate = new Date(distributionDateValue + 'Z');
+    distributionDate = parseEthiopiaDateTime(distributionDateValue);
     if (Number.isNaN(distributionDate.getTime())) {
       errors.distribution_date = "Invalid distribution date.";
     }

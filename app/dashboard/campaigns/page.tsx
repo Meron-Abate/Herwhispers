@@ -15,7 +15,9 @@ CANCELLED: "bg-red-100 text-red-700",
 }
 
 function formatDate(date: Date | null) {
-return date ? date.toLocaleString() : "Not scheduled"
+return date
+  ? date.toLocaleString("en-US", { timeZone: "Africa/Addis_Ababa" })
+  : "Not scheduled"
 }
 
 export default async function CampaignsPage() {

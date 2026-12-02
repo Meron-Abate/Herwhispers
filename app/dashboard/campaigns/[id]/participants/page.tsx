@@ -215,17 +215,6 @@ export default async function CampaignParticipantsPage({
                             {participant.students.first_name}{" "}
                             {participant.students.last_name}
                           </p>
-
-                          {participant.students
-                            .telegram_username && (
-                            <p className="mt-1 text-xs text-slate-400">
-                              @
-                              {
-                                participant.students
-                                  .telegram_username
-                              }
-                            </p>
-                          )}
                         </td>
 
                         <td className="px-6 py-4 text-sm text-slate-600">

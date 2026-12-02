@@ -102,7 +102,6 @@ async function getOrCreateStudent(data: {
   telegramId: bigint
   firstName?: string
   lastName?: string
-  username?: string
 }) {
   const key = data.telegramId.toString()
   const cached = studentCache.get(key)
@@ -337,7 +336,6 @@ bot.command("start", async (ctx) => {
       telegramId: BigInt(ctx.from.id),
       firstName: ctx.from.first_name,
       lastName: ctx.from.last_name,
-      username: ctx.from.username,
     })
 
     // If student has already chosen a language, show welcome & main menu
@@ -697,7 +695,6 @@ bot.callbackQuery("get_pad_support", async (ctx) => {
       telegramId,
       firstName: ctx.from.first_name,
       lastName: ctx.from.last_name,
-      username: ctx.from.username,
     })
 
     const lang = student?.language || "en"

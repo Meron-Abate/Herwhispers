@@ -4,7 +4,6 @@ type TelegramStudentData = {
   telegramId: bigint
   firstName?: string
   lastName?: string
-  username?: string
 }
 
 export async function findStudentByTelegramId(
@@ -32,7 +31,6 @@ export async function getOrCreateStudent(
       telegram_id: data.telegramId,
       first_name: data.firstName,
       last_name: data.lastName,
-      telegram_username: data.username,
       language: "en",
     },
   })

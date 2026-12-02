@@ -107,10 +107,8 @@ export default async function StudentDetailPage({
           <div className="grid gap-4 sm:grid-cols-2">
             {field("Telegram ID", String(student.telegram_id))}
             {field(
-              "Telegram username",
-              student.telegram_username
-                ? `@${student.telegram_username}`
-                : null
+              "HerWhispers code",
+              student.participants[0]?.participant_code ?? null
             )}
             {field("Phone", student.phone)}
             {field("University", student.universities?.name)}

@@ -62,26 +62,6 @@ export default async function EditStudentPage({
       >
         <input type="hidden" name="id" value={student.id} />
 
-        <div>
-          <label
-            htmlFor="telegram_username"
-            className="mb-2 block text-sm font-medium text-gray-700"
-          >
-            Telegram username
-            <span className="ml-2 text-xs font-normal text-gray-400">
-              Optional
-            </span>
-          </label>
-
-          <input
-            id="telegram_username"
-            name="telegram_username"
-            type="text"
-            defaultValue={student.telegram_username ?? ""}
-            className="w-full rounded-lg border px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2"
-          />
-        </div>
-
         <div className="grid gap-6 sm:grid-cols-2">
           <div>
             <label

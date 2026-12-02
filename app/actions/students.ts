@@ -11,7 +11,6 @@ export async function updateStudent(formData: FormData) {
     throw new Error("Student ID is required.")
   }
 
-  const telegram_username = String(formData.get("telegram_username") ?? "").trim()
   const first_name = String(formData.get("first_name") ?? "").trim()
   const last_name = String(formData.get("last_name") ?? "").trim()
   const phone = String(formData.get("phone") ?? "").trim()
@@ -20,7 +19,6 @@ export async function updateStudent(formData: FormData) {
   await prisma.students.update({
     where: { id },
     data: {
-      telegram_username: telegram_username || null,
       first_name: first_name || null,
       last_name: last_name || null,
       phone: phone || null,

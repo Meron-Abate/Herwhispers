@@ -28,6 +28,13 @@ export default async function UniversityDetailPage({
     include: {
       students: {
         orderBy: { created_at: "desc" },
+        include: {
+          participants: {
+            select: { participant_code: true },
+            orderBy: { registered_at: "desc" },
+            take: 1,
+          },
+        },
       },
       assessment_universities: {
         include: {
@@ -168,7 +175,7 @@ export default async function UniversityDetailPage({
                   Name
                 </th>
                 <th className="px-6 py-3 font-semibold text-gray-700">
-                  Telegram
+                  HerWhispers code
                 </th>
                 <th className="px-6 py-3 font-semibold text-gray-700">
                   Phone
@@ -199,10 +206,8 @@ export default async function UniversityDetailPage({
                         {fullName}
                       </Link>
                     </td>
-                    <td className="px-6 py-3 text-gray-700">
-                      {student.telegram_username
-                        ? `@${student.telegram_username}`
-                        : "—"}
+                    <td className="whitespace-nowrap px-6 py-3 font-mono text-gray-700">
+                      {student.participants[0]?.participant_code ?? "—"}
                     </td>
                     <td className="px-6 py-3 text-gray-700">
                       {student.phone ?? "—"}

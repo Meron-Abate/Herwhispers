@@ -7,7 +7,10 @@ export default async function StudentsPage() {
   const students = await prisma.students.findMany({
     include: {
       universities: true,
-      participants: { select: { id: true } },
+      participants: {
+        select: { id: true, participant_code: true },
+        orderBy: { registered_at: "desc" },
+      },
     },
     orderBy: {
       created_at: "desc",
@@ -60,7 +63,7 @@ export default async function StudentsPage() {
               </th>
 
               <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Telegram username
+                HerWhispers code
               </th>
 
               <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -129,11 +132,9 @@ export default async function StudentsPage() {
                     </div>
                   </td>
 
-                  <td className="px-6 py-4 text-sm text-gray-900">
-                    {student.telegram_username ? (
-                      `@${student.telegram_username}`
-                    ) : (
-                      <span className="text-gray-400">Not linked</span>
+                  <td className="whitespace-nowrap px-6 py-4 font-mono text-sm text-gray-900">
+                    {student.participants[0]?.participant_code ?? (
+                      <span className="font-sans text-gray-400">No code yet</span>
                     )}
                   </td>
 

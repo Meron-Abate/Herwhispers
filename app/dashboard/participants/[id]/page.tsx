@@ -123,11 +123,6 @@ export default async function ParticipantDetailPage({
                 {fullName}
               </Link>
             </Field>
-            <Field label="Telegram username">
-              {student.telegram_username
-                ? `@${student.telegram_username}`
-                : null}
-            </Field>
             <Field label="Telegram ID">{String(student.telegram_id)}</Field>
             <Field label="Phone">{student.phone}</Field>
             <Field label="University">{student.universities?.name}</Field>

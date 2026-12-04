@@ -9,6 +9,8 @@ if (typeof process.loadEnvFile === "function") {
 
 async function run() {
   const { bot } = await import("./bot");
+  const { syncBotProfile } = await import("./privacy");
+  await syncBotProfile(bot.api);
   // Delete any webhook so long polling can receive updates
   await bot.api.deleteWebhook();
   console.log("Starting HerWhispers Telegram bot in polling mode...");

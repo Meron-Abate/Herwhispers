@@ -48,9 +48,9 @@ export default async function StudentDetailPage({
     notFound()
   }
 
-  const fullName =
-    [student.first_name, student.last_name].filter(Boolean).join(" ") ||
-    "Unnamed student"
+  const studentLabel =
+    student.participants[0]?.participant_code ??
+    `Telegram ID ${String(student.telegram_id)}`
 
   const field = (label: string, value: string | null | undefined) => (
     <div>
@@ -74,7 +74,7 @@ export default async function StudentDetailPage({
 
       <div className="mt-4 mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">{fullName}</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">{studentLabel}</h1>
 
           <p className="mt-1 text-sm text-gray-500">
             Student details and activity
@@ -84,7 +84,7 @@ export default async function StudentDetailPage({
         <div className="flex items-start gap-3">
           <DeleteStudentButton
             studentId={student.id}
-            studentName={fullName}
+            studentName={studentLabel}
             redirectTo="/dashboard/students"
             className="rounded-xl border border-rose-200 bg-white px-4 py-2.5 text-sm font-semibold text-rose-600 transition hover:bg-rose-50"
           />
@@ -110,7 +110,6 @@ export default async function StudentDetailPage({
               "HerWhispers code",
               student.participants[0]?.participant_code ?? null
             )}
-            {field("Phone", student.phone)}
             {field("University", student.universities?.name)}
           </div>
         </div>

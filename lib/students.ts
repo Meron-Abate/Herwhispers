@@ -2,8 +2,6 @@ import { prisma } from "@/lib/prisma"
 
 type TelegramStudentData = {
   telegramId: bigint
-  firstName?: string
-  lastName?: string
 }
 
 export async function findStudentByTelegramId(
@@ -29,8 +27,6 @@ export async function getOrCreateStudent(
   return prisma.students.create({
     data: {
       telegram_id: data.telegramId,
-      first_name: data.firstName,
-      last_name: data.lastName,
       language: "en",
     },
   })

@@ -42,6 +42,11 @@ import {
 } from "@/telegram/keyboards/mainMenu"
 
 import { t } from "./i18n"
+import {
+  PRIVACY_POLICY_HTML,
+  PRIVACY_ACCEPT_CALLBACK,
+  privacyConsentKeyboard,
+} from "./privacy"
 
 export const bot = new Bot(
   process.env.TELEGRAM_BOT_TOKEN!
@@ -100,8 +105,6 @@ function forgetStudent(telegramId: number) {
 
 async function getOrCreateStudent(data: {
   telegramId: bigint
-  firstName?: string
-  lastName?: string
 }) {
   const key = data.telegramId.toString()
   const cached = studentCache.get(key)
@@ -323,6 +326,106 @@ async function sendFirstQuestion(
 
 /*
 |--------------------------------------------------------------------------
+| Privacy consent
+|--------------------------------------------------------------------------
+|
+| Nobody can use the bot until they have tapped "I Agree" on the
+| privacy policy. Until then every message or button shows the policy,
+| and nothing about them is stored. Doctors are not asked: they
+| answer questions, they do not ask them.
+|
+*/
+
+const consentedUsers = new Set<string>()
+
+async function hasConsented(telegramId: number) {
+  const key = String(telegramId)
+
+  if (consentedUsers.has(key)) {
+    return true
+  }
+
+  const consent = await prisma.bot_privacy_consents.findUnique({
+    where: { telegram_id: BigInt(telegramId) },
+  })
+
+  if (consent) {
+    consentedUsers.add(key)
+    return true
+  }
+
+  return false
+}
+
+async function sendPrivacyPolicy(ctx: any) {
+  await ctx.reply(PRIVACY_POLICY_HTML, {
+    parse_mode: "HTML",
+    reply_markup: privacyConsentKeyboard(),
+  })
+}
+
+bot.use(async (ctx, next) => {
+  if (!ctx.from || ctx.chat?.type !== "private") {
+    return next()
+  }
+
+  if (
+    ctx.callbackQuery?.data === PRIVACY_ACCEPT_CALLBACK ||
+    ctx.message?.text?.startsWith("/privacy")
+  ) {
+    return next()
+  }
+
+  if (await hasConsented(ctx.from.id)) {
+    return next()
+  }
+
+  if (await findDoctorByTelegramId(BigInt(ctx.from.id))) {
+    return next()
+  }
+
+  if (ctx.callbackQuery) {
+    try {
+      await ctx.answerCallbackQuery()
+    } catch {}
+  }
+
+  await sendPrivacyPolicy(ctx)
+})
+
+bot.callbackQuery(PRIVACY_ACCEPT_CALLBACK, async (ctx) => {
+  try {
+    await ctx.answerCallbackQuery()
+  } catch {}
+
+  const telegramId = BigInt(ctx.from.id)
+
+  await prisma.bot_privacy_consents.upsert({
+    where: { telegram_id: telegramId },
+    update: {},
+    create: { telegram_id: telegramId },
+  })
+
+  consentedUsers.add(String(ctx.from.id))
+
+  // Remove the button so the policy stays in the chat as a record.
+  try {
+    await ctx.editMessageReplyMarkup({ reply_markup: undefined })
+  } catch {}
+
+  await getOrCreateStudent({ telegramId })
+
+  await ctx.reply(
+    "✅ Thank you. / እናመሰግናለን።\n\n" +
+      "Please choose your preferred language / እባክዎ ቋንቋዎን ይምረጡ:",
+    {
+      reply_markup: languageKeyboard(),
+    }
+  )
+})
+
+/*
+|--------------------------------------------------------------------------
 | /start
 |--------------------------------------------------------------------------
 */
@@ -334,8 +437,6 @@ bot.command("start", async (ctx) => {
 
     const student = await getOrCreateStudent({
       telegramId: BigInt(ctx.from.id),
-      firstName: ctx.from.first_name,
-      lastName: ctx.from.last_name,
     })
 
     // If student has already chosen a language, show welcome & main menu
@@ -348,6 +449,21 @@ bot.command("start", async (ctx) => {
       }
     )
   }
+})
+
+/*
+|--------------------------------------------------------------------------
+| /privacy
+|--------------------------------------------------------------------------
+*/
+
+bot.command("privacy", async (ctx) => {
+  if (ctx.from && !(await hasConsented(ctx.from.id))) {
+    await sendPrivacyPolicy(ctx)
+    return
+  }
+
+  await ctx.reply(PRIVACY_POLICY_HTML, { parse_mode: "HTML" })
 })
 
 /*
@@ -693,8 +809,6 @@ bot.callbackQuery("get_pad_support", async (ctx) => {
 
     const student = await getOrCreateStudent({
       telegramId,
-      firstName: ctx.from.first_name,
-      lastName: ctx.from.last_name,
     })
 
     const lang = student?.language || "en"

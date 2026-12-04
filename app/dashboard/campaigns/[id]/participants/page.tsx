@@ -177,7 +177,7 @@ export default async function CampaignParticipantsPage({
                     </th>
 
                     <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-400">
-                      Student
+                      Telegram ID
                     </th>
 
                     <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-400">
@@ -211,9 +211,8 @@ export default async function CampaignParticipantsPage({
                         </td>
 
                         <td className="px-6 py-4">
-                          <p className="text-sm font-semibold text-slate-800">
-                            {participant.students.first_name}{" "}
-                            {participant.students.last_name}
+                          <p className="font-mono text-sm text-slate-800">
+                            {String(participant.students.telegram_id)}
                           </p>
                         </td>
 

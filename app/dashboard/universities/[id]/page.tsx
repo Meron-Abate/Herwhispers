@@ -172,13 +172,10 @@ export default async function UniversityDetailPage({
             <thead className="border-b border-slate-100 bg-slate-50/80">
               <tr>
                 <th className="px-6 py-3 font-semibold text-gray-700">
-                  Name
+                  Telegram ID
                 </th>
                 <th className="px-6 py-3 font-semibold text-gray-700">
                   HerWhispers code
-                </th>
-                <th className="px-6 py-3 font-semibold text-gray-700">
-                  Phone
                 </th>
                 <th className="px-6 py-3 font-semibold text-gray-700">
                   Status
@@ -191,26 +188,18 @@ export default async function UniversityDetailPage({
 
             <tbody className="divide-y divide-slate-100">
               {university.students.map((student) => {
-                const fullName =
-                  [student.first_name, student.last_name]
-                    .filter(Boolean)
-                    .join(" ") || "Unnamed student"
-
                 return (
                   <tr key={student.id} className="hover:bg-violet-50/40">
                     <td className="px-6 py-3">
                       <Link
                         href={`/dashboard/students/${student.id}`}
-                        className="font-medium text-gray-900 hover:underline"
+                        className="font-mono font-medium text-gray-900 hover:underline"
                       >
-                        {fullName}
+                        {String(student.telegram_id)}
                       </Link>
                     </td>
                     <td className="whitespace-nowrap px-6 py-3 font-mono text-gray-700">
                       {student.participants[0]?.participant_code ?? "—"}
-                    </td>
-                    <td className="px-6 py-3 text-gray-700">
-                      {student.phone ?? "—"}
                     </td>
                     <td className="px-6 py-3">
                       <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">

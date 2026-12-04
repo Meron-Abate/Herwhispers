@@ -86,9 +86,6 @@ export default async function ParticipantDetailPage({
 
   const student = participant.students
   const attempt = participant.assessment_attempts
-  const fullName =
-    [student.first_name, student.last_name].filter(Boolean).join(" ") ||
-    "Name not provided"
 
   return (
     <div className="p-8">
@@ -105,7 +102,7 @@ export default async function ParticipantDetailPage({
             {participant.participant_code}
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            {fullName} · {participant.campaigns.name}
+            {participant.campaigns.name}
           </p>
         </div>
 
@@ -115,16 +112,14 @@ export default async function ParticipantDetailPage({
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <Card title="Student">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Name">
+            <Field label="Telegram ID">
               <Link
                 href={`/dashboard/students/${student.id}`}
-                className="font-medium text-violet-700 hover:underline"
+                className="font-mono font-medium text-violet-700 hover:underline"
               >
-                {fullName}
+                {String(student.telegram_id)}
               </Link>
             </Field>
-            <Field label="Telegram ID">{String(student.telegram_id)}</Field>
-            <Field label="Phone">{student.phone}</Field>
             <Field label="University">{student.universities?.name}</Field>
           </div>
         </Card>

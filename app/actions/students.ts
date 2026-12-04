@@ -11,17 +11,11 @@ export async function updateStudent(formData: FormData) {
     throw new Error("Student ID is required.")
   }
 
-  const first_name = String(formData.get("first_name") ?? "").trim()
-  const last_name = String(formData.get("last_name") ?? "").trim()
-  const phone = String(formData.get("phone") ?? "").trim()
   const university_id = String(formData.get("university_id") ?? "").trim()
 
   await prisma.students.update({
     where: { id },
     data: {
-      first_name: first_name || null,
-      last_name: last_name || null,
-      phone: phone || null,
       university_id: university_id || null,
       updated_at: new Date(),
     },

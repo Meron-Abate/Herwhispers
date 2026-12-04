@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "postinstall": "prisma skills sync || exit 0",
-    "bot:dev": "tsx --env-file=.env telegram/dev-runner.ts"
+    "bot:dev": "tsx --env-file=.env telegram/dev-runner.ts",
+    "bot:profile": "tsx --env-file=.env telegram/set-profile.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

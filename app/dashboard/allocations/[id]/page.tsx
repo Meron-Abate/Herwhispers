@@ -242,13 +242,6 @@ export default async function AllocationDetailPage({
               />
 
               <DetailItem
-                label="Student"
-                value={`${student.first_name ?? ""} ${
-                  student.last_name ?? ""
-                }`.trim()}
-              />
-
-              <DetailItem
                 label="University"
                 value={student.universities?.name ?? "—"}
               />
@@ -256,12 +249,6 @@ export default async function AllocationDetailPage({
               <DetailItem
                 label="Telegram ID"
                 value={student.telegram_id.toString()}
-                mono
-              />
-
-              <DetailItem
-                label="Phone"
-                value={student.phone ?? "—"}
                 mono
               />
 

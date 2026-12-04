@@ -62,68 +62,6 @@ export default async function EditStudentPage({
       >
         <input type="hidden" name="id" value={student.id} />
 
-        <div className="grid gap-6 sm:grid-cols-2">
-          <div>
-            <label
-              htmlFor="first_name"
-              className="mb-2 block text-sm font-medium text-gray-700"
-            >
-              First name
-              <span className="ml-2 text-xs font-normal text-gray-400">
-                Optional
-              </span>
-            </label>
-
-            <input
-              id="first_name"
-              name="first_name"
-              type="text"
-              defaultValue={student.first_name ?? ""}
-              className="w-full rounded-lg border px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="last_name"
-              className="mb-2 block text-sm font-medium text-gray-700"
-            >
-              Last name
-              <span className="ml-2 text-xs font-normal text-gray-400">
-                Optional
-              </span>
-            </label>
-
-            <input
-              id="last_name"
-              name="last_name"
-              type="text"
-              defaultValue={student.last_name ?? ""}
-              className="w-full rounded-lg border px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label
-            htmlFor="phone"
-            className="mb-2 block text-sm font-medium text-gray-700"
-          >
-            Phone
-            <span className="ml-2 text-xs font-normal text-gray-400">
-              Optional
-            </span>
-          </label>
-
-          <input
-            id="phone"
-            name="phone"
-            type="tel"
-            defaultValue={student.phone ?? ""}
-            className="w-full rounded-lg border px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2"
-          />
-        </div>
-
         <div>
           <label
             htmlFor="university_id"

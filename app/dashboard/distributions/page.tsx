@@ -73,11 +73,6 @@ export default async function DistributionsPage() {
 
           <tbody className="divide-y divide-slate-100">
             {distributions.map((distribution) => {
-              const student = distribution.participants?.students
-              const fullName = [student?.first_name, student?.last_name]
-                .filter(Boolean)
-                .join(" ")
-
               return (
                 <tr
                   key={distribution.id}
@@ -86,9 +81,6 @@ export default async function DistributionsPage() {
                   <td className="px-6 py-4">
                     <p className="font-mono text-sm font-semibold text-slate-900">
                       {distribution.participants?.participant_code ?? "—"}
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      {fullName || "Name not provided"}
                     </p>
                   </td>
 

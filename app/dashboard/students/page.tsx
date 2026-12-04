@@ -59,15 +59,11 @@ export default async function StudentsPage() {
           <thead className="border-b border-slate-100 bg-slate-50/80">
             <tr>
               <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Name
+                Telegram ID
               </th>
 
               <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                 HerWhispers code
-              </th>
-
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Phone
               </th>
 
               <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -94,25 +90,15 @@ export default async function StudentsPage() {
 
           <tbody className="divide-y divide-gray-100">
             {students.map((student) => {
-              const fullName = [student.first_name, student.last_name]
-                .filter(Boolean)
-                .join(" ")
-              const displayName = fullName || "Unnamed student"
-              const initials = fullName
-                ? fullName
-                    .split(" ")
-                    .map((part) => part[0])
-                    .slice(0, 2)
-                    .join("")
-                    .toUpperCase()
-                : "•"
+              const code = student.participants[0]?.participant_code
+              const displayName = code ?? `Telegram ID ${String(student.telegram_id)}`
 
               return (
                 <tr key={student.id} className="hover:bg-violet-50/40">
                   <td className="px-6 py-4 text-sm">
                     <div className="flex items-center gap-3">
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-semibold text-gray-600">
-                        {initials}
+                        •
                       </span>
                       <div>
                         <p className="font-medium text-gray-900">
@@ -120,14 +106,9 @@ export default async function StudentsPage() {
                             href={`/dashboard/students/${student.id}`}
                             className="hover:underline"
                           >
-                            {displayName}
+                            <span className="font-mono">{String(student.telegram_id)}</span>
                           </Link>
                         </p>
-                        {!fullName && (
-                          <p className="text-xs text-gray-400">
-                            Telegram ID {String(student.telegram_id)}
-                          </p>
-                        )}
                       </div>
                     </div>
                   </td>
@@ -135,12 +116,6 @@ export default async function StudentsPage() {
                   <td className="whitespace-nowrap px-6 py-4 font-mono text-sm text-gray-900">
                     {student.participants[0]?.participant_code ?? (
                       <span className="font-sans text-gray-400">No code yet</span>
-                    )}
-                  </td>
-
-                  <td className="px-6 py-4 text-sm text-gray-900">
-                    {student.phone ?? (
-                      <span className="text-gray-400">Not provided</span>
                     )}
                   </td>
 

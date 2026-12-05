@@ -5,8 +5,11 @@ import StatusBadge from "@/app/dashboard/StatusBadge"
 import { completeCampaign, publishCampaign } from "@/app/actions/campaigns"
 import SubmitButton from "@/app/dashboard/SubmitButton"
 import { formatDate } from "@/lib/format"
+import { syncCampaignStatuses } from "@/lib/campaigns"
 
 export default async function CampaignsPage() {
+await syncCampaignStatuses()
+
 const campaigns = await prisma.campaigns.findMany({
 include: {
 assessments: true,

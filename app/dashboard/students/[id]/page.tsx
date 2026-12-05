@@ -51,9 +51,9 @@ export default async function StudentDetailPage({
     notFound()
   }
 
-  const fullName =
-    [student.first_name, student.last_name].filter(Boolean).join(" ") ||
-    "Unnamed student"
+  const studentLabel =
+    student.participants[0]?.participant_code ??
+    `Telegram ID ${String(student.telegram_id)}`
 
   const field = (label: string, value: React.ReactNode) => (
     <div>
@@ -69,14 +69,14 @@ export default async function StudentDetailPage({
   return (
     <div>
       <PageHeader
-        title={fullName}
+        title={studentLabel}
         description="Student details and activity"
         back={{ href: "/dashboard/students", label: "Students" }}
         actions={
           <>
             <DeleteStudentButton
               studentId={student.id}
-              studentName={fullName}
+              studentName={studentLabel}
               redirectTo="/dashboard/students"
               className="rounded-xl border border-rose-200 bg-white px-4 py-2.5 text-sm font-semibold text-rose-600 transition hover:bg-rose-50"
             />
@@ -100,12 +100,9 @@ export default async function StudentDetailPage({
           <div className="grid gap-4 sm:grid-cols-2">
             {field("Telegram ID", String(student.telegram_id))}
             {field(
-              "Telegram username",
-              student.telegram_username
-                ? `@${student.telegram_username}`
-                : null
+              "HerWhispers code",
+              student.participants[0]?.participant_code ?? null
             )}
-            {field("Phone", student.phone)}
             {field("University", student.universities?.name)}
           </div>
         </div>

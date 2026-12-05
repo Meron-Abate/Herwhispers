@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState, ViewTransition } from "react"
-import { logout } from "@/app/actions/auth"
+import { signOut } from "@/app/login/actions"
 import SidebarNav from "./SidebarNav"
 
 const Logo = () => (
@@ -70,7 +70,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             AD
           </span>
           <span className="text-sm font-medium text-slate-700">Admin</span>
-          <form action={logout} className="ml-auto">
+          <form action={signOut} className="ml-auto">
             <button type="submit" className="btn btn-ghost btn-sm">
               Sign out
             </button>

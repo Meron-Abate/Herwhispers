@@ -17,8 +17,6 @@ export type VerificationResult = {
     student: {
       id: string
       telegram_id: string
-      first_name: string | null
-      last_name: string | null
     }
     campaign: {
       id: string
@@ -158,8 +156,6 @@ export async function verifyTokenOrCode(
       student: {
         id: participant.students.id,
         telegram_id: participant.students.telegram_id.toString(),
-        first_name: participant.students.first_name,
-        last_name: participant.students.last_name,
       },
       campaign: {
         id: participant.campaigns.id,

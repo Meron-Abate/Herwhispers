@@ -9,10 +9,13 @@ if (typeof process.loadEnvFile === "function") {
 
 async function run() {
   const { bot } = await import("./bot");
-  // Delete any webhook so long polling can receive updates
-  await bot.api.deleteWebhook();
-  console.log("Starting HerWhispers Telegram bot in polling mode...");
-  bot.start();
+  const { syncBotProfile } = await import("./privacy");
+  await syncBotProfile(bot.api);
+  await bot.start({
+    onStart: ({ username }) => {
+      console.log(`HerWhispers Telegram bot @${username} is polling.`);
+    },
+  });
 }
 
 run().catch((error) => {

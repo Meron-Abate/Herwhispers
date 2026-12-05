@@ -38,8 +38,14 @@ import {
   languageKeyboard,
 } from "@/telegram/keyboards/mainMenu"
 
+import { prisma } from "@/lib/prisma"
 import { notify, qrPhoto } from "@/telegram/notify"
 import { localizeReason, t } from "./i18n"
+import {
+  PRIVACY_POLICY_HTML,
+  PRIVACY_ACCEPT_CALLBACK,
+  privacyConsentKeyboard,
+} from "./privacy"
 
 export const bot = new Bot(
   process.env.TELEGRAM_BOT_TOKEN!
@@ -115,9 +121,6 @@ function forgetStudent(telegramId: number) {
 
 async function getOrCreateStudent(data: {
   telegramId: bigint
-  firstName?: string
-  lastName?: string
-  username?: string
 }) {
   const key = data.telegramId.toString()
   const cached = studentCache.get(key)
@@ -206,6 +209,106 @@ async function sendQuestion(
 
 /*
 |--------------------------------------------------------------------------
+| Privacy consent
+|--------------------------------------------------------------------------
+|
+| Nobody can use the bot until they have tapped "I Agree" on the
+| privacy policy. Until then every message or button shows the policy,
+| and nothing about them is stored. Doctors are not asked: they
+| answer questions, they do not ask them.
+|
+*/
+
+const consentedUsers = new Set<string>()
+
+async function hasConsented(telegramId: number) {
+  const key = String(telegramId)
+
+  if (consentedUsers.has(key)) {
+    return true
+  }
+
+  const consent = await prisma.bot_privacy_consents.findUnique({
+    where: { telegram_id: BigInt(telegramId) },
+  })
+
+  if (consent) {
+    consentedUsers.add(key)
+    return true
+  }
+
+  return false
+}
+
+async function sendPrivacyPolicy(ctx: Context) {
+  await ctx.reply(PRIVACY_POLICY_HTML, {
+    parse_mode: "HTML",
+    reply_markup: privacyConsentKeyboard(),
+  })
+}
+
+bot.use(async (ctx, next) => {
+  if (!ctx.from || ctx.chat?.type !== "private") {
+    return next()
+  }
+
+  if (
+    ctx.callbackQuery?.data === PRIVACY_ACCEPT_CALLBACK ||
+    ctx.message?.text?.startsWith("/privacy")
+  ) {
+    return next()
+  }
+
+  if (await hasConsented(ctx.from.id)) {
+    return next()
+  }
+
+  if (await findDoctorByTelegramId(BigInt(ctx.from.id))) {
+    return next()
+  }
+
+  if (ctx.callbackQuery) {
+    try {
+      await ctx.answerCallbackQuery()
+    } catch {}
+  }
+
+  await sendPrivacyPolicy(ctx)
+})
+
+bot.callbackQuery(PRIVACY_ACCEPT_CALLBACK, async (ctx) => {
+  try {
+    await ctx.answerCallbackQuery()
+  } catch {}
+
+  const telegramId = BigInt(ctx.from.id)
+
+  await prisma.bot_privacy_consents.upsert({
+    where: { telegram_id: telegramId },
+    update: {},
+    create: { telegram_id: telegramId },
+  })
+
+  consentedUsers.add(String(ctx.from.id))
+
+  // Remove the button so the policy stays in the chat as a record.
+  try {
+    await ctx.editMessageReplyMarkup({ reply_markup: undefined })
+  } catch {}
+
+  await getOrCreateStudent({ telegramId })
+
+  await ctx.reply(
+    "✅ Thank you. / እናመሰግናለን።\n\n" +
+      "Please choose your preferred language / እባክዎ ቋንቋዎን ይምረጡ:",
+    {
+      reply_markup: languageKeyboard(),
+    }
+  )
+})
+
+/*
+|--------------------------------------------------------------------------
 | /start
 |--------------------------------------------------------------------------
 */
@@ -217,15 +320,27 @@ bot.command("start", async (ctx) => {
 
     const student = await getOrCreateStudent({
       telegramId: BigInt(ctx.from.id),
-      firstName: ctx.from.first_name,
-      lastName: ctx.from.last_name,
-      username: ctx.from.username,
     })
 
     await ctx.reply(t(student.language).chooseLanguage, {
       reply_markup: languageKeyboard(),
     })
   }
+})
+
+/*
+|--------------------------------------------------------------------------
+| /privacy
+|--------------------------------------------------------------------------
+*/
+
+bot.command("privacy", async (ctx) => {
+  if (ctx.from && !(await hasConsented(ctx.from.id))) {
+    await sendPrivacyPolicy(ctx)
+    return
+  }
+
+  await ctx.reply(PRIVACY_POLICY_HTML, { parse_mode: "HTML" })
 })
 
 /*
@@ -530,12 +645,7 @@ async function openAssessment(
   forgetStudent(from.id)
 
   const telegramId = BigInt(from.id)
-  const student = await getOrCreateStudent({
-    telegramId,
-    firstName: from.first_name,
-    lastName: from.last_name,
-    username: from.username,
-  })
+  const student = await getOrCreateStudent({ telegramId })
   const lang = student.language || "en"
   const tr = t(lang)
 

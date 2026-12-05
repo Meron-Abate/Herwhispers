@@ -1,12 +1,17 @@
 type DateLike = Date | string | null | undefined
 
+/* Admins and students are in Ethiopia; the server runs in UTC. */
+const timeZone = "Africa/Addis_Ababa"
+
 const date = new Intl.DateTimeFormat("en-GB", {
+  timeZone,
   day: "numeric",
   month: "short",
   year: "numeric",
 })
 
 const dateTime = new Intl.DateTimeFormat("en-GB", {
+  timeZone,
   day: "numeric",
   month: "short",
   year: "numeric",

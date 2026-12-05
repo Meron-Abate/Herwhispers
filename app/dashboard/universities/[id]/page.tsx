@@ -31,6 +31,13 @@ export default async function UniversityDetailPage({
     include: {
       students: {
         orderBy: { created_at: "desc" },
+        include: {
+          participants: {
+            select: { participant_code: true },
+            orderBy: { registered_at: "desc" },
+            take: 1,
+          },
+        },
       },
       assessment_universities: {
         include: {
@@ -141,58 +148,35 @@ export default async function UniversityDetailPage({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr>
-                  <th className="px-6 py-3.5">
-                    Name
-                  </th>
-                  <th className="px-6 py-3.5">
-                    Telegram
-                  </th>
-                  <th className="px-6 py-3.5">
-                    Phone
-                  </th>
-                  <th className="px-6 py-3.5">
-                    Status
-                  </th>
-                  <th className="px-6 py-3.5">
-                    Joined
-                  </th>
+                  <th className="px-6 py-3.5">Telegram ID</th>
+                  <th className="px-6 py-3.5">HerWhispers code</th>
+                  <th className="px-6 py-3.5">Status</th>
+                  <th className="px-6 py-3.5">Joined</th>
                 </tr>
               </thead>
-  
+
               <tbody className="divide-y divide-slate-100">
-                {university.students.map((student) => {
-                  const fullName =
-                    [student.first_name, student.last_name]
-                      .filter(Boolean)
-                      .join(" ") || "Unnamed student"
-  
-                  return (
-                    <tr key={student.id} className="hover:bg-violet-50/40">
-                      <td data-label="Name" className="px-6 py-3">
-                        <Link
-                          href={`/dashboard/students/${student.id}`}
-                          className="font-medium text-slate-900 hover:underline"
-                        >
-                          {fullName}
-                        </Link>
-                      </td>
-                      <td data-label="Telegram" className="px-6 py-3 text-slate-700">
-                        {student.telegram_username
-                          ? `@${student.telegram_username}`
-                          : "—"}
-                      </td>
-                      <td data-label="Phone" className="px-6 py-3 text-slate-700">
-                        {student.phone ?? "—"}
-                      </td>
-                      <td data-label="Status" className="px-6 py-3">
-                        <StatusBadge status={student.status} />
-                      </td>
-                      <td data-label="Joined" className="whitespace-nowrap px-6 py-3 text-slate-500">
-                        {formatDate(student.created_at)}
-                      </td>
-                    </tr>
-                  )
-                })}
+                {university.students.map((student) => (
+                  <tr key={student.id} className="hover:bg-violet-50/40">
+                    <td data-label="Telegram ID" className="px-6 py-3">
+                      <Link
+                        href={`/dashboard/students/${student.id}`}
+                        className="font-mono font-medium text-slate-900 hover:underline"
+                      >
+                        {String(student.telegram_id)}
+                      </Link>
+                    </td>
+                    <td data-label="HerWhispers code" className="whitespace-nowrap px-6 py-3 font-mono text-slate-700">
+                      {student.participants[0]?.participant_code ?? "—"}
+                    </td>
+                    <td data-label="Status" className="px-6 py-3">
+                      <StatusBadge status={student.status} />
+                    </td>
+                    <td data-label="Joined" className="whitespace-nowrap px-6 py-3 text-slate-500">
+                      {formatDate(student.created_at)}
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>

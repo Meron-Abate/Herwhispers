@@ -91,6 +91,12 @@ export default async function AssessmentsPage() {
             {assessments.length}
           </span>
         </div>
+        <Link
+          href="/dashboard/assessments/new"
+          className="btn btn-primary whitespace-nowrap"
+        >
+          + Create Assessment
+        </Link>
       </div>
 
       <div className="card overflow-hidden">
@@ -103,6 +109,12 @@ export default async function AssessmentsPage() {
             <p className="mt-2 text-sm text-slate-500">
               Create an assessment before creating a campaign.
             </p>
+            <Link
+              href="/dashboard/assessments/new"
+              className="btn btn-primary mt-4 inline-flex"
+            >
+              Create Assessment
+            </Link>
           </div>
         ) : (
           <div className="overflow-x-auto">

@@ -3,15 +3,6 @@ import Link from "next/link"
 import PageHeader from "@/app/dashboard/PageHeader"
 import StatusBadge from "@/app/dashboard/StatusBadge"
 
-function initialsOf(name: string) {
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .map((part) => part[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase()
-}
 
 export default async function ParticipantsPage() {
   const participants = await prisma.participants.findMany({
@@ -76,9 +67,6 @@ export default async function ParticipantsPage() {
           <tbody className="divide-y divide-slate-100">
             {participants.map((participant) => {
               const student = participant.students
-              const fullName = [student.first_name, student.last_name]
-                .filter(Boolean)
-                .join(" ")
 
               return (
                 <tr
@@ -88,7 +76,7 @@ export default async function ParticipantsPage() {
                   <td data-label="Participant" className="px-6 py-4">
                     <div className="flex items-center gap-3">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xs font-bold text-violet-700">
-                        {fullName ? initialsOf(fullName) : "•"}
+                        {participant.participant_code.slice(-2)}
                       </span>
 
                       <div>
@@ -100,7 +88,7 @@ export default async function ParticipantsPage() {
                         </Link>
 
                         <p className="text-xs text-slate-500">
-                          {fullName || "Name not provided"}
+                          Telegram ID {String(student.telegram_id)}
                         </p>
                       </div>
                     </div>

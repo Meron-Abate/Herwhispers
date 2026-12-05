@@ -282,21 +282,6 @@ export default async function AllocationsPage() {
                                 .participant_code
                             }
                           </p>
-
-                          <p className="mt-1 text-xs text-slate-400">
-                            {
-                              allocation
-                                .participants
-                                .students
-                                .first_name
-                            }{" "}
-                            {
-                              allocation
-                                .participants
-                                .students
-                                .last_name
-                            }
-                          </p>
                         </td>
 
                         {/* Campaign */}
@@ -377,7 +362,7 @@ export default async function AllocationsPage() {
                               >
                                 <SubmitButton
                                   className="btn btn-primary btn-sm"
-                                  confirm={`Approve ${allocation.campaign_products.products.name} for ${allocation.participants.students.first_name} ${allocation.participants.students.last_name}? This can't be undone.`}
+                                  confirm={`Approve ${allocation.campaign_products.products.name} for ${allocation.participants.participant_code}? This can't be undone.`}
                                 >
                                   Approve
                                 </SubmitButton>

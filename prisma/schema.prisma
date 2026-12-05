@@ -92,7 +92,7 @@ model assessment_universities {
 model assessments {
   id                      String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   title                   String                    @db.VarChar(200)
-  title_am                String?                   @db.VarChar(200)
+  title_am                String                    @db.VarChar(200)
   description             String?
   description_am          String?
   is_active               Boolean                   @default(true)
@@ -271,10 +271,6 @@ model questions {
 model students {
   id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   telegram_id         BigInt                @unique
-  telegram_username   String?               @db.VarChar(100)
-  first_name          String?               @db.VarChar(100)
-  last_name           String?               @db.VarChar(100)
-  phone               String?               @db.VarChar(30)
   university_id       String?               @db.Uuid
   status              student_status        @default(ACTIVE)
   language            String                @default("en") @db.VarChar(10)
@@ -432,6 +428,12 @@ model anonymous_stories {
   status            anonymous_story_status @default(PENDING)
   created_at        DateTime               @default(now()) @db.Timestamptz(6)
   health_categories health_categories      @relation(fields: [category_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// One row per Telegram user who tapped "I Agree" on the privacy policy.
+model bot_privacy_consents {
+  telegram_id BigInt   @id
+  accepted_at DateTime @default(now()) @db.Timestamptz(6)
 }
 
 model bot_states {

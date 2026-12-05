@@ -81,7 +81,7 @@ export default async function ReviewQueue() {
         <table className="w-full min-w-[880px]">
           <thead>
             <tr>
-              <th className="px-5 py-3.5">Student</th>
+              <th className="px-5 py-3.5">Telegram ID</th>
               <th className="px-5 py-3.5">Campaign</th>
               <th className="px-5 py-3.5">Score</th>
               <th className="px-5 py-3.5">Answers</th>
@@ -105,11 +105,8 @@ export default async function ReviewQueue() {
 
               return (
                 <tr key={attempt.id} className="align-top hover:bg-violet-50/40">
-                  <td data-label="Student" className="px-5 py-4 text-sm font-medium text-slate-900">
-                    {[student.first_name, student.last_name].filter(Boolean).join(" ") ||
-                      (student.telegram_username
-                        ? `@${student.telegram_username}`
-                        : student.telegram_id.toString())}
+                  <td data-label="Telegram ID" className="px-5 py-4 text-sm font-medium text-slate-900">
+                    <span className="font-mono">{student.telegram_id.toString()}</span>
                   </td>
                   <td data-label="Campaign" className="px-5 py-4 text-sm text-slate-600">
                     {attempt.campaigns.name}

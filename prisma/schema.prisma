@@ -92,7 +92,7 @@ model assessment_universities {
 model assessments {
   id                      String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   title                   String                    @db.VarChar(200)
-  title_am                String?                   @db.VarChar(200)
+  title_am                String                    @db.VarChar(200)
   description             String?
   description_am          String?
   is_active               Boolean                   @default(true)

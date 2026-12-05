@@ -34,3 +34,18 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Student data
+
+The bot and dashboard use student IDs and university affiliation; they do not
+collect or display students' names, Telegram usernames, or phone numbers.
+
+## Running the Telegram bot locally
+
+Use a dedicated test bot with `npm run bot:dev`. Polling mode removes the bot's
+webhook, so never run this command with the production bot token. Production
+uses the `/api/telegram/webhook` endpoint.
+
+The Amharic assessment title is required by the database schema. If applying
+the schema manually to another database, run `prisma/add_amharic_support.sql`
+after confirming existing assessments have Amharic titles.

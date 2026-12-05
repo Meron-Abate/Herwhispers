@@ -51,7 +51,7 @@ export default async function AssessmentsPage() {
   return (
     <div className="p-8">
       {/* Header */}
-      <div className="mb-8 flex items-center justify-between">
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             Assessments
@@ -61,6 +61,12 @@ export default async function AssessmentsPage() {
             Manage eligibility assessments used for HerWhispers campaigns.
           </p>
         </div>
+        <Link
+          href="/dashboard/assessments/new"
+          className="btn btn-primary whitespace-nowrap"
+        >
+          + Create Assessment
+        </Link>
       </div>
 
       {/* Table */}
@@ -74,6 +80,12 @@ export default async function AssessmentsPage() {
             <p className="mt-2 text-sm text-gray-500">
               Create an assessment before creating a campaign.
             </p>
+            <Link
+              href="/dashboard/assessments/new"
+              className="btn btn-primary mt-4 inline-flex"
+            >
+              Create Assessment
+            </Link>
           </div>
         ) : (
           <table className="w-full">

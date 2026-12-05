@@ -1,6 +1,11 @@
+import { requireAdmin } from "@/lib/auth"
 import Link from "next/link"
+import PageHeader from "@/app/dashboard/PageHeader"
 import { notFound, redirect } from "next/navigation"
 import { prisma } from "@/lib/prisma"
+import { save, type FormState } from "@/lib/forms"
+import ActionForm from "@/app/dashboard/ActionForm"
+import SubmitButton from "@/app/dashboard/SubmitButton"
 
 type NewQuestionPageProps = {
   params: Promise<{
@@ -14,8 +19,12 @@ function isValidUUID(value: string) {
   )
 }
 
-async function createQuestion(formData: FormData) {
+async function createQuestion(
+  _prev: FormState,
+  formData: FormData
+): Promise<FormState> {
   "use server"
+  await requireAdmin()
 
   const assessmentId = String(formData.get("assessmentId") || "")
   const prompt = String(formData.get("prompt") || "").trim()
@@ -24,15 +33,15 @@ async function createQuestion(formData: FormData) {
   const isRequired = formData.get("isRequired") === "on"
 
   if (!isValidUUID(assessmentId)) {
-    throw new Error("Invalid assessment ID.")
+    return { error: "Invalid assessment ID." }
   }
 
   if (!prompt) {
-    throw new Error("Question text (English) is required.")
+    return { error: "Question text (English) is required." }
   }
 
   if (!promptAm) {
-    throw new Error("Question text (Amharic) is required.")
+    return { error: "Question text (Amharic) is required." }
   }
 
   if (
@@ -40,7 +49,7 @@ async function createQuestion(formData: FormData) {
     type !== "MULTIPLE_CHOICE" &&
     type !== "NUMBER"
   ) {
-    throw new Error("Invalid question type.")
+    return { error: "Invalid question type." }
   }
 
   const assessment = await prisma.assessments.findUnique({
@@ -53,7 +62,7 @@ async function createQuestion(formData: FormData) {
   })
 
   if (!assessment) {
-    notFound()
+    return { error: "This assessment no longer exists." }
   }
 
   const lastQuestion = await prisma.questions.findFirst({
@@ -70,16 +79,19 @@ async function createQuestion(formData: FormData) {
 
   const nextOrderIndex = (lastQuestion?.order_index ?? 0) + 1
 
-  await prisma.questions.create({
-    data: {
-      assessment_id: assessmentId,
-      prompt,
-      prompt_am: promptAm,
-      type,
-      order_index: nextOrderIndex,
-      is_required: isRequired,
-    },
-  })
+  const failed = await save(() =>
+    prisma.questions.create({
+      data: {
+        assessment_id: assessmentId,
+        prompt,
+        prompt_am: promptAm,
+        type,
+        order_index: nextOrderIndex,
+        is_required: isRequired,
+      },
+    })
+  )
+  if (failed) return failed
 
   redirect(`/dashboard/assessments/${assessmentId}`)
 }
@@ -110,44 +122,18 @@ export default async function NewQuestionPage({
 
   return (
     <div>
-      <div className="p-8">
-
-        {/* Header */}
-        <div className="mb-8">
-          <Link
-            href={`/dashboard/assessments/${assessment.id}`}
-            className="group inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-900"
-          >
-            <span className="transition-transform group-hover:-translate-x-1">
-              ←
-            </span>
-            Back to Assessment
-          </Link>
-
-          <div className="mt-5">
-            <p className="text-xs font-bold uppercase tracking-wider text-blue-600">
-              Add Question
-            </p>
-
-            <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
-              Create a New Question
-            </h1>
-
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-500 md:text-base">
-              Add a question that students will answer as part of the{" "}
-              <span className="font-semibold text-slate-700">
-                {assessment.title}
-              </span>{" "}
-              assessment.
-            </p>
-          </div>
-        </div>
+      <div className="max-w-2xl">
+        <PageHeader
+          title="Create a New Question"
+          description={`Add a question that students will answer as part of the ${assessment.title} assessment.`}
+          back={{ href: `/dashboard/assessments/${assessment.id}`, label: "Assessment" }}
+        />
 
         {/* Form */}
-        <div className="max-w-3xl">
-          <form
+        <div>
+          <ActionForm
             action={createQuestion}
-            className="rounded-2xl border border-slate-200 bg-white shadow-sm"
+            className="card"
           >
             <input
               type="hidden"
@@ -177,7 +163,7 @@ export default async function NewQuestionPage({
                   rows={3}
                   required
                   placeholder="Example: What is your current level of study?"
-                  className="mt-3 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-400 focus:ring-2 focus:ring-slate-100"
+                  className="mt-3 w-full"
                 />
               </div>
 
@@ -201,7 +187,7 @@ export default async function NewQuestionPage({
                   rows={3}
                   required
                   placeholder="ምሳሌ፡ አሁን በምን የትምህርት ደረጃ ላይ ይገኛሉ?"
-                  className="mt-3 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-400 focus:ring-2 focus:ring-slate-100"
+                  className="mt-3 w-full"
                 />
               </div>
 
@@ -222,7 +208,7 @@ export default async function NewQuestionPage({
                   id="type"
                   name="type"
                   defaultValue="SINGLE_CHOICE"
-                  className="mt-3 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-900 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-100"
+                  className="mt-3 w-full"
                 >
                   <option value="SINGLE_CHOICE">
                     Single Choice
@@ -245,7 +231,7 @@ export default async function NewQuestionPage({
                     type="checkbox"
                     name="isRequired"
                     defaultChecked
-                    className="mt-1 h-4 w-4 rounded border-slate-300"
+                    className="mt-0.5"
                   />
 
                   <span>
@@ -261,12 +247,12 @@ export default async function NewQuestionPage({
               </div>
 
               {/* Information */}
-              <div className="rounded-xl border border-blue-100 bg-blue-50 p-4">
-                <p className="text-sm font-semibold text-blue-900">
+              <div className="rounded-xl border border-violet-100 bg-violet-50 p-4">
+                <p className="text-sm font-semibold text-violet-900">
                   Answer options
                 </p>
 
-                <p className="mt-1 text-sm leading-6 text-blue-700">
+                <p className="mt-1 text-sm leading-6 text-violet-700">
                   For Single Choice and Multiple Choice questions, you can add
                   the answer options (in both English and Amharic) after creating the question.
                 </p>
@@ -277,19 +263,14 @@ export default async function NewQuestionPage({
             <div className="flex flex-col-reverse gap-3 border-t border-slate-200 bg-slate-50 p-6 sm:flex-row sm:justify-end">
               <Link
                 href={`/dashboard/assessments/${assessment.id}`}
-                className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                className="btn btn-secondary"
               >
                 Cancel
               </Link>
 
-              <button
-                type="submit"
-                className="inline-flex items-center justify-center rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
-              >
-                Create Question
-              </button>
+              <SubmitButton>Create Question</SubmitButton>
             </div>
-          </form>
+          </ActionForm>
         </div>
 
       </div>

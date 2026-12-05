@@ -1,6 +1,10 @@
+import PageHeader from "@/app/dashboard/PageHeader"
 import Link from "next/link"
 import { prisma } from "@/lib/prisma"
+import StatusBadge from "@/app/dashboard/StatusBadge"
 import { deleteUniversity } from "@/app/actions/universities"
+import SubmitButton from "@/app/dashboard/SubmitButton"
+import ActionForm from "@/app/dashboard/ActionForm"
 
 export default async function UniversitiesPage() {
   const universities = await prisma.universities.findMany({
@@ -13,47 +17,34 @@ export default async function UniversitiesPage() {
   })
 
   return (
-    <div className="p-8">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Universities
-          </h1>
+    <div>
+      <PageHeader
+        title="Universities"
+        description="Manage participating universities"
+        actions={<Link href="/dashboard/universities/new" className="btn btn-primary">+ New University</Link>}
+      />
 
-          <p className="mt-1 text-sm text-gray-500">
-            Manage participating universities
-          </p>
-        </div>
-
-        <Link
-          href="/dashboard/universities/new"
-          className="rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700"
-        >
-          + New University
-        </Link>
-      </div>
-
-      <div className="overflow-x-auto rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+      <div className="card overflow-x-auto">
         <table className="w-full">
-          <thead className="border-b border-slate-100 bg-slate-50/80">
+          <thead>
             <tr>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 University
               </th>
 
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Code
               </th>
 
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Students
               </th>
 
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Status
               </th>
 
-              <th className="px-6 py-3.5 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5 text-right">
                 Actions
               </th>
             </tr>
@@ -61,55 +52,47 @@ export default async function UniversitiesPage() {
 
           <tbody className="divide-y divide-slate-100">
             {universities.map((university) => (
-              <tr key={university.id} className="hover:bg-violet-50/40">
-                <td className="px-6 py-4 text-sm font-medium text-gray-900">
+              <tr key={university.id} className="relative hover:bg-violet-50/40">
+                <td data-label="University" className="px-6 py-4 text-sm font-medium text-slate-900">
                   <Link
                     href={`/dashboard/universities/${university.id}`}
-                    className="hover:underline"
+                    className="after:absolute after:inset-0 hover:underline"
                   >
                     {university.name}
                   </Link>
                 </td>
 
-                <td className="px-6 py-4 text-sm text-gray-600">
+                <td data-label="Code" className="px-6 py-4 text-sm text-slate-600">
                   {university.code}
                 </td>
 
-                <td className="px-6 py-4 text-sm text-gray-600">
+                <td data-label="Students" className="px-6 py-4 text-sm text-slate-600">
                   {university.students.length}
                 </td>
 
-                <td className="px-6 py-4 text-sm">
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-medium ${
-                      university.is_active
-                        ? "bg-green-100 text-green-700"
-                        : "bg-gray-100 text-gray-600"
-                    }`}
-                  >
-                    {university.is_active ? "ACTIVE" : "INACTIVE"}
-                  </span>
+                <td data-label="Status" className="px-6 py-4 text-sm">
+                  <StatusBadge status={university.is_active ? "Active" : "Inactive"} />
                 </td>
 
-                <td className="px-6 py-4 text-sm">
-                  <div className="flex items-center justify-end gap-3">
+                <td data-label="Actions" className="px-6 py-4 text-sm">
+                  <div className="relative z-10 flex items-center justify-end gap-3">
                     <Link
                       href={`/dashboard/universities/${university.id}/edit`}
-                      className="font-medium text-black hover:underline"
+                      className="-my-1.5 inline-flex py-1.5 font-medium text-violet-700 hover:text-violet-900"
                     >
                       Edit
                     </Link>
 
-                    <form action={deleteUniversity}>
+                    <ActionForm action={deleteUniversity} className="flex flex-col items-end gap-1">
                       <input type="hidden" name="id" value={university.id} />
 
-                      <button
-                        type="submit"
+                      <SubmitButton
                         className="font-medium text-red-600 hover:underline"
+                        confirm={`Delete ${university.name}? This can't be undone.`}
                       >
                         Delete
-                      </button>
-                    </form>
+                      </SubmitButton>
+                    </ActionForm>
                   </div>
                 </td>
               </tr>
@@ -119,7 +102,7 @@ export default async function UniversitiesPage() {
               <tr>
                 <td
                   colSpan={5}
-                  className="px-6 py-10 text-center text-sm text-gray-500"
+                  className="px-6 py-10 text-center text-sm text-slate-500"
                 >
                   No universities found.
                 </td>

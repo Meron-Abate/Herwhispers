@@ -1,3 +1,4 @@
+import PageHeader from "@/app/dashboard/PageHeader";
 import { prisma } from "@/lib/prisma";
 import CampaignForm from "./CampaignForm";
 
@@ -9,13 +10,12 @@ export default async function NewCampaignPage() {
   });
 
   return (
-    <div className="max-w-xl p-8">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Create Campaign</h1>
-        <p className="mt-1 text-sm text-gray-500">
-          Create a new HerWhispers support campaign.
-        </p>
-      </div>
+    <div className="max-w-2xl">
+      <PageHeader
+        title="Create Campaign"
+        description="Create a new HerWhispers support campaign."
+        back={{ href: "/dashboard/campaigns", label: "Campaigns" }}
+      />
 
       <CampaignForm assessments={assessments} />
     </div>

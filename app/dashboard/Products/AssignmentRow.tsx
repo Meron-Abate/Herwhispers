@@ -20,6 +20,7 @@ export default function AssignmentRow({
 
   function save() {
     setError("")
+    if (value.trim() === "") return setError(`Enter a number (at least ${allocated}).`)
 
     startTransition(async () => {
       const result = await setCampaignStock(campaignProductId, Number(value))
@@ -47,7 +48,7 @@ export default function AssignmentRow({
           type="button"
           onClick={save}
           disabled={pending || !changed}
-          className="rounded-lg bg-violet-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-40"
+          className="btn btn-primary btn-sm"
         >
           {pending ? "Saving..." : "Save"}
         </button>

@@ -8,7 +8,7 @@ export default function DeleteStudentButton({
   studentId,
   studentName,
   redirectTo,
-  className = "font-medium text-rose-600 hover:underline",
+  className = "-my-1.5 inline-flex py-1.5 font-medium text-rose-600 hover:text-rose-800",
 }: {
   studentId: string
   studentName: string

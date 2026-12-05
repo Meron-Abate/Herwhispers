@@ -1,4 +1,6 @@
+import Link from "next/link"
 import { prisma } from "@/lib/prisma"
+import { formatDate } from "@/lib/format"
 import PageHeader from "@/app/dashboard/PageHeader"
 import StatusBadge from "@/app/dashboard/StatusBadge"
 
@@ -23,49 +25,48 @@ export default async function DistributionsPage() {
   )
 
   return (
-    <div className="p-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <PageHeader
-          title="Supported Students"
-          description="Students who have received their products, with what they got and when"
-        />
+    <div>
+      <PageHeader
+        title="Supported Students"
+        description="Students who have received their products, with what they got and when"
+        actions={
+          <>
+            <div className="card px-5 py-3">
+              <p className="text-xs font-medium text-slate-500">Times supported</p>
+              <p className="text-xl font-bold text-slate-900">
+                {distributions.length}
+              </p>
+            </div>
 
-        <div className="flex gap-3">
-          <div className="rounded-2xl border border-slate-200/70 bg-white px-5 py-3 shadow-sm">
-            <p className="text-xs font-medium text-slate-500">Times supported</p>
-            <p className="text-xl font-bold text-slate-900">
-              {distributions.length}
-            </p>
-          </div>
+            <div className="card px-5 py-3">
+              <p className="text-xs font-medium text-slate-500">
+                Products handed out
+              </p>
+              <p className="text-xl font-bold text-violet-600">
+                {totalQuantity}
+              </p>
+            </div>
+          </>
+        }
+      />
 
-          <div className="rounded-2xl border border-slate-200/70 bg-white px-5 py-3 shadow-sm">
-            <p className="text-xs font-medium text-slate-500">
-              Products handed out
-            </p>
-            <p className="text-xl font-bold text-violet-600">
-              {totalQuantity}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div className="overflow-x-auto rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+      <div className="card overflow-x-auto">
         <table className="w-full">
-          <thead className="border-b border-slate-100 bg-slate-50/80">
+          <thead>
             <tr>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Participant
               </th>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Campaign
               </th>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Products received
               </th>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Date
               </th>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Status
               </th>
             </tr>
@@ -76,31 +77,35 @@ export default async function DistributionsPage() {
               return (
                 <tr
                   key={distribution.id}
-                  className="transition hover:bg-violet-50/40"
+                  className="relative transition hover:bg-violet-50/40"
                 >
-                  <td className="px-6 py-4">
-                    <p className="font-mono text-sm font-semibold text-slate-900">
+                  <td data-label="Participant" className="px-6 py-4">
+                    <Link
+                      href={`/dashboard/participants/${distribution.participant_id}`}
+                      className="font-mono text-sm font-semibold text-slate-900 after:absolute after:inset-0 hover:text-violet-700 hover:underline"
+                    >
                       {distribution.participants?.participant_code ?? "—"}
-                    </p>
+                    </Link>
                   </td>
 
-                  <td className="px-6 py-4 text-sm text-slate-700">
-                    {distribution.participants?.campaigns?.name ?? "—"}
+                  <td data-label="Campaign" className="px-6 py-4 text-sm text-slate-700">
+                    <Link
+                      href={`/dashboard/campaigns/${distribution.campaign_id}/participants`}
+                      className="relative z-10 hover:text-violet-700 hover:underline"
+                    >
+                      {distribution.participants?.campaigns?.name ?? "—"}
+                    </Link>
                   </td>
 
-                  <td className="px-6 py-4 text-sm font-semibold text-slate-900">
+                  <td data-label="Products received" className="px-6 py-4 text-sm font-semibold text-slate-900">
                     {distribution.quantity ?? "—"}
                   </td>
 
-                  <td className="px-6 py-4 text-sm text-slate-500">
-                    {distribution.distributed_at.toLocaleDateString("en-GB", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })}
+                  <td data-label="Date" className="whitespace-nowrap px-6 py-4 text-sm text-slate-500">
+                    {formatDate(distribution.distributed_at)}
                   </td>
 
-                  <td className="px-6 py-4">
+                  <td data-label="Status" className="px-6 py-4">
                     <StatusBadge status={distribution.status} />
                   </td>
                 </tr>

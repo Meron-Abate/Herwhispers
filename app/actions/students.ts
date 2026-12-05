@@ -1,25 +1,34 @@
 "use server"
 
+import { requireAdmin } from "@/lib/auth"
+
 import { redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
 import { prisma } from "@/lib/prisma"
+import { save, type FormState } from "@/lib/forms"
 
-export async function updateStudent(formData: FormData) {
+export async function updateStudent(
+  _prev: FormState,
+  formData: FormData
+): Promise<FormState> {
+  await requireAdmin()
+
   const id = String(formData.get("id") ?? "").trim()
 
   if (!id) {
-    throw new Error("Student ID is required.")
+    return { error: "Student ID is required." }
   }
 
   const university_id = String(formData.get("university_id") ?? "").trim()
 
-  await prisma.students.update({
-    where: { id },
-    data: {
-      university_id: university_id || null,
-      updated_at: new Date(),
-    },
-  })
+  const failed = await save(() => prisma.students.update({
+      where: { id },
+      data: {
+        university_id: university_id || null,
+        updated_at: new Date(),
+      },
+  }))
+  if (failed) return failed
 
   revalidatePath("/dashboard/students")
   redirect("/dashboard/students")
@@ -39,6 +48,8 @@ export type DeleteStudentResult = {
 export async function removeStudent(
   id: string
 ): Promise<DeleteStudentResult> {
+  await requireAdmin()
+
   if (!id) {
     return { ok: false, error: "Student ID is required." }
   }

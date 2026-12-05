@@ -1,7 +1,9 @@
-import Link from "next/link"
+import PageHeader from "@/app/dashboard/PageHeader"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import { updateStudent } from "@/app/actions/students"
+import SubmitButton from "@/app/dashboard/SubmitButton"
+import ActionForm from "@/app/dashboard/ActionForm"
 
 type EditStudentPageProps = {
   params: Promise<{
@@ -38,37 +40,26 @@ export default async function EditStudentPage({
   }
 
   return (
-    <div className="max-w-xl p-8">
-      <div className="mb-8">
-        <Link
-          href="/dashboard/students"
-          className="text-sm font-medium text-gray-500 hover:text-gray-900"
-        >
-          ← Back to Students
-        </Link>
+    <div className="max-w-2xl">
+      <PageHeader
+        title="Edit Student"
+        description={`Telegram ID ${String(student.telegram_id)} cannot be changed.`}
+        back={{ href: "/dashboard/students", label: "Students" }}
+      />
 
-        <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
-          Edit Student
-        </h1>
-
-        <p className="mt-1 text-sm text-gray-500">
-          Telegram ID {String(student.telegram_id)} cannot be changed.
-        </p>
-      </div>
-
-      <form
+      <ActionForm
         action={updateStudent}
-        className="space-y-6 rounded-xl border bg-white p-6 shadow-sm"
+        className="card space-y-6 p-6"
       >
         <input type="hidden" name="id" value={student.id} />
 
         <div>
           <label
             htmlFor="university_id"
-            className="mb-2 block text-sm font-medium text-gray-700"
+            className="mb-2 block text-sm font-medium text-slate-700"
           >
             University
-            <span className="ml-2 text-xs font-normal text-gray-400">
+            <span className="ml-2 text-xs font-normal text-slate-400">
               Optional
             </span>
           </label>
@@ -77,7 +68,7 @@ export default async function EditStudentPage({
             id="university_id"
             name="university_id"
             defaultValue={student.university_id ?? ""}
-            className="w-full rounded-lg border px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2"
+            className="w-full"
           >
             <option value="">Not assigned</option>
 
@@ -89,13 +80,8 @@ export default async function EditStudentPage({
           </select>
         </div>
 
-        <button
-          type="submit"
-          className="w-full rounded-xl bg-violet-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700"
-        >
-          Save Changes
-        </button>
-      </form>
+        <SubmitButton className="btn btn-primary w-full">Save Changes</SubmitButton>
+      </ActionForm>
     </div>
   )
 }

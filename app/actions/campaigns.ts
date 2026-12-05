@@ -1,9 +1,12 @@
 "use server";
 
+import { requireAdmin } from "@/lib/auth"
+
 import { prisma } from "@/lib/prisma";
+import { syncCampaignStatuses } from "@/lib/campaigns";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { syncCampaignStatuses } from "@/lib/campaigns";
+import { save, type FormState } from "@/lib/forms";
 
 // datetime-local sends "YYYY-MM-DDTHH:mm" with no zone; admins enter Ethiopia time (UTC+3, no DST),
 // but the server runs in UTC.
@@ -11,15 +14,12 @@ function parseEthiopiaDateTime(value: string) {
   return new Date(`${value}:00+03:00`);
 }
 
-export type CampaignFormState = {
-  ok: boolean;
-  errors?: Record<string, string>;
-};
-
 export async function createCampaign(
-  prevState: CampaignFormState,
+  _prev: FormState,
   formData: FormData,
-): Promise<CampaignFormState> {
+): Promise<FormState> {
+  await requireAdmin()
+
   const name = String(formData.get("name") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
   const assessmentId = String(formData.get("assessment_id") ?? "").trim();
@@ -68,6 +68,8 @@ export async function createCampaign(
   ) {
     errors.registration_end =
       "Registration end must be after registration start.";
+  } else if (registrationEnd && registrationEnd < new Date()) {
+    errors.registration_end = "Registration end is already in the past.";
   }
 
   // Distribution date — optional
@@ -76,12 +78,15 @@ export async function createCampaign(
     distributionDate = parseEthiopiaDateTime(distributionDateValue);
     if (Number.isNaN(distributionDate.getTime())) {
       errors.distribution_date = "Invalid distribution date.";
+    } else if (registrationStart && distributionDate < registrationStart) {
+      errors.distribution_date =
+        "Distribution date can't be before registration starts.";
     }
   }
 
   // If anything failed, return errors instead of throwing
   if (Object.keys(errors).length > 0) {
-    return { ok: false, errors };
+    return { errors };
   }
 
   // ----- All valid from here -----
@@ -92,27 +97,23 @@ export async function createCampaign(
     where: { status: "ACTIVE" },
   });
 
-  let status: "DRAFT" | "UPCOMING" | "ACTIVE";
+  // Open now if nothing else is running; otherwise queue it. It opens by
+  // itself once the running campaign ends (see syncCampaignStatuses).
+  const status =
+    !activeCampaign && registrationStart! <= now ? "ACTIVE" : "UPCOMING";
 
-  if (!activeCampaign && registrationStart! <= now && registrationEnd! >= now) {
-    status = "ACTIVE";
-  } else if (registrationStart! > now) {
-    status = "UPCOMING";
-  } else {
-    status = "DRAFT";
-  }
-
-  await prisma.campaigns.create({
-    data: {
-      name,
-      description: description || null,
-      assessment_id: assessmentId,
-      registration_start: registrationStart!,
-      registration_end: registrationEnd!,
-      distribution_date: distributionDate,
-      status,
-    },
-  });
+  const failed = await save(() => prisma.campaigns.create({
+      data: {
+        name,
+        description: description || null,
+        assessment_id: assessmentId,
+        registration_start: registrationStart!,
+        registration_end: registrationEnd!,
+        distribution_date: distributionDate,
+        status,
+      },
+  }));
+  if (failed) return failed;
 
   // Sync campaign statuses to ensure correct states
   await syncCampaignStatuses();
@@ -122,7 +123,22 @@ export async function createCampaign(
   redirect("/dashboard/campaigns");
 }
 
+/* DRAFT -> UPCOMING: the campaign opens when its registration window starts. */
+export async function publishCampaign(formData: FormData) {
+  await requireAdmin()
+
+  await prisma.campaigns.updateMany({
+    where: { id: String(formData.get("campaignId") ?? ""), status: "DRAFT" },
+    data: { status: "UPCOMING", updated_at: new Date() },
+  });
+  await syncCampaignStatuses();
+  revalidatePath("/dashboard/campaigns");
+  revalidatePath("/dashboard");
+}
+
 export async function completeCampaign(formData: FormData) {
+  await requireAdmin()
+
   const campaignId = String(formData.get("campaignId") ?? "").trim();
 
   if (!campaignId) {
@@ -149,27 +165,8 @@ export async function completeCampaign(formData: FormData) {
     },
   });
 
-  const now = new Date();
-
-  const nextCampaign = await prisma.campaigns.findFirst({
-    where: {
-      id: { not: campaignId },
-      status: { in: ["UPCOMING", "DRAFT"] },
-      registration_start: { lte: now },
-      registration_end: { gte: now },
-    },
-    orderBy: { registration_start: "asc" },
-  });
-
-  if (nextCampaign) {
-    await prisma.campaigns.update({
-      where: { id: nextCampaign.id },
-      data: {
-        status: "ACTIVE",
-        updated_at: new Date(),
-      },
-    });
-  }
+  // Opens the next scheduled campaign, if any (drafts stay drafts).
+  await syncCampaignStatuses();
 
   revalidatePath("/dashboard/campaigns");
   revalidatePath("/dashboard");

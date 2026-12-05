@@ -1,6 +1,10 @@
 import Link from "next/link"
+import PageHeader from "@/app/dashboard/PageHeader"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
+import { createRule } from "@/app/actions/assessments"
+import ActionForm from "@/app/dashboard/ActionForm"
+import SubmitButton from "@/app/dashboard/SubmitButton"
 
 type NewRulePageProps = {
   params: Promise<{
@@ -47,48 +51,18 @@ export default async function NewRulePage({
 
   return (
     <div>
-      <div className="p-8">
+      <div className="max-w-2xl">
+        <PageHeader
+          title="Add Eligibility Rule"
+          description="Define how assessment scores should be converted into eligibility results."
+          back={{ href: `/dashboard/assessments/${id}`, label: "Assessment" }}
+        />
 
-        <Link
-          href={`/dashboard/assessments/${id}`}
-          className="group inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-900"
-        >
-          <span className="transition-transform group-hover:-translate-x-1">
-            ←
-          </span>
-          Back to Assessment
-        </Link>
+        <div>
 
-        <div className="mt-6 max-w-3xl">
-
-          <div className="mb-3 flex items-center gap-3">
-            <span className="rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700 ring-1 ring-inset ring-amber-200">
-              ELIGIBILITY RULE
-            </span>
-
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Assessment Builder
-            </span>
-          </div>
-
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-            Add Eligibility Rule
-          </h1>
-
-          <p className="mt-3 text-sm leading-6 text-slate-500">
-            Define how assessment scores should be converted into
-            eligibility results.
-          </p>
-
-        </div>
-
-
-        <div className="mt-8 max-w-3xl">
-
-          <form
-            action="/api/assessments/rules"
-            method="POST"
-            className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+          <ActionForm
+            action={createRule}
+            className="card overflow-hidden"
           >
 
             <input
@@ -129,7 +103,7 @@ export default async function NewRulePage({
                   type="text"
                   required
                   placeholder="Example: Eligible"
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm shadow-sm outline-none placeholder:text-slate-400 focus:border-slate-400 focus:ring-4 focus:ring-slate-100"
+                  className="w-full"
                 />
 
               </div>
@@ -159,7 +133,7 @@ export default async function NewRulePage({
                       name="minimum_score"
                       type="number"
                       placeholder="0"
-                      className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm shadow-sm outline-none focus:border-slate-400 focus:ring-4 focus:ring-slate-100"
+                      className="w-full"
                     />
 
                   </div>
@@ -179,7 +153,7 @@ export default async function NewRulePage({
                       name="maximum_score"
                       type="number"
                       placeholder="100"
-                      className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm shadow-sm outline-none focus:border-slate-400 focus:ring-4 focus:ring-slate-100"
+                      className="w-full"
                     />
 
                   </div>
@@ -206,7 +180,7 @@ export default async function NewRulePage({
                   name="result"
                   required
                   defaultValue="ELIGIBLE"
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm outline-none focus:border-slate-400 focus:ring-4 focus:ring-slate-100"
+                  className="w-full"
                 >
                   <option value="ELIGIBLE">
                     Eligible
@@ -224,7 +198,7 @@ export default async function NewRulePage({
               </div>
 
 
-              {/* Reason */}
+              {/* Reason (English) */}
 
               <div>
 
@@ -232,15 +206,36 @@ export default async function NewRulePage({
                   htmlFor="reason"
                   className="mb-2 block text-sm font-semibold text-slate-800"
                 >
-                  Reason
+                  Reason (English)
                 </label>
 
                 <textarea
                   id="reason"
                   name="reason"
-                  rows={4}
+                  rows={3}
                   placeholder="Explain why this score range produces this result..."
-                  className="w-full resize-none rounded-xl border border-slate-200 px-4 py-3 text-sm shadow-sm outline-none placeholder:text-slate-400 focus:border-slate-400 focus:ring-4 focus:ring-slate-100"
+                  className="w-full resize-none"
+                />
+
+              </div>
+
+              {/* Reason (Amharic) */}
+
+              <div>
+
+                <label
+                  htmlFor="reason_am"
+                  className="mb-2 block text-sm font-semibold text-slate-800"
+                >
+                  Reason (Amharic / አማርኛ)
+                </label>
+
+                <textarea
+                  id="reason_am"
+                  name="reason_am"
+                  rows={3}
+                  placeholder="ውጤቱ ለምን እንደተሰጠ በአማርኛ ይግለጹ..."
+                  className="w-full resize-none"
                 />
 
               </div>
@@ -264,7 +259,7 @@ export default async function NewRulePage({
                   min="1"
                   required
                   defaultValue={nextPriority}
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm shadow-sm outline-none focus:border-slate-400 focus:ring-4 focus:ring-slate-100"
+                  className="w-full"
                 />
 
                 <p className="mt-2 text-xs text-slate-400">
@@ -280,22 +275,19 @@ export default async function NewRulePage({
 
               <Link
                 href={`/dashboard/assessments/${id}`}
-                className="inline-flex justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 shadow-sm hover:bg-slate-50"
+                className="btn btn-secondary"
               >
                 Cancel
               </Link>
 
-              <button
-                type="submit"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
-              >
+              <SubmitButton>
                 <span>+</span>
                 Create Eligibility Rule
-              </button>
+              </SubmitButton>
 
             </div>
 
-          </form>
+          </ActionForm>
 
         </div>
 

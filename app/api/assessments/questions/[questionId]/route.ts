@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 
@@ -18,6 +19,8 @@ export async function PUT(
     }>
   }
 ) {
+  await requireAdmin()
+
   try {
     const { questionId } = await context.params
 
@@ -94,6 +97,20 @@ export async function PUT(
       )
     }
 
+    // Recorded answers were scored for the old type (and its options).
+    if (
+      type !== question.type &&
+      (await prisma.assessment_answers.count({ where: { question_id: questionId } })) > 0
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Students have already answered this question, so its type can't change. Add a new question instead.",
+        },
+        { status: 409 }
+      )
+    }
+
     const updatedQuestion = await prisma.questions.update({
       where: {
         id: questionId,
@@ -138,6 +155,8 @@ export async function DELETE(
     }>
   }
 ) {
+  await requireAdmin()
+
   try {
     const { questionId } = await context.params
 

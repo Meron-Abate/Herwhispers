@@ -24,42 +24,41 @@ export default async function ParticipantsPage() {
   ).length
 
   return (
-    <div className="p-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <PageHeader
-          title="Participants"
-          description="Manage campaign participants"
-        />
+    <div>
+      <PageHeader
+        title="Participants"
+        description="Manage campaign participants"
+        actions={
+          <>
+            <div className="card px-5 py-3">
+              <p className="text-xs font-medium text-slate-500">Total</p>
+              <p className="text-xl font-bold text-slate-900">
+                {participants.length}
+              </p>
+            </div>
 
-        <div className="flex gap-3">
-          <div className="rounded-2xl border border-slate-200/70 bg-white px-5 py-3 shadow-sm">
-            <p className="text-xs font-medium text-slate-500">Total</p>
-            <p className="text-xl font-bold text-slate-900">
-              {participants.length}
-            </p>
-          </div>
+            <div className="card px-5 py-3">
+              <p className="text-xs font-medium text-slate-500">Verified</p>
+              <p className="text-xl font-bold text-emerald-600">{verified}</p>
+            </div>
+          </>
+        }
+      />
 
-          <div className="rounded-2xl border border-slate-200/70 bg-white px-5 py-3 shadow-sm">
-            <p className="text-xs font-medium text-slate-500">Verified</p>
-            <p className="text-xl font-bold text-emerald-600">{verified}</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="overflow-x-auto rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+      <div className="card overflow-x-auto">
         <table className="w-full">
-          <thead className="border-b border-slate-100 bg-slate-50/80">
+          <thead>
             <tr>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Participant
               </th>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 University
               </th>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Campaign
               </th>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Status
               </th>
             </tr>
@@ -72,9 +71,9 @@ export default async function ParticipantsPage() {
               return (
                 <tr
                   key={participant.id}
-                  className="transition hover:bg-violet-50/40"
+                  className="relative transition hover:bg-violet-50/40"
                 >
-                  <td className="px-6 py-4">
+                  <td data-label="Participant" className="px-6 py-4">
                     <div className="flex items-center gap-3">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xs font-bold text-violet-700">
                         {participant.participant_code.slice(-2)}
@@ -83,7 +82,7 @@ export default async function ParticipantsPage() {
                       <div>
                         <Link
                           href={`/dashboard/participants/${participant.id}`}
-                          className="font-mono text-sm font-semibold text-slate-900 hover:text-violet-700 hover:underline"
+                          className="font-mono text-sm font-semibold text-slate-900 after:absolute after:inset-0 hover:text-violet-700 hover:underline"
                         >
                           {participant.participant_code}
                         </Link>
@@ -95,17 +94,21 @@ export default async function ParticipantsPage() {
                     </div>
                   </td>
 
-                  <td className="px-6 py-4 text-sm text-slate-700">
-                    {student.universities?.name ?? (
+                  <td data-label="University" className="px-6 py-4 text-sm text-slate-700">
+                    {student.universities?.name ? (
+                      <span title={student.universities.name} className="block max-w-[16rem] truncate">
+                        {student.universities.name}
+                      </span>
+                    ) : (
                       <span className="text-slate-400">Not assigned</span>
                     )}
                   </td>
 
-                  <td className="px-6 py-4 text-sm text-slate-700">
+                  <td data-label="Campaign" className="px-6 py-4 text-sm text-slate-700">
                     {participant.campaigns.name}
                   </td>
 
-                  <td className="px-6 py-4">
+                  <td data-label="Status" className="px-6 py-4">
                     <StatusBadge status={participant.status} />
                   </td>
                 </tr>

@@ -1,61 +1,17 @@
 import Link from "next/link"
+import PageHeader from "@/app/dashboard/PageHeader"
 import { categoryLabel } from "@/lib/productCategories"
 import { notFound } from "next/navigation"
 import type { ReactNode } from "react"
 import { prisma } from "@/lib/prisma"
+import StatusBadge from "@/app/dashboard/StatusBadge"
+import { formatDate, formatDateTime } from "@/lib/format"
 
 export const dynamic = "force-dynamic"
 
 function isValidUUID(value: string) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
     value
-  )
-}
-
-function formatDate(value: Date | null | undefined) {
-  if (!value) {
-    return "—"
-  }
-
-  return new Intl.DateTimeFormat("en-GB", {
-    dateStyle: "medium",
-    timeZone: "UTC",
-  }).format(value)
-}
-
-function formatDateTime(value: Date | null | undefined) {
-  if (!value) {
-    return "—"
-  }
-
-  return new Intl.DateTimeFormat("en-GB", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "UTC",
-  }).format(value)
-}
-
-function StatusBadge({ status }: { status: string }) {
-  if (status === "CONFIRMED") {
-    return (
-      <span className="inline-flex rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 ring-1 ring-inset ring-emerald-200">
-        CONFIRMED
-      </span>
-    )
-  }
-
-  if (status === "CANCELLED") {
-    return (
-      <span className="inline-flex rounded-full bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 ring-1 ring-inset ring-red-200">
-        CANCELLED
-      </span>
-    )
-  }
-
-  return (
-    <span className="inline-flex rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700 ring-1 ring-inset ring-amber-200">
-      PROPOSED
-    </span>
   )
 }
 
@@ -132,40 +88,17 @@ export default async function AllocationDetailPage({
 
   return (
     <div>
-      <div className="p-8">
-        <Link
-          href="/dashboard/allocations"
-          className="group inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-900"
-        >
-          <span className="transition-transform group-hover:-translate-x-1">
-            ←
-          </span>
-          Back to Allocations
-        </Link>
-
-        {/* Header */}
-        <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-700 ring-1 ring-inset ring-violet-200">
-              <span className="h-1.5 w-1.5 rounded-full bg-violet-500" />
-              ALLOCATION DETAILS
-            </span>
-
-            <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
-              {participant.participant_code}
-            </h1>
-
-            <p className="mt-2 font-mono text-xs text-slate-400">
-              {allocation.id}
-            </p>
-          </div>
-
-          <StatusBadge status={allocation.status} />
-        </div>
+      <div>
+        <PageHeader
+          title={participant.participant_code}
+          description={allocation.id}
+          back={{ href: "/dashboard/allocations", label: "Allocations" }}
+          actions={<StatusBadge status={allocation.status} />}
+        />
 
         {/* Summary */}
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="card p-5">
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Allocated quantity
             </p>
@@ -179,7 +112,7 @@ export default async function AllocationDetailPage({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="card p-5">
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Status
             </p>
@@ -189,7 +122,7 @@ export default async function AllocationDetailPage({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="card p-5">
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Created
             </p>
@@ -199,7 +132,7 @@ export default async function AllocationDetailPage({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="card p-5">
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Confirmed
             </p>
@@ -215,17 +148,17 @@ export default async function AllocationDetailPage({
         {/* Details */}
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
           {/* Participant */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <section className="card p-6">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-lg font-bold text-slate-900">
                 Participant
               </h2>
 
               <Link
-                href={`/dashboard/participants`}
+                href={`/dashboard/participants/${participant.id}`}
                 className="text-xs font-semibold text-slate-400 transition hover:text-slate-700"
               >
-                View participants →
+                View participant →
               </Link>
             </div>
 
@@ -261,17 +194,17 @@ export default async function AllocationDetailPage({
 
           {/* Campaign + product */}
           <div className="space-y-6">
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <section className="card p-6">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-lg font-bold text-slate-900">
                   Campaign
                 </h2>
 
                 <Link
-                  href="/dashboard/campaigns"
+                  href={`/dashboard/campaigns/${campaign.id}/participants`}
                   className="text-xs font-semibold text-slate-400 transition hover:text-slate-700"
                 >
-                  View campaigns →
+                  View campaign →
                 </Link>
               </div>
 
@@ -309,7 +242,7 @@ export default async function AllocationDetailPage({
               </dl>
             </section>
 
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <section className="card p-6">
               <h2 className="text-lg font-bold text-slate-900">
                 Product
               </h2>
@@ -342,7 +275,7 @@ export default async function AllocationDetailPage({
         </div>
 
         {/* Distribution */}
-        <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="card mt-6 p-6">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-bold text-slate-900">
               Distribution

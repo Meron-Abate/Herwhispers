@@ -1,7 +1,12 @@
 import Link from "next/link"
+import PageHeader from "@/app/dashboard/PageHeader"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
+import StatusBadge from "@/app/dashboard/StatusBadge"
 import DeleteQuestionButton from "./DeleteQuestionButton"
+import ActionForm from "@/app/dashboard/ActionForm"
+import SubmitButton from "@/app/dashboard/SubmitButton"
+import { deleteRule } from "@/app/actions/assessments"
 
 type AssessmentPageProps = {
   params: Promise<{
@@ -13,42 +18,6 @@ function isValidUUID(value: string) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
     value
   )
-}
-
-function getResultStyles(result: string) {
-  switch (result) {
-    case "ELIGIBLE":
-      return "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200"
-
-    case "NEEDS_REVIEW":
-      return "bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200"
-
-    case "NOT_ELIGIBLE":
-      return "bg-red-50 text-red-700 ring-1 ring-inset ring-red-200"
-
-    default:
-      return "bg-gray-100 text-gray-700 ring-1 ring-inset ring-gray-200"
-  }
-}
-
-function getResultDot(result: string) {
-  switch (result) {
-    case "ELIGIBLE":
-      return "bg-emerald-500"
-
-    case "NEEDS_REVIEW":
-      return "bg-amber-500"
-
-    case "NOT_ELIGIBLE":
-      return "bg-red-500"
-
-    default:
-      return "bg-gray-400"
-  }
-}
-
-function formatResult(result: string) {
-  return result.replaceAll("_", " ")
 }
 
 export default async function AssessmentPage({
@@ -90,80 +59,19 @@ export default async function AssessmentPage({
 
   return (
     <div>
-      <div className="p-8">
-
-        {/* ========================================= */}
-        {/* PAGE HEADER */}
-        {/* ========================================= */}
-
-        <div className="mb-8">
-
-          <Link
-            href="/dashboard/assessments"
-            className="group inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-900"
-          >
-            <span className="transition-transform group-hover:-translate-x-1">
-              ←
-            </span>
-
-            Back to Assessments
-          </Link>
-
-          <div className="mt-5 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-
-            <div className="max-w-3xl">
-
-              <div className="mb-3 flex flex-wrap items-center gap-3">
-
-                <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  ACTIVE
-                </span>
-
-                <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
-                  Assessment
-                </span>
-
-              </div>
-
-              <h1 className="text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
-                {assessment.title}
-              </h1>
-
-              {assessment.title_am && (
-                <p className="mt-1 text-lg font-medium text-slate-600">
-                  {assessment.title_am}
-                </p>
-              )}
-
-              {assessment.description && (
-                <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-500 md:text-base">
-                  {assessment.description}
-                </p>
-              )}
-
-              {assessment.description_am && (
-                <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-400 md:text-base">
-                  {assessment.description_am}
-                </p>
-              )}
-
-            </div>
-
-            <Link
-              href={`/dashboard/assessments/${assessment.id}/questions/new`}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2"
-            >
-              <span className="text-lg leading-none">
-                +
-              </span>
-
-              Add Question
-            </Link>
-
-          </div>
-        </div>
-
+      <div>
+        <PageHeader
+          title={assessment.title}
+          back={{ href: "/dashboard/assessments", label: "Assessments" }}
+          eyebrow={<div className="mb-3"><StatusBadge status={assessment.is_active ? "Active" : "Inactive"} /></div>}
+          description={
+            <>
+              {assessment.title_am && <span className="block font-medium text-slate-600">{assessment.title_am}</span>}
+              {assessment.description}
+              {assessment.description_am && <span className="block text-slate-400">{assessment.description_am}</span>}
+            </>
+          }
+        />
 
         {/* ========================================= */}
         {/* QUICK STATS */}
@@ -171,7 +79,7 @@ export default async function AssessmentPage({
 
         <div className="mb-8 grid gap-4 sm:grid-cols-3">
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+          <div className="card p-5 transition hover:shadow-md">
 
             <div className="flex items-center justify-between">
 
@@ -198,7 +106,7 @@ export default async function AssessmentPage({
           </div>
 
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+          <div className="card p-5 transition hover:shadow-md">
 
             <div className="flex items-center justify-between">
 
@@ -225,7 +133,7 @@ export default async function AssessmentPage({
           </div>
 
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+          <div className="card p-5 transition hover:shadow-md">
 
             <div className="flex items-center justify-between">
 
@@ -258,7 +166,7 @@ export default async function AssessmentPage({
         {/* QUESTIONS */}
         {/* ========================================= */}
 
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section className="card overflow-hidden">
 
           {/* Section Header */}
 
@@ -286,7 +194,7 @@ export default async function AssessmentPage({
 
             <Link
               href={`/dashboard/assessments/${assessment.id}/questions/new`}
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+              className="btn btn-secondary"
             >
               <span className="text-base">
                 +
@@ -318,7 +226,7 @@ export default async function AssessmentPage({
 
               <Link
                 href={`/dashboard/assessments/${assessment.id}/questions/new`}
-                className="mt-5 inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
+                className="btn btn-primary mt-5"
               >
                 + Add First Question
               </Link>
@@ -389,7 +297,7 @@ export default async function AssessmentPage({
                     <div className="flex shrink-0 items-start gap-2">
                       <Link
                         href={`/dashboard/assessments/${assessment.id}/questions/${question.id}/edit`}
-                        className="inline-flex shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+                        className="btn btn-secondary shrink-0"
                       >
                         Edit
                       </Link>
@@ -481,7 +389,7 @@ export default async function AssessmentPage({
         {/* ELIGIBILITY RULES */}
         {/* ========================================= */}
 
-        <section className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section className="card mt-8 overflow-hidden">
 
           {/* Header */}
 
@@ -509,7 +417,7 @@ export default async function AssessmentPage({
 
             <Link
               href={`/dashboard/assessments/${assessment.id}/rules/new`}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 hover:shadow-md"
+              className="btn btn-primary"
             >
               <span className="text-base">
                 +
@@ -541,7 +449,7 @@ export default async function AssessmentPage({
 
               <Link
                 href={`/dashboard/assessments/${assessment.id}/rules/new`}
-                className="mt-5 inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
+                className="btn btn-primary mt-5"
               >
                 + Add First Rule
               </Link>
@@ -558,20 +466,24 @@ export default async function AssessmentPage({
 
                   <tr className="border-b border-slate-200 bg-slate-50">
 
-                    <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <th className="px-6 py-3.5">
                       Rule
                     </th>
 
-                    <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <th className="px-6 py-3.5">
                       Score Range
                     </th>
 
-                    <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <th className="px-6 py-3.5">
                       Result
                     </th>
 
-                    <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <th className="px-6 py-3.5">
                       Reason
+                    </th>
+
+                    <th className="px-6 py-3.5 text-right">
+                      Actions
                     </th>
 
                   </tr>
@@ -589,7 +501,7 @@ export default async function AssessmentPage({
 
                       {/* Rule */}
 
-                      <td className="px-6 py-5">
+                      <td data-label="Rule" className="px-6 py-5">
 
                         <div className="flex items-center gap-3">
 
@@ -616,7 +528,7 @@ export default async function AssessmentPage({
 
                       {/* Score */}
 
-                      <td className="px-6 py-5">
+                      <td data-label="Score Range" className="px-6 py-5">
 
                         <div className="inline-flex items-center rounded-lg bg-slate-50 px-3 py-2">
 
@@ -639,30 +551,16 @@ export default async function AssessmentPage({
 
                       {/* Result */}
 
-                      <td className="px-6 py-5">
+                      <td data-label="Result" className="px-6 py-5">
 
-                        <span
-                          className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wide ${getResultStyles(
-                            rule.result
-                          )}`}
-                        >
-
-                          <span
-                            className={`h-1.5 w-1.5 rounded-full ${getResultDot(
-                              rule.result
-                            )}`}
-                          />
-
-                          {formatResult(rule.result)}
-
-                        </span>
+                        <StatusBadge status={rule.result} />
 
                       </td>
 
 
                       {/* Reason */}
 
-                      <td className="max-w-xs px-6 py-5">
+                      <td data-label="Reason" className="max-w-xs px-6 py-5">
 
                         {rule.reason ? (
                           <p className="text-sm leading-5 text-slate-500">
@@ -674,6 +572,18 @@ export default async function AssessmentPage({
                           </span>
                         )}
 
+                      </td>
+
+                      <td data-label="Actions" className="px-6 py-5">
+                        <ActionForm action={deleteRule} className="flex flex-col items-end gap-1">
+                          <input type="hidden" name="id" value={rule.id} />
+                          <SubmitButton
+                            className="text-sm font-medium text-red-600 hover:underline"
+                            confirm={`Delete the rule "${rule.name}"? This can't be undone.`}
+                          >
+                            Delete
+                          </SubmitButton>
+                        </ActionForm>
                       </td>
 
                     </tr>

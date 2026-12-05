@@ -1,6 +1,9 @@
+import PageHeader from "@/app/dashboard/PageHeader"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
+import StatusBadge from "@/app/dashboard/StatusBadge"
+import { formatDate } from "@/lib/format"
 
 type UniversityDetailPageProps = {
   params: Promise<{
@@ -50,46 +53,27 @@ export default async function UniversityDetailPage({
 
   const field = (label: string, value: string | null | undefined) => (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">
+      <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
         {label}
       </p>
-      <p className="mt-1 text-sm text-gray-900">
-        {value ?? <span className="text-gray-400">—</span>}
+      <p className="mt-1 text-sm text-slate-900">
+        {value ?? <span className="text-slate-400">—</span>}
       </p>
     </div>
   )
 
   return (
-    <div className="p-8">
-      <Link
-        href="/dashboard/universities"
-        className="text-sm font-medium text-gray-500 hover:text-gray-900"
-      >
-        ← Back to Universities
-      </Link>
-
-      <div className="mt-4 mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            {university.name}
-          </h1>
-
-          <p className="mt-1 text-sm text-gray-500">
-            University details and enrolled students
-          </p>
-        </div>
-
-        <Link
-          href={`/dashboard/universities/${university.id}/edit`}
-          className="rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700"
-        >
-          Edit University
-        </Link>
-      </div>
+    <div>
+      <PageHeader
+        title={university.name}
+        description="University details and enrolled students"
+        back={{ href: "/dashboard/universities", label: "Universities" }}
+        actions={<Link href={`/dashboard/universities/${university.id}/edit`} className="btn btn-primary">Edit University</Link>}
+      />
 
       <div className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-xl border bg-white p-6 shadow-sm">
-          <h2 className="mb-4 text-sm font-semibold text-gray-900">
+        <div className="card p-6">
+          <h2 className="mb-4 text-sm font-semibold text-slate-900">
             Details
           </h2>
 
@@ -101,44 +85,36 @@ export default async function UniversityDetailPage({
             )}
             {field(
               "Created",
-              university.created_at.toLocaleDateString("en-GB", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })
+              formatDate(university.created_at)
             )}
             {field(
               "Updated",
-              university.updated_at.toLocaleDateString("en-GB", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })
+              formatDate(university.updated_at)
             )}
           </div>
         </div>
 
-        <div className="rounded-xl border bg-white p-6 shadow-sm">
-          <h2 className="mb-4 text-sm font-semibold text-gray-900">
+        <div className="card p-6">
+          <h2 className="mb-4 text-sm font-semibold text-slate-900">
             Students
           </h2>
 
-          <p className="text-3xl font-bold text-gray-900">
+          <p className="text-3xl font-bold text-slate-900">
             {university.students.length}
           </p>
 
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-slate-500">
             Enrolled at this university
           </p>
         </div>
 
-        <div className="rounded-xl border bg-white p-6 shadow-sm">
-          <h2 className="mb-4 text-sm font-semibold text-gray-900">
+        <div className="card p-6">
+          <h2 className="mb-4 text-sm font-semibold text-slate-900">
             Linked Assessments
           </h2>
 
           {university.assessment_universities.length === 0 ? (
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-slate-500">
               No assessments linked yet.
             </p>
           ) : (
@@ -146,7 +122,7 @@ export default async function UniversityDetailPage({
               {university.assessment_universities.map((link) => (
                 <li
                   key={link.assessment_id}
-                  className="text-sm text-gray-900"
+                  className="text-sm text-slate-900"
                 >
                   {link.assessments.title}
                 </li>
@@ -156,68 +132,54 @@ export default async function UniversityDetailPage({
         </div>
       </div>
 
-      <div className="mt-4 rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+      <div className="card mt-4">
         <div className="border-b px-6 py-4">
-          <h2 className="text-sm font-semibold text-gray-900">
+          <h2 className="text-sm font-semibold text-slate-900">
             Enrolled Students
           </h2>
         </div>
 
         {university.students.length === 0 ? (
-          <p className="px-6 py-8 text-center text-sm text-gray-500">
+          <p className="px-6 py-8 text-center text-sm text-slate-500">
             No students are enrolled at this university yet.
           </p>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-100 bg-slate-50/80">
-              <tr>
-                <th className="px-6 py-3 font-semibold text-gray-700">
-                  Telegram ID
-                </th>
-                <th className="px-6 py-3 font-semibold text-gray-700">
-                  HerWhispers code
-                </th>
-                <th className="px-6 py-3 font-semibold text-gray-700">
-                  Status
-                </th>
-                <th className="px-6 py-3 font-semibold text-gray-700">
-                  Joined
-                </th>
-              </tr>
-            </thead>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr>
+                  <th className="px-6 py-3.5">Telegram ID</th>
+                  <th className="px-6 py-3.5">HerWhispers code</th>
+                  <th className="px-6 py-3.5">Status</th>
+                  <th className="px-6 py-3.5">Joined</th>
+                </tr>
+              </thead>
 
-            <tbody className="divide-y divide-slate-100">
-              {university.students.map((student) => {
-                return (
+              <tbody className="divide-y divide-slate-100">
+                {university.students.map((student) => (
                   <tr key={student.id} className="hover:bg-violet-50/40">
-                    <td className="px-6 py-3">
+                    <td data-label="Telegram ID" className="px-6 py-3">
                       <Link
                         href={`/dashboard/students/${student.id}`}
-                        className="font-mono font-medium text-gray-900 hover:underline"
+                        className="font-mono font-medium text-slate-900 hover:underline"
                       >
                         {String(student.telegram_id)}
                       </Link>
                     </td>
-                    <td className="whitespace-nowrap px-6 py-3 font-mono text-gray-700">
+                    <td data-label="HerWhispers code" className="whitespace-nowrap px-6 py-3 font-mono text-slate-700">
                       {student.participants[0]?.participant_code ?? "—"}
                     </td>
-                    <td className="px-6 py-3">
-                      <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
-                        {student.status}
-                      </span>
+                    <td data-label="Status" className="px-6 py-3">
+                      <StatusBadge status={student.status} />
                     </td>
-                    <td className="px-6 py-3 text-gray-500">
-                      {student.created_at.toLocaleDateString("en-GB", {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      })}
+                    <td data-label="Joined" className="whitespace-nowrap px-6 py-3 text-slate-500">
+                      {formatDate(student.created_at)}
                     </td>
                   </tr>
-                )
-              })}
-            </tbody>
-          </table>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </div>

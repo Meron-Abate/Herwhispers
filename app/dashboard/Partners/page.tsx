@@ -1,7 +1,10 @@
 import Link from "next/link"
 import { prisma } from "@/lib/prisma"
+import StatusBadge from "@/app/dashboard/StatusBadge"
 import { deletePartner } from "@/app/actions/partners"
 import PageHeader from "../PageHeader"
+import SubmitButton from "@/app/dashboard/SubmitButton"
+import ActionForm from "@/app/dashboard/ActionForm"
 
 export default async function PartnersPage() {
   const partners = await prisma.partners.findMany({
@@ -14,43 +17,35 @@ export default async function PartnersPage() {
   })
 
   return (
-    <div className="p-8">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <PageHeader
-          title="Partners"
-          description="Manage campaign partners and contributions"
-        />
+    <div>
+      <PageHeader
+        title="Partners"
+        description="Manage campaign partners and contributions"
+        actions={<Link href="/dashboard/Partners/new" className="btn btn-primary">+ New Partner</Link>}
+      />
 
-        <Link
-          href="/dashboard/Partners/new"
-          className="rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700"
-        >
-          + New Partner
-        </Link>
-      </div>
-
-      <div className="rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+      <div className="card">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-100 bg-slate-50/80">
+            <thead>
               <tr>
-                <th className="px-6 py-4 font-semibold text-gray-700">
+                <th className="px-6 py-3.5">
                   Company
                 </th>
 
-                <th className="px-6 py-4 font-semibold text-gray-700">
+                <th className="px-6 py-3.5">
                   Contact
                 </th>
 
-                <th className="px-6 py-4 font-semibold text-gray-700">
+                <th className="px-6 py-3.5">
                   Contributions
                 </th>
 
-                <th className="px-6 py-4 font-semibold text-gray-700">
+                <th className="px-6 py-3.5">
                   Status
                 </th>
 
-                <th className="px-6 py-4 text-right font-semibold text-gray-700">
+                <th className="px-6 py-3.5 text-right">
                   Actions
                 </th>
               </tr>
@@ -59,8 +54,8 @@ export default async function PartnersPage() {
             <tbody className="divide-y divide-slate-100">
               {partners.map((partner) => (
                 <tr key={partner.id} className="border-b last:border-b-0 hover:bg-violet-50/40">
-                  <td className="px-6 py-4">
-                    <div className="font-medium text-gray-900">
+                  <td data-label="Company" className="px-6 py-4">
+                    <div className="font-medium text-slate-900">
                       <Link
                         href={`/dashboard/Partners/${partner.id}`}
                         className="hover:underline"
@@ -70,51 +65,43 @@ export default async function PartnersPage() {
                     </div>
 
                     {partner.email && (
-                      <div className="mt-1 text-xs text-gray-500">
+                      <div className="mt-1 text-xs text-slate-500">
                         {partner.email}
                       </div>
                     )}
                   </td>
 
-                  <td className="px-6 py-4 text-gray-600">
+                  <td data-label="Contact" className="px-6 py-4 text-slate-600">
                     {partner.contact_person ?? "—"}
                   </td>
 
-                  <td className="px-6 py-4 text-gray-600">
+                  <td data-label="Contributions" className="px-6 py-4 text-slate-600">
                     {partner.partner_contributions.length}
                   </td>
 
-                  <td className="px-6 py-4">
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-medium ${
-                        partner.is_active
-                          ? "bg-green-100 text-green-700"
-                          : "bg-gray-100 text-gray-600"
-                      }`}
-                    >
-                      {partner.is_active ? "ACTIVE" : "INACTIVE"}
-                    </span>
+                  <td data-label="Status" className="px-6 py-4">
+                    <StatusBadge status={partner.is_active ? "Active" : "Inactive"} />
                   </td>
 
-                  <td className="px-6 py-4">
+                  <td data-label="Actions" className="px-6 py-4">
                     <div className="flex items-center justify-end gap-3">
                       <Link
                         href={`/dashboard/Partners/${partner.id}/edit`}
-                        className="text-sm font-medium text-black hover:underline"
+                        className="text-sm -my-1.5 inline-flex py-1.5 font-medium text-violet-700 hover:text-violet-900"
                       >
                         Edit
                       </Link>
 
-                      <form action={deletePartner}>
+                      <ActionForm action={deletePartner} className="flex flex-col items-end gap-1">
                         <input type="hidden" name="id" value={partner.id} />
 
-                        <button
-                          type="submit"
+                        <SubmitButton
                           className="text-sm font-medium text-red-600 hover:underline"
+                          confirm={`Delete ${partner.company_name}? This can't be undone.`}
                         >
                           Delete
-                        </button>
-                      </form>
+                        </SubmitButton>
+                      </ActionForm>
                     </div>
                   </td>
                 </tr>
@@ -124,7 +111,7 @@ export default async function PartnersPage() {
                 <tr>
                   <td
                     colSpan={5}
-                    className="px-6 py-12 text-center text-sm text-gray-500"
+                    className="px-6 py-12 text-center text-sm text-slate-500"
                   >
                     No partners found.
                   </td>

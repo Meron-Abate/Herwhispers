@@ -21,8 +21,12 @@ function toneFor(status: string) {
     return "danger"
   }
 
+  if (/(PENDING|WAITING|DRAFT|UPCOMING|REVIEW|PARTIAL|PAUSED)/.test(value)) {
+    return "warning"
+  }
+
   if (
-    /(VERIFIED|ELIGIBLE|ACTIVE|ANSWERED|APPROVED|DISTRIBUTED|COLLECTED|DELIVERED|COMPLETED|CONFIRMED)/.test(
+    /(VERIFIED|SUPPORTED|ELIGIBLE|ACTIVE|ANSWERED|APPROVED|DISTRIBUTED|COLLECTED|DELIVERED|COMPLETED|CONFIRMED)/.test(
       value
     )
   ) {
@@ -31,10 +35,6 @@ function toneFor(status: string) {
 
   if (/(ALLOCATED|ASSIGNED|DISTRIBUTION|PROPOSED)/.test(value)) {
     return "info"
-  }
-
-  if (/(PENDING|WAITING|DRAFT|UPCOMING|REVIEW|PARTIAL|PAUSED)/.test(value)) {
-    return "warning"
   }
 
   return "neutral"
@@ -55,7 +55,7 @@ export default function StatusBadge({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${TONES[resolved]}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${TONES[resolved]}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${DOT[resolved]}`} />
       {status.replaceAll("_", " ")}

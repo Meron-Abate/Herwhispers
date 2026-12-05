@@ -1,7 +1,4 @@
-import { Bot, InlineKeyboard, InputFile } from "grammy"
-import QRCode from "qrcode"
-
-import { prisma } from "@/lib/prisma"
+import { Bot, BotError, InlineKeyboard, type Context } from "grammy"
 
 import {
   getActiveCampaign as fetchActiveCampaign,
@@ -16,8 +13,9 @@ import {
   getAssessmentAttempt,
   createAssessmentAttempt,
   resetAssessmentAttempt,
-  saveSingleChoiceAnswer,
+  saveAnswerOnce,
   toggleMultipleChoiceAnswer,
+  advanceQuestion,
 } from "@/lib/assessment"
 
 import {
@@ -33,7 +31,6 @@ import {
   createAnonymousStory,
   findDoctorByTelegramId,
   saveDoctorAnswer,
-  assignDoctor,
 } from "@/lib/health"
 
 import {
@@ -41,7 +38,9 @@ import {
   languageKeyboard,
 } from "@/telegram/keyboards/mainMenu"
 
-import { t } from "./i18n"
+import { prisma } from "@/lib/prisma"
+import { notify, qrPhoto } from "@/telegram/notify"
+import { localizeReason, t } from "./i18n"
 import {
   PRIVACY_POLICY_HTML,
   PRIVACY_ACCEPT_CALLBACK,
@@ -51,6 +50,23 @@ import {
 export const bot = new Bot(
   process.env.TELEGRAM_BOT_TOKEN!
 )
+
+/*
+ * Any handler error: log it and tell the user, in their language when
+ * known. bot.catch only covers polling, so the same handler also wraps
+ * every handler below as an error boundary: errors never reach the
+ * webhook, Telegram gets a 200 and does not redeliver the update in a loop.
+ */
+async function onError({ ctx, error }: BotError<Context>) {
+  console.error(`BOT ERROR (update ${ctx.update.update_id}):`, error)
+
+  const lang = studentCache.get(String(ctx.from?.id))?.value.language
+
+  await ctx.reply(t(lang).genericError).catch(() => {})
+}
+
+bot.catch(onError)
+bot.use((ctx, next) => next().catch((error) => onError(new BotError(error, ctx))))
 
 /*
 |--------------------------------------------------------------------------
@@ -125,202 +141,69 @@ async function getOrCreateStudent(data: {
 
 /*
 |--------------------------------------------------------------------------
-| Option markers
+| Assessment questions
 |--------------------------------------------------------------------------
 |
-| Single choice questions use radio markers, multiple choice
-| questions use checkboxes.
+| Single choice questions use radio markers, multiple choice questions
+| use checkboxes. The student's current question is kept in bot_states
+| ("assessment"), and only that question accepts answers.
 |
 */
+
+type Campaign = NonNullable<Awaited<ReturnType<typeof fetchActiveCampaign>>>
+type Question = Campaign["assessments"]["questions"][number]
 
 const RADIO_OFF = "○"
 const RADIO_ON = "◉"
 const CHECK_OFF = "☐"
 const CHECK_ON = "☑"
 
-function multiChoiceKeyboard(
-  question: any,
-  selectedOptionIds: Set<string>,
-  lang: string = "en"
+function questionKeyboard(
+  question: Question,
+  selected: Set<string>,
+  lang: string
 ) {
+  const multi = question.type === "MULTIPLE_CHOICE"
   const keyboard = new InlineKeyboard()
-  const tr = t(lang)
 
   for (const option of question.answer_options) {
-    const marker = selectedOptionIds.has(option.id)
-      ? CHECK_ON
-      : CHECK_OFF
-
+    const on = selected.has(option.id)
+    const marker = multi ? (on ? CHECK_ON : CHECK_OFF) : on ? RADIO_ON : RADIO_OFF
     const label =
       lang === "am" && option.label_am ? option.label_am : option.label
 
     keyboard
-      .text(`${marker} ${label}`, `multi:${option.id}`)
+      .text(`${marker} ${label}`, `${multi ? "multi" : "answer"}:${option.id}`)
       .row()
   }
 
-  keyboard.text(tr.btnContinue, `multi_continue:${question.id}`)
-
-  return keyboard
+  return multi
+    ? keyboard.text(t(lang).btnContinue, `multi_continue:${question.id}`)
+    : keyboard
 }
-
-/**
- * Reads the currently selected options from the message's own
- * buttons, so a tap can be reflected without waiting for the
- * database.
- */
-function selectedFromMessage(ctx: any): Set<string> {
-  const selected = new Set<string>()
-  const rows =
-    ctx.callbackQuery?.message?.reply_markup?.inline_keyboard ?? []
-
-  for (const row of rows) {
-    for (const button of row) {
-      const match = /^multi:(.+)$/.exec(button.callback_data ?? "")
-
-      if (match && button.text.startsWith(CHECK_ON)) {
-        selected.add(match[1])
-      }
-    }
-  }
-
-  return selected
-}
-
-/*
-|--------------------------------------------------------------------------
-| Send Question
-|--------------------------------------------------------------------------
-|
-| This function checks the question type and renders text in the student's
-| preferred language (English or Amharic).
-|
-*/
 
 async function sendQuestion(
-  ctx: any,
-  campaign: any,
-  questionIndex: number,
-  attempt: any,
-  lang: string = "en"
+  ctx: Context,
+  question: Question,
+  index: number,
+  lang: string,
+  selected = new Set<string>()
 ) {
   const tr = t(lang)
-  const questions = campaign.assessments.questions
-  const question = questions[questionIndex]
-
-  if (!question) {
-    return
-  }
-
-  const promptText =
+  const prompt =
     lang === "am" && question.prompt_am ? question.prompt_am : question.prompt
 
-  /*
-  |--------------------------------------------------------------------------
-  | SINGLE CHOICE
-  |--------------------------------------------------------------------------
-  */
-
-  if (question.type === "SINGLE_CHOICE") {
-    const keyboard = new InlineKeyboard()
-
-    for (const option of question.answer_options) {
-      const label =
-        lang === "am" && option.label_am ? option.label_am : option.label
-
-      keyboard
-        .text(
-          `${RADIO_OFF} ${label}`,
-          `answer:${option.id}`
-        )
-        .row()
-    }
-
-    await ctx.reply(
-      `${questionIndex + 1}. ${promptText}`,
-      {
-        reply_markup: keyboard,
-      }
-    )
-
-    return
-  }
-
-  /*
-  |--------------------------------------------------------------------------
-  | MULTIPLE CHOICE
-  |--------------------------------------------------------------------------
-  */
-
-  if (question.type === "MULTIPLE_CHOICE") {
-    const selectedAnswers =
-      attempt.assessment_answers.filter(
-        (answer: any) => answer.question_id === question.id
-      )
-
-    const selectedOptionIds = new Set(
-      selectedAnswers
-        .map((answer: any) => answer.answer_option_id)
-        .filter(Boolean)
-    )
-
-    const keyboard = multiChoiceKeyboard(
-      question,
-      selectedOptionIds as Set<string>,
-      lang
-    )
-
-    await ctx.reply(
-      `${questionIndex + 1}. ${promptText}\n\n${tr.multiSelectInstruction}`,
-      {
-        reply_markup: keyboard,
-      }
-    )
-
-    return
-  }
-
-  /*
-  |--------------------------------------------------------------------------
-  | NUMBER
-  |--------------------------------------------------------------------------
-  */
-
   if (question.type === "NUMBER") {
-    await ctx.reply(
-      `${questionIndex + 1}. ${promptText}\n\n${tr.numberInstruction}`
-    )
-
+    await ctx.reply(`${index + 1}. ${prompt}\n\n${tr.numberInstruction}`)
     return
   }
 
-  /*
-  |--------------------------------------------------------------------------
-  | UNKNOWN QUESTION TYPE
-  |--------------------------------------------------------------------------
-  */
-
-  await ctx.reply(`${questionIndex + 1}. ${promptText}`)
-}
-
-/*
-|--------------------------------------------------------------------------
-| Send First Question
-|--------------------------------------------------------------------------
-*/
-
-async function sendFirstQuestion(
-  ctx: any,
-  campaign: any,
-  attempt: any,
-  lang: string = "en"
-) {
-  await sendQuestion(
-    ctx,
-    campaign,
-    0,
-    attempt,
-    lang
+  await ctx.reply(
+    `${index + 1}. ${prompt}` +
+      (question.type === "MULTIPLE_CHOICE"
+        ? `\n\n${tr.multiSelectInstruction}`
+        : ""),
+    { reply_markup: questionKeyboard(question, selected, lang) }
   )
 }
 
@@ -357,7 +240,7 @@ async function hasConsented(telegramId: number) {
   return false
 }
 
-async function sendPrivacyPolicy(ctx: any) {
+async function sendPrivacyPolicy(ctx: Context) {
   await ctx.reply(PRIVACY_POLICY_HTML, {
     parse_mode: "HTML",
     reply_markup: privacyConsentKeyboard(),
@@ -439,15 +322,9 @@ bot.command("start", async (ctx) => {
       telegramId: BigInt(ctx.from.id),
     })
 
-    // If student has already chosen a language, show welcome & main menu
-    // with a prominent Language Switch button.
-    // If it's their first time without an explicit choice, prompt language.
-    await ctx.reply(
-      "Please choose your preferred language / እባክዎ ቋንቋዎን ይምረጡ:",
-      {
-        reply_markup: languageKeyboard(),
-      }
-    )
+    await ctx.reply(t(student.language).chooseLanguage, {
+      reply_markup: languageKeyboard(),
+    })
   }
 })
 
@@ -473,12 +350,13 @@ bot.command("privacy", async (ctx) => {
 */
 
 bot.command(["language", "lang"], async (ctx) => {
-  await ctx.reply(
-    "Please choose your preferred language / እባክዎ ቋንቋዎን ይምረጡ:",
-    {
-      reply_markup: languageKeyboard(),
-    }
-  )
+  const student = ctx.from
+    ? await getOrCreateStudent({ telegramId: BigInt(ctx.from.id) })
+    : null
+
+  await ctx.reply(t(student?.language).chooseLanguage, {
+    reply_markup: languageKeyboard(),
+  })
 })
 
 /*
@@ -492,12 +370,13 @@ bot.callbackQuery("change_language", async (ctx) => {
     await ctx.answerCallbackQuery()
   } catch {}
 
-  await ctx.reply(
-    "Please choose your preferred language / እባክዎ ቋንቋዎን ይምረጡ:",
-    {
-      reply_markup: languageKeyboard(),
-    }
-  )
+  const student = await getOrCreateStudent({
+    telegramId: BigInt(ctx.from.id),
+  })
+
+  await ctx.reply(t(student.language).chooseLanguage, {
+    reply_markup: languageKeyboard(),
+  })
 })
 
 /*
@@ -532,7 +411,7 @@ bot.callbackQuery(/^set_lang:(en|am)$/, async (ctx) => {
 const MAX_TEXT_LENGTH = 3000
 
 async function sendCategoryPicker(
-  ctx: any,
+  ctx: Context,
   prefix: "hq_cat" | "story_cat",
   prompt: string,
   lang: string = "en"
@@ -548,7 +427,9 @@ async function sendCategoryPicker(
   const keyboard = new InlineKeyboard()
 
   for (const category of categories) {
-    keyboard.text(category.name, `${prefix}:${category.id}`).row()
+    const label =
+      lang === "am" && category.name_am ? category.name_am : category.name
+    keyboard.text(label, `${prefix}:${category.id}`).row()
   }
 
   await ctx.reply(prompt, { reply_markup: keyboard })
@@ -563,16 +444,8 @@ bot.callbackQuery("doctor_question", async (ctx) => {
     telegramId: BigInt(ctx.from.id),
   })
   const lang = student?.language || "en"
-  const tr = t(lang)
 
-  await sendCategoryPicker(
-    ctx,
-    "hq_cat",
-    lang === "am"
-      ? "ጥያቄዎ ስለምንድን ነው? እባክዎ ምድብ ይምረጡ:"
-      : "What is your question about? Choose a category:",
-    lang
-  )
+  await sendCategoryPicker(ctx, "hq_cat", t(lang).doctorChooseCategory, lang)
 })
 
 bot.callbackQuery(/^hq_cat:(.+)$/, async (ctx) => {
@@ -589,14 +462,7 @@ bot.callbackQuery(/^hq_cat:(.+)$/, async (ctx) => {
     category_id: ctx.match[1],
   })
 
-  await ctx.reply(
-    lang === "am"
-      ? "እባክዎ የጤና ጥያቄዎን በአንድ መልእክት ይጻፉ።\n\nስምዎ እና የቴሌግራም መረጃዎ ለዶክተሩ አይገለጽም። መልሱ እዚሁ በቻት ይላክልዎታል።\n\nለመሰረዝ /start ይላኩ።"
-      : "Please type your health question in one message.\n\n" +
-          "Your name and Telegram details are never shared with the doctor. " +
-          "The answer will be sent to you here in this chat.\n\n" +
-          "Send /start to cancel."
-  )
+  await ctx.reply(t(lang).doctorQuestionPrompt)
 })
 
 /*
@@ -615,14 +481,7 @@ bot.callbackQuery("anonymous_story", async (ctx) => {
   })
   const lang = student?.language || "en"
 
-  await sendCategoryPicker(
-    ctx,
-    "story_cat",
-    lang === "am"
-      ? "ለታሪክዎ የሚስማማውን ምድብ ይምረጡ:"
-      : "Choose the category that best fits your story:",
-    lang
-  )
+  await sendCategoryPicker(ctx, "story_cat", t(lang).storyChooseCategory, lang)
 })
 
 bot.callbackQuery(/^story_cat:(.+)$/, async (ctx) => {
@@ -639,13 +498,7 @@ bot.callbackQuery(/^story_cat:(.+)$/, async (ctx) => {
     category_id: ctx.match[1],
   })
 
-  await ctx.reply(
-    lang === "am"
-      ? "እባክዎ ታሪክዎን በአንድ መልእክት ይጻፉ።\n\nታሪኩ ማንነትዎ ሳይገለጽ ይቀመጣል: ስምዎ ወይም የቴሌግራም አድራሻዎ አይመዘገብም።\n\nለመሰረዝ /start ይላኩ።"
-      : "Please type your story in one message.\n\n" +
-          "It is saved anonymously: we do not store your name, username or Telegram ID with it.\n\n" +
-          "Send /start to cancel."
-  )
+  await ctx.reply(t(lang).storyPrompt)
 })
 
 /*
@@ -660,10 +513,14 @@ bot.callbackQuery(/^hq_reply:(.+)$/, async (ctx) => {
   } catch {}
 
   const telegramId = BigInt(ctx.from.id)
-  const doctor = await findDoctorByTelegramId(telegramId)
+  const [doctor, student] = await Promise.all([
+    findDoctorByTelegramId(telegramId),
+    getOrCreateStudent({ telegramId }),
+  ])
+  const tr = t(student.language)
 
   if (!doctor) {
-    await ctx.reply("You are not registered as a doctor.")
+    await ctx.reply(tr.notADoctor)
     return
   }
 
@@ -672,37 +529,8 @@ bot.callbackQuery(/^hq_reply:(.+)$/, async (ctx) => {
     doctor_id: doctor.id,
   })
 
-  await ctx.reply(
-    "Type your answer in one message and it will be sent to the student."
-  )
+  await ctx.reply(tr.doctorReplyPrompt)
 })
-
-/**
- * Assigns a doctor to a question and sends it to them on Telegram.
- */
-export async function assignAndNotifyDoctor(
-  questionId: string,
-  doctorId: string
-) {
-  const question = await assignDoctor(questionId, doctorId)
-
-  if (!question.doctors?.telegram_id) {
-    return { notified: false }
-  }
-
-  await bot.api.sendMessage(
-    question.doctors.telegram_id.toString(),
-    `New ${question.health_categories.name} question:\n\n${question.question_text}`,
-    {
-      reply_markup: new InlineKeyboard().text(
-        "Reply",
-        `hq_reply:${question.id}`
-      ),
-    }
-  )
-
-  return { notified: true }
-}
 
 /*
 |--------------------------------------------------------------------------
@@ -719,15 +547,19 @@ bot.on("message:text", async (ctx) => {
   const state = await getBotState(telegramId)
 
   if (!state) {
-    await ctx.reply(
-      lang === "am" ? "እባክዎ ከማውጫው ውስጥ አንዱን ይምረጡ።" : "Please choose an option from the menu.",
-      { reply_markup: mainMenuKeyboard(lang) }
-    )
+    await ctx.reply(tr.chooseFromMenu, {
+      reply_markup: mainMenuKeyboard(lang),
+    })
     return
   }
 
   const text = ctx.message.text.trim()
   const data = state.data as Record<string, string>
+
+  if (state.state === "assessment") {
+    await answerNumber(ctx, data.question_id, text)
+    return
+  }
 
   if (text.length > MAX_TEXT_LENGTH) {
     await ctx.reply(tr.textTooLong)
@@ -774,16 +606,17 @@ bot.on("message:text", async (ctx) => {
       await clearBotState(telegramId)
 
       if (!saved) {
-        await ctx.reply("This question is not assigned to you.")
+        await ctx.reply(tr.doctorReplyRefused)
         return
       }
 
-      await bot.api.sendMessage(
-        saved.studentTelegramId.toString(),
-        `A doctor answered your question.\n\nYour question:\n${saved.questionText}\n\nAnswer:\n${text}`
+      // The answer is saved; telling the student is best-effort (she may
+      // never have opened this bot), so a failure must not look like one.
+      const delivered = await notify(saved.studentTelegramId, (api, chat) =>
+        api.sendMessage(chat, t(saved.studentLanguage).doctorAnswered(saved.questionText, text))
       )
 
-      await ctx.reply("Your answer was sent to the student.")
+      await ctx.reply(delivered ? tr.doctorAnswerSent : tr.doctorAnswerSaved)
     }
   } catch (error) {
     console.error("TEXT HANDLER ERROR:", error)
@@ -793,504 +626,358 @@ bot.on("message:text", async (ctx) => {
 
 /*
 |--------------------------------------------------------------------------
-| Get Pad Support
+| Get Pad Support: start, resume or restart the assessment
 |--------------------------------------------------------------------------
+|
+| One attempt per campaign. A submitted attempt is final: the student
+| sees their QR code or result again, never a fresh assessment. An
+| unsubmitted attempt can be resumed or reset.
+|
 */
 
-bot.callbackQuery("get_pad_support", async (ctx) => {
-  try {
-    await ctx.answerCallbackQuery()
-  } catch {}
-
-  forgetStudent(ctx.from.id)
-
-  try {
-    const telegramId = BigInt(ctx.from.id)
-
-    const student = await getOrCreateStudent({
-      telegramId,
-    })
-
-    const lang = student?.language || "en"
-    const tr = t(lang)
-
-    const campaign = await getActiveCampaign()
-
-    if (!campaign) {
-      await ctx.reply(tr.noActiveCampaign)
-      return
-    }
-
-    const completedParticipant = await prisma.participants.findFirst({
-      where: {
-        student_id: student.id,
-        campaign_id: campaign.id,
-      },
-      include: {
-        qr_codes: true,
-      },
-    })
-
-    if (completedParticipant && completedParticipant.qr_codes) {
-      const qrBuffer = await QRCode.toBuffer(
-        completedParticipant.qr_codes.qr_token,
-        {
-          width: 400,
-          margin: 2,
-          errorCorrectionLevel: "H",
-        }
-      )
-
-      await ctx.replyWithPhoto(
-        new InputFile(
-          qrBuffer,
-          `herwhispers-${completedParticipant.participant_code}.png`
-        ),
-        {
-          caption: tr.alreadyCompleted(completedParticipant.participant_code),
-        }
-      )
-
-      return
-    }
-
-    const existingAttempt = await getAssessmentAttempt(
-      student.id,
-      campaign.id
-    )
-
-    if (
-      existingAttempt &&
-      existingAttempt.assessment_answers.length > 0
-    ) {
-      const keyboard = new InlineKeyboard().text(
-        tr.btnStartAgain,
-        "restart_assessment"
-      )
-
-      await ctx.reply(tr.unfinishedRegistration, {
-        reply_markup: keyboard,
-      })
-
-      return
-    }
-
-    let attempt = existingAttempt
-
-    if (!attempt) {
-      attempt = await createAssessmentAttempt(
-        student.id,
-        campaign.id,
-        campaign.assessments.id
-      )
-    }
-
-    await sendFirstQuestion(ctx, campaign, attempt, lang)
-  } catch (error) {
-    console.error("GET PAD SUPPORT ERROR:", error)
-    await ctx.reply("Something went wrong while starting your registration. Please try again.")
-  }
-})
-
-/*
-|--------------------------------------------------------------------------
-| Restart Assessment
-|--------------------------------------------------------------------------
-*/
-
-bot.callbackQuery("restart_assessment", async (ctx) => {
-  try {
-    await ctx.answerCallbackQuery()
-  } catch {}
-
-  forgetStudent(ctx.from.id)
-
-  try {
-    const telegramId = BigInt(ctx.from.id)
-
-    const student = await getOrCreateStudent({
-      telegramId,
-    })
-
-    const lang = student?.language || "en"
-    const tr = t(lang)
-
-    const campaign = await getActiveCampaign()
-
-    if (!campaign) {
-      await ctx.reply(tr.noActiveCampaign)
-      return
-    }
-
-    const completedParticipant = await prisma.participants.findFirst({
-      where: {
-        student_id: student.id,
-        campaign_id: campaign.id,
-      },
-      include: {
-        qr_codes: true,
-      },
-    })
-
-    if (completedParticipant && completedParticipant.qr_codes) {
-      await ctx.reply(tr.alreadyCompleted(completedParticipant.participant_code))
-      return
-    }
-
-    const attempt = await getAssessmentAttempt(student.id, campaign.id)
-
-    if (!attempt) {
-      const newAttempt = await createAssessmentAttempt(
-        student.id,
-        campaign.id,
-        campaign.assessments.id
-      )
-
-      await sendFirstQuestion(ctx, campaign, newAttempt, lang)
-      return
-    }
-
-    const resetAttempt = await resetAssessmentAttempt(attempt.id)
-    await sendFirstQuestion(ctx, campaign, resetAttempt, lang)
-  } catch (error) {
-    console.error("RESTART ASSESSMENT ERROR:", error)
-    await ctx.reply("Something went wrong while restarting your registration. Please try again.")
-  }
-})
-
-/*
-|--------------------------------------------------------------------------
-| Multiple Choice Answer
-|--------------------------------------------------------------------------
-*/
-
-bot.callbackQuery(/^multi:([^:]+)$/, async (ctx) => {
+async function openAssessment(
+  ctx: Context,
+  mode: "open" | "resume" | "restart"
+) {
   ctx.answerCallbackQuery().catch(() => {})
 
-  try {
-    const optionId = ctx.match[1]
-    const campaign = await getActiveCampaign()
+  const from = ctx.from!
+  forgetStudent(from.id)
 
-    const question = campaign?.assessments.questions.find((q: any) =>
-      q.answer_options.some((o: any) => o.id === optionId)
-    )
+  const telegramId = BigInt(from.id)
+  const student = await getOrCreateStudent({ telegramId })
+  const lang = student.language || "en"
+  const tr = t(lang)
 
-    if (!campaign || !question) {
-      await ctx.reply(
-        "This answer is no longer available. Please start the registration again."
-      )
-      return
-    }
+  const campaign = await getActiveCampaign()
 
-    if (question.type !== "MULTIPLE_CHOICE") {
-      return
-    }
-
-    const student = await getOrCreateStudent({
-      telegramId: BigInt(ctx.from.id),
-    })
-    const lang = student?.language || "en"
-
-    const selected = selectedFromMessage(ctx)
-
-    if (selected.has(optionId)) {
-      selected.delete(optionId)
-    } else {
-      selected.add(optionId)
-    }
-
-    const updateButtons = ctx
-      .editMessageReplyMarkup({
-        reply_markup: multiChoiceKeyboard(question, selected, lang),
-      })
-      .catch((error) => {
-        console.error("Could not update multiple-choice buttons:", error)
-      })
-
-    const save = (async () => {
-      const attempt = await getAssessmentAttempt(student.id, campaign.id)
-
-      if (!attempt || attempt.submitted_at) {
-        return
-      }
-
-      await toggleMultipleChoiceAnswer(attempt.id, question.id, optionId)
-    })()
-
-    await Promise.all([updateButtons, save])
-  } catch (error) {
-    console.error("MULTIPLE CHOICE ERROR:", error)
+  if (!campaign) {
+    await ctx.reply(tr.noActiveCampaign)
+    return
   }
-})
+
+  const questions = campaign.assessments.questions
+
+  if (
+    !campaign.assessments.is_active ||
+    questions.length === 0 ||
+    questions.some((q) => q.type !== "NUMBER" && q.answer_options.length === 0)
+  ) {
+    console.error(`Assessment of campaign ${campaign.id} is inactive, empty or has a question without options.`)
+    await ctx.reply(tr.assessmentUnavailable)
+    return
+  }
+
+  let attempt = await getAssessmentAttempt(student.id, campaign.id)
+
+  if (attempt?.submitted_at) {
+    await finishRegistration(ctx, attempt.id, lang)
+    return
+  }
+
+  if (attempt && attempt.assessment_answers.length > 0 && mode === "open") {
+    await ctx.reply(tr.unfinishedRegistration, {
+      reply_markup: new InlineKeyboard()
+        .text(tr.btnContinue, "resume_assessment")
+        .text(tr.btnStartAgain, "restart_assessment"),
+    })
+    return
+  }
+
+  if (attempt && mode === "restart") {
+    attempt = await resetAssessmentAttempt(attempt.id)
+
+    if (!attempt) {
+      // Submitted in the meantime: show the final result instead.
+      return openAssessment(ctx, "open")
+    }
+  }
+
+  attempt ??= await createAssessmentAttempt(
+    student.id,
+    campaign.id,
+    campaign.assessments.id
+  )
+
+  // Resume at the first unanswered question.
+  const answers = attempt.assessment_answers
+  const index = questions.findIndex(
+    (question) => !answers.some((answer) => answer.question_id === question.id)
+  )
+
+  if (index === -1) {
+    await finishRegistration(ctx, attempt.id, lang)
+    return
+  }
+
+  await setBotState(telegramId, "assessment", {
+    question_id: questions[index].id,
+  })
+
+  await sendQuestion(
+    ctx,
+    questions[index],
+    index,
+    lang,
+    new Set(answers.map((answer) => answer.answer_option_id!))
+  )
+}
+
+bot.callbackQuery("get_pad_support", (ctx) => openAssessment(ctx, "open"))
+bot.callbackQuery("resume_assessment", (ctx) => openAssessment(ctx, "resume"))
+bot.callbackQuery("restart_assessment", (ctx) => openAssessment(ctx, "restart"))
 
 /*
 |--------------------------------------------------------------------------
-| Multiple Choice Continue
+| Answers
 |--------------------------------------------------------------------------
 */
 
-bot.callbackQuery(/^multi_continue:([^:]+)$/, async (ctx) => {
-  ctx.answerCallbackQuery().catch(() => {})
+/**
+ * Finds the question an answer belongs to and checks it is the student's
+ * current question in an unsubmitted attempt. Replies and returns null
+ * otherwise (old buttons, skipped or out-of-order questions).
+ */
+async function currentQuestion(
+  ctx: Context,
+  matches: (question: Question) => boolean
+) {
+  const telegramId = BigInt(ctx.from!.id)
+  const student = await getOrCreateStudent({ telegramId })
+  const lang = student.language || "en"
+  const tr = t(lang)
 
-  try {
-    const questionId = ctx.match[1]
+  const campaign = await getActiveCampaign()
+  const index = campaign?.assessments.questions.findIndex(matches) ?? -1
 
-    const student = await getOrCreateStudent({
-      telegramId: BigInt(ctx.from.id),
-    })
-    const lang = student?.language || "en"
-    const tr = t(lang)
-
-    const campaign = await getActiveCampaign()
-
-    if (!campaign) {
-      await ctx.reply(tr.noActiveCampaign)
-      return
-    }
-
-    const attempt = await getAssessmentAttempt(student.id, campaign.id)
-
-    if (!attempt || attempt.submitted_at) {
-      await ctx.reply(tr.registrationNotFound)
-      return
-    }
-
-    const questions = campaign.assessments.questions
-    const questionIndex = questions.findIndex(
-      (question: any) => question.id === questionId
-    )
-
-    if (questionIndex === -1) {
-      await ctx.reply(tr.answerNotAvailable)
-      return
-    }
-
-    if (questions[questionIndex].type !== "MULTIPLE_CHOICE") {
-      return
-    }
-
-    const hasSelection = attempt.assessment_answers.some(
-      (answer) => answer.question_id === questionId
-    )
-
-    if (!hasSelection) {
-      await ctx
-        .answerCallbackQuery({
-          text: tr.selectAtLeastOne,
-          show_alert: true,
-        })
-        .catch(() => {})
-
-      return
-    }
-
-    // Lock the answered message so it cannot be continued twice.
-    ctx
-      .editMessageReplyMarkup({
-        reply_markup: new InlineKeyboard(),
-      })
-      .catch(() => {})
-
-    const nextQuestionIndex = questionIndex + 1
-
-    if (nextQuestionIndex >= questions.length) {
-      await finishRegistration(ctx, attempt.id, lang)
-      return
-    }
-
-    await sendQuestion(ctx, campaign, nextQuestionIndex, attempt, lang)
-  } catch (error) {
-    console.error("MULTIPLE CHOICE CONTINUE ERROR:", error)
-    await ctx.reply("Something went wrong while continuing the assessment. Please try again.")
+  if (!campaign || index === -1) {
+    await ctx.reply(tr.answerNotAvailable)
+    return null
   }
-})
 
-/*
-|--------------------------------------------------------------------------
-| Single Choice Answer
-|--------------------------------------------------------------------------
-*/
+  const question = campaign.assessments.questions[index]
+
+  const [state, attempt] = await Promise.all([
+    getBotState(telegramId),
+    getAssessmentAttempt(student.id, campaign.id),
+  ])
+
+  if (!attempt || attempt.submitted_at) {
+    await ctx.reply(tr.registrationNotFound)
+    return null
+  }
+
+  const current = state?.state === "assessment"
+    ? (state.data as Record<string, string>).question_id
+    : null
+
+  if (current !== question.id) {
+    await ctx.reply(tr.notCurrentQuestion)
+    return null
+  }
+
+  return { telegramId, campaign, question, index, attempt, lang, tr }
+}
+
+/** Moves to the next question, or submits after the last one. A double tap moves once. */
+async function advance(
+  ctx: Context,
+  current: NonNullable<Awaited<ReturnType<typeof currentQuestion>>>
+) {
+  const { telegramId, campaign, question, index, attempt, lang } = current
+  const next = campaign.assessments.questions[index + 1]
+
+  if (!(await advanceQuestion(telegramId, question.id, next?.id ?? "submit"))) {
+    return
+  }
+
+  if (next) {
+    await sendQuestion(ctx, next, index + 1, lang)
+    return
+  }
+
+  await clearBotState(telegramId)
+  await finishRegistration(ctx, attempt.id, lang)
+}
 
 bot.callbackQuery(/^answer:([^:]+)$/, async (ctx) => {
   ctx.answerCallbackQuery().catch(() => {})
 
-  try {
-    const optionId = ctx.match[1]
+  const optionId = ctx.match[1]
+  const current = await currentQuestion(ctx, (question) =>
+    question.answer_options.some((option) => option.id === optionId)
+  )
 
-    const student = await getOrCreateStudent({
-      telegramId: BigInt(ctx.from.id),
+  if (!current || current.question.type !== "SINGLE_CHOICE") {
+    return
+  }
+
+  const saved = await saveAnswerOnce(current.attempt.id, current.question.id, {
+    optionId,
+  })
+
+  if (!saved || saved.alreadyAnswered) {
+    return
+  }
+
+  ctx
+    .editMessageReplyMarkup({
+      reply_markup: questionKeyboard(current.question, new Set([optionId]), current.lang),
     })
-    const lang = student?.language || "en"
-    const tr = t(lang)
+    .catch(() => {})
 
-    const campaign = await getActiveCampaign()
+  await advance(ctx, current)
+})
 
-    if (!campaign) {
-      await ctx.reply(tr.noActiveCampaign)
-      return
-    }
+bot.callbackQuery(/^multi:([^:]+)$/, async (ctx) => {
+  ctx.answerCallbackQuery().catch(() => {})
 
-    const questions = campaign.assessments.questions
-    const questionIndex = questions.findIndex((q: any) =>
-      q.answer_options.some((o: any) => o.id === optionId)
-    )
+  const optionId = ctx.match[1]
+  const current = await currentQuestion(ctx, (question) =>
+    question.answer_options.some((option) => option.id === optionId)
+  )
 
-    if (questionIndex === -1) {
-      await ctx.reply(tr.answerNotAvailable)
-      return
-    }
+  if (!current || current.question.type !== "MULTIPLE_CHOICE") {
+    return
+  }
 
-    const question = questions[questionIndex]
+  // The checkmarks are drawn from the saved answers, not the message.
+  const selected = await toggleMultipleChoiceAnswer(
+    current.attempt.id,
+    current.question.id,
+    optionId
+  )
 
-    if (question.type !== "SINGLE_CHOICE") {
-      return
-    }
-
-    const attempt = await getAssessmentAttempt(student.id, campaign.id)
-
-    if (!attempt || attempt.submitted_at) {
-      return
-    }
-
-    const alreadyAnswered = attempt.assessment_answers.some(
-      (answer) => answer.question_id === question.id
-    )
-
-    if (alreadyAnswered) {
-      return
-    }
-
-    // Update the button marker instantly
-    const selectedKeyboard = new InlineKeyboard()
-    for (const option of question.answer_options) {
-      const isSelected = option.id === optionId
-      const marker = isSelected ? RADIO_ON : RADIO_OFF
-      const label =
-        lang === "am" && option.label_am ? option.label_am : option.label
-
-      selectedKeyboard
-        .text(`${marker} ${label}`, `answer:${option.id}`)
-        .row()
-    }
-
-    ctx
+  if (selected) {
+    await ctx
       .editMessageReplyMarkup({
-        reply_markup: selectedKeyboard,
+        reply_markup: questionKeyboard(current.question, selected, current.lang),
       })
       .catch(() => {})
-
-    await saveSingleChoiceAnswer(attempt.id, question.id, optionId)
-
-    const nextQuestionIndex = questionIndex + 1
-
-    if (nextQuestionIndex >= questions.length) {
-      await finishRegistration(ctx, attempt.id, lang)
-      return
-    }
-
-    await sendQuestion(ctx, campaign, nextQuestionIndex, attempt, lang)
-  } catch (error) {
-    console.error("ANSWER CALLBACK ERROR:", error)
-    await ctx.reply("Something went wrong while processing your answer. Please try again.")
   }
 })
+
+bot.callbackQuery(/^multi_continue:([^:]+)$/, async (ctx) => {
+  ctx.answerCallbackQuery().catch(() => {})
+
+  const questionId = ctx.match[1]
+  const current = await currentQuestion(ctx, (question) => question.id === questionId)
+
+  if (!current || current.question.type !== "MULTIPLE_CHOICE") {
+    return
+  }
+
+  const hasSelection = current.attempt.assessment_answers.some(
+    (answer) => answer.question_id === questionId
+  )
+
+  if (current.question.is_required && !hasSelection) {
+    await ctx.reply(current.tr.selectAtLeastOne)
+    return
+  }
+
+  // Lock the answered message so it cannot be continued twice.
+  ctx
+    .editMessageReplyMarkup({ reply_markup: new InlineKeyboard() })
+    .catch(() => {})
+
+  await advance(ctx, current)
+})
+
+/** A typed answer to the current NUMBER question. */
+async function answerNumber(ctx: Context, questionId: string, text: string) {
+  const current = await currentQuestion(ctx, (question) => question.id === questionId)
+
+  if (!current) {
+    return
+  }
+
+  if (current.question.type !== "NUMBER") {
+    await ctx.reply(current.tr.answerWithButtons)
+    return
+  }
+
+  const value = Number(text.replace(",", "."))
+
+  if (text === "" || !Number.isFinite(value)) {
+    await ctx.reply(current.tr.numberInstruction)
+    return
+  }
+
+  const saved = await saveAnswerOnce(current.attempt.id, questionId, {
+    number: value,
+  })
+
+  if (saved && !saved.alreadyAnswered) {
+    await advance(ctx, current)
+  }
+}
 
 /*
 |--------------------------------------------------------------------------
 | Finish Registration
 |--------------------------------------------------------------------------
 |
-| Localized completion message and QR code image.
+| Submits the attempt (or reads its final result) and replies with the
+| QR code or the localized result.
 |
 */
 
 async function finishRegistration(
-  ctx: any,
+  ctx: Context,
   attemptId: string,
   lang: string = "en"
 ) {
   const tr = t(lang)
+  const registration = await completeRegistration(attemptId)
 
-  try {
-    const registration = await completeRegistration(attemptId)
+  if (registration.result === "ELIGIBLE" || registration.result === "ALREADY_REGISTERED") {
+    const code = registration.participant.participant_code
 
-    if (registration.result === "ELIGIBLE") {
-      const qrBuffer = await QRCode.toBuffer(
-        registration.qrCode.qr_token,
-        {
-          width: 400,
-          margin: 2,
-          errorCorrectionLevel: "H",
-        }
-      )
-
-      await ctx.replyWithPhoto(
-        new InputFile(
-          qrBuffer,
-          `herwhispers-${registration.participant.participant_code}.png`
-        ),
-        {
-          caption: tr.registrationComplete(registration.participant.participant_code),
-        }
-      )
-
-      return
-    }
-
-    if (registration.result === "NOT_ELIGIBLE") {
-      await ctx.reply(
-        tr.registrationStatus(
-          lang === "am" ? "ብቁ አይደሉም" : "NOT_ELIGIBLE",
-          registration.reason
-        )
-      )
-
-      return
-    }
-
-    if (registration.result === "NEEDS_REVIEW") {
-      await ctx.reply(
-        tr.registrationStatus(
-          lang === "am" ? "ግምገማ ያስፈልገዋል" : "NEEDS_REVIEW",
-          registration.reason
-        )
-      )
-
-      return
-    }
-
-    if (registration.result === "ALREADY_REGISTERED") {
-      if (registration.qrCode?.qr_token) {
-        const qrBuffer = await QRCode.toBuffer(
-          registration.qrCode.qr_token,
-          {
-            width: 400,
-            margin: 2,
-            errorCorrectionLevel: "H",
-          }
-        )
-
-        await ctx.replyWithPhoto(
-          new InputFile(
-            qrBuffer,
-            `herwhispers-${registration.participant.participant_code}.png`
-          ),
-          {
-            caption: tr.alreadyCompleted(registration.participant.participant_code),
-          }
-        )
-      } else {
-        await ctx.reply(
-          lang === "am"
-            ? "ለዚህ ዘመቻ ምዝገባዎ አስቀድሞ ተጠናቋል።"
-            : "Your registration for this campaign is already completed."
-        )
-      }
-
-      return
-    }
-  } catch (error) {
-    console.error("FINISH REGISTRATION ERROR:", error)
-    await ctx.reply(tr.genericError)
+    await ctx.replyWithPhoto(await qrPhoto(registration.qrCode.qr_token, code), {
+      caption:
+        registration.result === "ELIGIBLE"
+          ? tr.registrationComplete(code)
+          : tr.alreadyCompleted(code),
+    })
+    return
   }
+
+  const localizedReason = localizeReason(
+    registration.reason,
+    registration.reasonAm,
+    lang
+  )
+
+  await ctx.reply(
+    tr.registrationStatus(tr.resultLabel[registration.result ?? "NEEDS_REVIEW"], localizedReason)
+  )
 }
+
+/*
+|--------------------------------------------------------------------------
+| Non-text messages fallback
+|--------------------------------------------------------------------------
+*/
+
+bot.on("message", async (ctx) => {
+  if (!ctx.from) return
+  const student = await getOrCreateStudent({ telegramId: BigInt(ctx.from.id) })
+  const lang = student?.language || "en"
+  const tr = t(lang)
+  const state = await getBotState(BigInt(ctx.from.id))
+
+  if (!state) {
+    await ctx.reply(tr.pleaseSendText, {
+      reply_markup: mainMenuKeyboard(lang),
+    })
+    return
+  }
+
+  if (state.state === "assessment") {
+    await ctx.reply(tr.answerWithButtons)
+    return
+  }
+
+  await ctx.reply(tr.pleaseSendText)
+})

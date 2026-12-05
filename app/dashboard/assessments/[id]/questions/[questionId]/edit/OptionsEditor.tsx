@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation"
 import { useState } from "react"
+import { createOption } from "@/app/actions/assessments"
 
 export type OptionData = {
   id: string
@@ -19,7 +20,7 @@ type RowState = {
 }
 
 const inputClass =
-  "rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+  "px-3 py-2"
 
 function OptionRow({ option }: { option: OptionData }) {
   const router = useRouter()
@@ -177,7 +178,7 @@ function OptionRow({ option }: { option: OptionData }) {
               type="button"
               onClick={save}
               disabled={busy || !changed || !row.label.trim() || !row.label_am.trim()}
-              className="rounded-xl bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-40"
+              className="btn btn-primary btn-sm"
             >
               Save
             </button>
@@ -186,7 +187,7 @@ function OptionRow({ option }: { option: OptionData }) {
               type="button"
               onClick={remove}
               disabled={busy}
-              className="rounded-xl border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 disabled:opacity-40"
+              className="btn btn-danger btn-sm"
             >
               Delete
             </button>
@@ -249,17 +250,10 @@ function NewOptionRow({
         form.set("is_disqualifier", "on")
       }
 
-      const response = await fetch("/api/assessments/options", {
-        method: "POST",
-        body: form,
-        redirect: "manual",
-      })
+      const result = await createOption({}, form)
 
-      // The create route redirects on success, which fetch reports as an
-      // opaque redirect rather than an ok response.
-      if (response.type !== "opaqueredirect" && !response.ok) {
-        const data = await response.json().catch(() => null)
-        setError(data?.error ?? "Could not add the option.")
+      if (result.error) {
+        setError(result.error)
         return
       }
 
@@ -332,7 +326,7 @@ function NewOptionRow({
             type="button"
             onClick={add}
             disabled={busy || !label.trim() || !labelAm.trim()}
-            className="rounded-xl bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-40"
+            className="btn btn-primary btn-sm"
           >
             + Add Option
           </button>
@@ -354,7 +348,7 @@ export default function OptionsEditor({
   options: OptionData[]
 }) {
   return (
-    <div className="mt-6 rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm">
+    <div className="card mt-6 p-6">
       <h2 className="text-lg font-semibold text-slate-900">Answer options</h2>
 
       <p className="mt-1 mb-5 text-sm text-slate-500">

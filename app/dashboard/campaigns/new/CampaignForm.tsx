@@ -1,20 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
-import {
-  createCampaign,
-  type CampaignFormState,
-} from "@/app/actions/campaigns";
+import { FormError, useKeptForm } from "@/app/dashboard/ActionForm";
+import { createCampaign } from "@/app/actions/campaigns";
 
 type Assessment = { id: string; title: string };
 
-const initialState: CampaignFormState = { ok: false };
-
 // Reusable class strings — change once, affects everywhere
 const inputClass =
-  "w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 outline-none focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10";
+  "w-full";
 
-const labelClass = "mb-1.5 block text-sm font-medium text-gray-700";
+const labelClass = "mb-1.5 block text-sm font-medium text-slate-700";
 const errorClass = "mt-1.5 text-sm text-red-600";
 
 export default function CampaignForm({
@@ -22,16 +17,15 @@ export default function CampaignForm({
 }: {
   assessments: Assessment[];
 }) {
-  const [state, formAction, isPending] = useActionState(
-    createCampaign,
-    initialState,
-  );
+  // Keeps what was typed when the save fails.
+  const { state, pending: isPending, formProps } = useKeptForm(createCampaign);
 
   return (
     <form
-      action={formAction}
-      className="space-y-5 rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
+      {...formProps}
+      className="card space-y-5 p-6"
     >
+      <FormError message={state.error} />
       {/* Campaign Name */}
       <div>
         <label htmlFor="name" className={labelClass}>
@@ -129,7 +123,7 @@ export default function CampaignForm({
       <div>
         <label htmlFor="distribution_date" className={labelClass}>
           Distribution Date{" "}
-          <span className="text-xs font-normal text-gray-400">(Optional)</span>
+          <span className="text-xs font-normal text-slate-400">(Optional)</span>
         </label>
         <input
           id="distribution_date"
@@ -137,7 +131,7 @@ export default function CampaignForm({
           type="datetime-local"
           className={inputClass}
         />
-        <p className="mt-1.5 text-xs text-gray-500">
+        <p className="mt-1.5 text-xs text-slate-500">
           Leave blank if the distribution date isn&apos;t known yet.
         </p>
         {state.errors?.distribution_date && (
@@ -150,7 +144,7 @@ export default function CampaignForm({
         <button
           type="submit"
           disabled={assessments.length === 0 || isPending}
-          className="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-300"
+          className="btn btn-primary"
         >
           {isPending ? "Creating…" : "Create Campaign"}
         </button>

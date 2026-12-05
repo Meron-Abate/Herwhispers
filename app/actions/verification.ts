@@ -1,7 +1,10 @@
 "use server"
 
+import { requireAdmin } from "@/lib/auth"
+
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
+import { Prisma } from "@prisma/client"
 
 export type VerificationResult = {
   success: boolean
@@ -38,6 +41,8 @@ export type VerificationResult = {
       quantity: number
       status: string
       productName: string
+      unit: string
+      distributed: boolean
     }>
     distributions: Array<{
       id: string
@@ -45,12 +50,52 @@ export type VerificationResult = {
       status: string
       distributed_at: Date
     }>
+    /** Why nothing can be handed over now; null when the handover is allowed. */
+    blocker: string | null
   }
+}
+
+const participantInclude = {
+  students: true,
+  campaigns: true,
+  qr_codes: true,
+  assessment_attempts: true,
+  allocations: {
+    include: {
+      distributions: true,
+      campaign_products: { include: { products: true } },
+    },
+  },
+  distributions: { orderBy: { distributed_at: "desc" } },
+} satisfies Prisma.participantsInclude
+
+const HANDOVER_CAMPAIGN_STATUSES = ["ACTIVE", "REGISTRATION_CLOSED", "DISTRIBUTION"]
+
+/** Why products can't be handed over right now, or null when they can. */
+function handoverBlocker(p: {
+  status: string
+  campaigns: { status: string }
+  qr_codes: { revoked_at: Date | null } | null
+  allocations: { status: string; distributions: unknown }[]
+}) {
+  const open = p.allocations.filter((a) => !a.distributions && a.status !== "CANCELLED")
+  if (p.status === "CANCELLED") return "This participant was cancelled."
+  if (p.status === "WAITING_LIST") return "This participant is on the waiting list."
+  if (p.qr_codes?.revoked_at) return "This participant's QR code was revoked."
+  if (!HANDOVER_CAMPAIGN_STATUSES.includes(p.campaigns.status))
+    return `The campaign is ${p.campaigns.status.toLowerCase().replace("_", " ")}, so handovers are closed.`
+  if (p.status === "ALLOCATED" && open.some((a) => a.status === "CONFIRMED")) return null
+  if (p.status === "SUPPORTED" || (!open.length && p.allocations.some((a) => a.distributions)))
+    return "This participant has already received their products."
+  if (open.length) return "The allocation is still waiting for approval on the Allocations page."
+  return "This participant has no confirmed allocation yet."
 }
 
 export async function verifyTokenOrCode(
   input: string
 ): Promise<VerificationResult> {
+  await requireAdmin()
+
   let query = input.trim()
 
   if (!query) {
@@ -78,71 +123,18 @@ export async function verifyTokenOrCode(
     }
   }
 
-  // 1. First attempt: check if input matches a QR token
-  let qrRecord = await prisma.qr_codes.findUnique({
-    where: {
-      qr_token: query,
-    },
-    include: {
-      participants: {
-        include: {
-          students: true,
-          campaigns: true,
-          qr_codes: true,
-          assessment_attempts: true,
-          allocations: {
-            include: {
-              campaign_products: {
-                include: {
-                  products: true,
-                },
-              },
-            },
-          },
-          distributions: {
-            orderBy: {
-              distributed_at: "desc",
-            },
-          },
-        },
-      },
-    },
-  })
-
-  let participant: any = qrRecord?.participants
-
-  // 2. Second attempt: check if input matches a Participant Code (e.g. HW-2026-...)
-  if (!participant) {
-    participant = await prisma.participants.findUnique({
-      where: {
-        participant_code: query.toUpperCase(),
-      },
-      include: {
-        students: true,
-        campaigns: true,
-        qr_codes: true,
-        assessment_attempts: true,
-        allocations: {
-          include: {
-            campaign_products: {
-              include: {
-                products: true,
-              },
-            },
-          },
-        },
-        distributions: {
-          orderBy: {
-            distributed_at: "desc",
-          },
-        },
-      },
-    })
-
-    if (participant?.qr_codes) {
-      qrRecord = participant.qr_codes as any
-    }
-  }
+  // 1. A QR token, 2. otherwise a Participant Code (e.g. HW-2026-...)
+  const participant =
+    (
+      await prisma.qr_codes.findUnique({
+        where: { qr_token: query },
+        include: { participants: { include: participantInclude } },
+      })
+    )?.participants ??
+    (await prisma.participants.findUnique({
+      where: { participant_code: query.toUpperCase() },
+      include: participantInclude,
+    }))
 
   if (!participant) {
     return {
@@ -150,6 +142,9 @@ export async function verifyTokenOrCode(
       message: "No participant found matching this QR code or Participant Code.",
     }
   }
+
+  const qrRecord = participant.qr_codes
+  const attempt = participant.assessment_attempts
 
   return {
     success: true,
@@ -175,122 +170,83 @@ export async function verifyTokenOrCode(
             revoked_at: qrRecord.revoked_at,
           }
         : null,
-      assessment: participant.assessment_attempts
+      assessment: attempt
         ? {
-            id: participant.assessment_attempts.id,
-            total_score: participant.assessment_attempts.total_score,
-            result: participant.assessment_attempts.result,
-            result_reason: participant.assessment_attempts.result_reason,
-            submitted_at: participant.assessment_attempts.submitted_at,
+            id: attempt.id,
+            total_score: attempt.total_score,
+            result: attempt.result,
+            result_reason: attempt.result_reason,
+            submitted_at: attempt.submitted_at,
           }
         : null,
-      allocations: participant.allocations.map((a: any) => ({
+      allocations: participant.allocations.map((a) => ({
         id: a.id,
         quantity: a.quantity,
         status: a.status,
-        productName:
-          a.campaign_products?.products?.name ?? "Menstrual Support Kit",
+        productName: a.campaign_products.products.name,
+        unit: a.campaign_products.products.unit,
+        distributed: !!a.distributions,
       })),
-      distributions: participant.distributions.map((d: any) => ({
+      distributions: participant.distributions.map((d) => ({
         id: d.id,
         quantity: d.quantity,
         status: d.status,
         distributed_at: d.distributed_at,
       })),
+      blocker: handoverBlocker(participant),
     },
   }
 }
 
+/**
+ * Hands over every CONFIRMED, not-yet-distributed allocation of the
+ * participant, each for exactly its allocated quantity. Never creates
+ * allocations and never takes a quantity from the client.
+ */
 export async function confirmHandover(
-  participantId: string,
-  quantityToDistribute: number = 2
-) {
-  const participant = await prisma.participants.findUnique({
-    where: { id: participantId },
-    include: {
-      distributions: true,
-      allocations: true,
-      campaigns: true,
-    },
-  })
+  participantId: string
+): Promise<{ ok: boolean; error?: string }> {
+  await requireAdmin()
 
-  if (!participant) {
-    throw new Error("Participant not found.")
-  }
-
-  if (participant.distributions.length > 0) {
-    throw new Error(
-      "Products have already been distributed to this participant for this campaign."
-    )
-  }
-
-  // Check if an allocation already exists for this participant
-  let allocation = participant.allocations[0]
-
-  if (!allocation) {
-    // Look up or find a campaign product
-    let campaignProduct = await prisma.campaign_products.findFirst({
-      where: { campaign_id: participant.campaign_id },
-    })
-
-    if (!campaignProduct) {
-      // Find a default product
-      let defaultProduct = await prisma.products.findFirst()
-      if (!defaultProduct) {
-        defaultProduct = await prisma.products.create({
-          data: {
-            name: "Sanitary Pads Pack",
-            unit: "pack",
-          },
-        })
-      }
-
-      campaignProduct = await prisma.campaign_products.create({
-        data: {
-          campaign_id: participant.campaign_id,
-          product_id: defaultProduct.id,
-        },
+  try {
+    const error = await prisma.$transaction(async (tx) => {
+      // Row lock: a second click (or a cancellation) waits here, then sees the result.
+      await tx.$queryRaw`SELECT id FROM participants WHERE id = ${participantId}::uuid FOR UPDATE`
+      const participant = await tx.participants.findUnique({
+        where: { id: participantId },
+        include: { campaigns: true, qr_codes: true, allocations: { include: { distributions: true } } },
       })
-    }
+      if (!participant) return "Participant not found."
+      const blocker = handoverBlocker(participant)
+      if (blocker) return blocker
 
-    allocation = await prisma.allocations.create({
-      data: {
-        participant_id: participant.id,
-        campaign_id: participant.campaign_id,
-        campaign_product_id: campaignProduct.id,
-        quantity: quantityToDistribute,
-        status: "CONFIRMED",
-        confirmed_at: new Date(),
-      },
+      await tx.distributions.createMany({
+        data: participant.allocations
+          .filter((a) => a.status === "CONFIRMED" && !a.distributions)
+          .map((a) => ({
+            allocation_id: a.id,
+            campaign_id: participant.campaign_id,
+            participant_id: participant.id,
+            quantity: a.quantity,
+            status: "COMPLETED" as const,
+          })),
+      })
+      // Stays ALLOCATED while a not-yet-approved allocation is still open.
+      if (!participant.allocations.some((a) => a.status === "PROPOSED"))
+        await tx.participants.update({ where: { id: participant.id }, data: { status: "SUPPORTED" } })
+      return null
     })
+    if (error) return { ok: false, error }
+  } catch (err) {
+    // distributions.allocation_id is unique: a duplicate handover can never be recorded.
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002")
+      return { ok: false, error: "This participant has already received their products." }
+    throw err
   }
-
-  // Create the distribution record
-  const distribution = await prisma.distributions.create({
-    data: {
-      allocation_id: allocation.id,
-      campaign_id: participant.campaign_id,
-      participant_id: participant.id,
-      quantity: quantityToDistribute,
-      status: "COMPLETED",
-      distributed_at: new Date(),
-    },
-  })
-
-  // Update participant status to SUPPORTED
-  await prisma.participants.update({
-    where: { id: participant.id },
-    data: {
-      status: "SUPPORTED",
-    },
-  })
 
   revalidatePath("/dashboard/Verification")
   revalidatePath("/dashboard/distributions")
   revalidatePath("/dashboard")
 
-  return {
-    success: true,
-    distribution,
-  }
+  return { ok: true }
 }

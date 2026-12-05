@@ -3,88 +3,40 @@ import { prisma } from "@/lib/prisma"
 export async function syncCampaignStatuses() {
   const now = new Date()
 
-  /*
-   * 1. Find currently active campaigns
-   *    whose registration period has ended.
-   */
-  const expiredCampaigns = await prisma.campaigns.findMany({
-    where: {
-      status: "ACTIVE",
-      registration_end: {
-        lt: now,
-      },
-    },
+  // Registration is over: stop accepting students. Only the admin
+  // "Complete" action marks a campaign COMPLETED.
+  await prisma.campaigns.updateMany({
+    where: { status: "ACTIVE", registration_end: { lt: now } },
+    data: { status: "REGISTRATION_CLOSED", updated_at: now },
   })
 
-  /*
-   * 2. Complete expired campaigns.
-   */
-  for (const campaign of expiredCampaigns) {
-    await prisma.campaigns.update({
-      where: {
-        id: campaign.id,
-      },
-      data: {
-        status: "COMPLETED",
-        updated_at: new Date(),
-      },
-    })
-  }
-
-  /*
-   * 3. Check whether an active campaign
-   *    already exists.
-   */
   const activeCampaign = await prisma.campaigns.findFirst({
-    where: {
-      status: "ACTIVE",
-    },
+    where: { status: "ACTIVE" },
   })
 
   if (activeCampaign) {
     return activeCampaign
   }
 
-  /*
-   * 4. Find the next scheduled campaign.
-   */
+  // Only scheduled (UPCOMING) campaigns open by themselves, and only
+  // when their assessment is active and has questions. Drafts never do.
   const nextCampaign = await prisma.campaigns.findFirst({
     where: {
-      status: {
-        in: ["UPCOMING", "DRAFT"],
-      },
-      registration_start: {
-        lte: now,
-      },
-      registration_end: {
-        gte: now,
-      },
+      status: "UPCOMING",
+      registration_start: { lte: now },
+      registration_end: { gte: now },
+      assessments: { is_active: true, questions: { some: {} } },
     },
-    orderBy: {
-      registration_start: "asc",
-    },
+    orderBy: { registration_start: "asc" },
   })
 
-  /*
-   * 5. Activate it.
-   */
-  if (nextCampaign) {
-    const activated = await prisma.campaigns.update({
-      where: {
-        id: nextCampaign.id,
-      },
-      data: {
-        status: "ACTIVE",
-        updated_at: new Date(),
-      },
-    })
-
-    return activated
-  }
-
-  return null
+  return nextCampaign
+    ? prisma.campaigns.update({
+        where: { id: nextCampaign.id },
+        data: { status: "ACTIVE", updated_at: now },
+      })
+    : null
 }
-
 
 /*
  * Get the active campaign together with

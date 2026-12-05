@@ -4,7 +4,7 @@ import AssessmentForm from "./AssessmentForm"
 
 export default function NewAssessmentPage() {
   return (
-    <div className="p-4 sm:p-8">
+    <div>
       <div className="mx-auto w-full max-w-3xl">
         <Link
           href="/dashboard/assessments"

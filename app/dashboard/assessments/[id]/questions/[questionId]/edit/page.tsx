@@ -1,4 +1,4 @@
-import Link from "next/link"
+import PageHeader from "@/app/dashboard/PageHeader"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import EditQuestionForm from "./EditQuestionForm"
@@ -44,26 +44,13 @@ export default async function EditQuestionPage({
   }
 
   return (
-    <main className="p-8">
-      <div className="mx-auto max-w-3xl">
-        <div className="mb-6">
-          <Link
-            href={`/dashboard/assessments/${id}`}
-            className="text-sm font-medium text-gray-600 hover:text-gray-900"
-          >
-            ← Back to Assessment
-          </Link>
-        </div>
-
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Edit Question
-          </h1>
-
-          <p className="mt-2 text-sm text-gray-600">
-            Update the question text, Amharic translation, question type, or required status.
-          </p>
-        </div>
+    <div>
+      <div className="max-w-2xl">
+        <PageHeader
+          title="Edit Question"
+          description="Update the question text, Amharic translation, question type, or required status."
+          back={{ href: `/dashboard/assessments/${id}`, label: "Assessment" }}
+        />
 
         <EditQuestionForm
           assessmentId={id}
@@ -108,6 +95,6 @@ export default async function EditQuestionPage({
           />
         </div>
       </div>
-    </main>
+    </div>
   )
 }

@@ -1,19 +1,16 @@
 import Link from "next/link"
+import PageHeader from "@/app/dashboard/PageHeader"
 import { prisma } from "@/lib/prisma"
+import StatusBadge from "@/app/dashboard/StatusBadge"
+import { formatDate, plural } from "@/lib/format"
 
-function formatDate(value: Date) {
-  return value.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  })
-}
-
-function monthsBetween(start: Date, end: Date) {
+function periodBetween(start: Date, end: Date) {
   const months =
     (end.getFullYear() - start.getFullYear()) * 12 +
-    (end.getMonth() - start.getMonth())
-  return Math.max(months, 1)
+    (end.getMonth() - start.getMonth()) -
+    (end.getDate() < start.getDate() ? 1 : 0)
+  if (months >= 1) return plural(months, "month")
+  return plural(Math.max(Math.round((+end - +start) / 86_400_000), 1), "day")
 }
 
 function greeting() {
@@ -77,7 +74,7 @@ function StatCard({
 export default async function DashboardPage() {
   const [
     studentsCount,
-    eligibleCount,
+    eligibleStudents,
     partnersCount,
     contributionsTotal,
     distributionsTotal,
@@ -86,11 +83,16 @@ export default async function DashboardPage() {
     campaigns,
   ] = await Promise.all([
     prisma.students.count(),
-    prisma.assessment_attempts.count({
+    // Students, not attempts: a student can be eligible in several campaigns.
+    prisma.assessment_attempts.findMany({
       where: { result: "ELIGIBLE" },
+      distinct: ["student_id"],
+      select: { student_id: true },
     }),
     prisma.partners.count(),
+    // Delivered only, as on the Inventory page; pledges aren't stock yet.
     prisma.partner_contributions.aggregate({
+      where: { delivery_status: "DELIVERED" },
       _sum: { quantity: true },
     }),
     prisma.distributions.aggregate({
@@ -103,12 +105,14 @@ export default async function DashboardPage() {
     prisma.campaigns.findMany({
       include: {
         _count: { select: { participants: true } },
+        campaign_products: { select: { assigned_quantity: true } },
       },
       orderBy: { created_at: "desc" },
       take: 4,
     }),
   ])
 
+  const eligibleCount = eligibleStudents.length
   const secured = contributionsTotal._sum.quantity ?? 0
   const distributed = distributionsTotal._sum.quantity ?? 0
   const remaining = Math.max(secured - distributed, 0)
@@ -135,6 +139,14 @@ export default async function DashboardPage() {
 
   const activeCampaign =
     campaigns.find((c) => c.status === "ACTIVE") ?? campaigns[0] ?? null
+  const campaignSecured =
+    activeCampaign?.campaign_products.reduce(
+      (sum, p) => sum + p.assigned_quantity,
+      0
+    ) ?? 0
+  const campaignDistributed = activeCampaign
+    ? distributedByCampaign.get(activeCampaign.id) ?? 0
+    : 0
 
   // Donut geometry
   const radius = 70
@@ -142,16 +154,14 @@ export default async function DashboardPage() {
   const distributedArc = (distributedShare / 100) * circumference
 
   return (
-    <div className="p-8">
-      <h1 className="text-3xl font-bold text-slate-900">
-        {greeting()}, Admin
-      </h1>
-      <p className="mt-1 text-slate-500">
-        Here&apos;s what&apos;s happening with HerWhispers.
-      </p>
+    <div>
+      <PageHeader
+        title={`${greeting()}, Admin`}
+        description="Here's what's happening with HerWhispers."
+      />
 
       {/* Stat cards */}
-      <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <StatCard
           tint="bg-violet-50"
           chip="bg-violet-200/70 text-violet-600"
@@ -188,24 +198,13 @@ export default async function DashboardPage() {
 
       {/* Campaign row */}
       <div className="mt-4 grid gap-4 xl:grid-cols-5">
-        <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm xl:col-span-3">
+        <div className="card p-6 xl:col-span-3">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold text-slate-900">
               Current Campaign
             </h2>
             {activeCampaign && (
-              <span
-                className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                  activeCampaign.status === "ACTIVE"
-                    ? "bg-emerald-100 text-emerald-700"
-                    : "bg-violet-100 text-violet-700"
-                }`}
-              >
-                {activeCampaign.status === "ACTIVE"
-                  ? "Active"
-                  : activeCampaign.status.charAt(0) +
-                    activeCampaign.status.slice(1).toLowerCase()}
-              </span>
+              <StatusBadge status={activeCampaign.status} />
             )}
           </div>
 
@@ -225,7 +224,7 @@ export default async function DashboardPage() {
 
               <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
                 <div className="border-l border-slate-100 pl-4 first:border-l-0 first:pl-0">
-                  <p className="text-sm text-slate-500">Eligible Students</p>
+                  <p className="text-sm text-slate-500">Participants</p>
                   <p className="mt-1 text-xl font-bold text-slate-900">
                     {activeCampaign._count.participants.toLocaleString()}
                   </p>
@@ -233,32 +232,31 @@ export default async function DashboardPage() {
                 <div className="border-l border-slate-100 pl-4">
                   <p className="text-sm text-slate-500">Products Secured</p>
                   <p className="mt-1 text-xl font-bold text-slate-900">
-                    {secured.toLocaleString()}{" "}
+                    {campaignSecured.toLocaleString()}{" "}
                     <span className="text-sm font-medium">packs</span>
                   </p>
                 </div>
                 <div className="border-l border-slate-100 pl-4">
                   <p className="text-sm text-slate-500">Distributed</p>
                   <p className="mt-1 text-xl font-bold text-slate-900">
-                    {distributed.toLocaleString()}{" "}
+                    {campaignDistributed.toLocaleString()}{" "}
                     <span className="text-sm font-medium">packs</span>
                   </p>
                 </div>
                 <div className="border-l border-slate-100 pl-4">
                   <p className="text-sm text-slate-500">Coverage Period</p>
                   <p className="mt-1 text-xl font-bold text-slate-900">
-                    {monthsBetween(
+                    {periodBetween(
                       activeCampaign.registration_start,
                       activeCampaign.registration_end
-                    )}{" "}
-                    <span className="text-sm font-medium">months</span>
+                    )}
                   </p>
                 </div>
               </div>
 
               <Link
-                href="/dashboard/campaigns"
-                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-violet-500 px-5 py-3 text-sm font-semibold text-white hover:bg-violet-600"
+                href={`/dashboard/campaigns/${activeCampaign.id}/participants`}
+                className="btn btn-primary mt-6"
               >
                 View Campaign Details
                 <span aria-hidden="true">›</span>
@@ -274,7 +272,7 @@ export default async function DashboardPage() {
               </p>
               <Link
                 href="/dashboard/campaigns/new"
-                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-violet-500 px-5 py-3 text-sm font-semibold text-white hover:bg-violet-600"
+                className="btn btn-primary mt-4"
               >
                 Create Campaign
                 <span aria-hidden="true">›</span>
@@ -284,7 +282,7 @@ export default async function DashboardPage() {
         </div>
 
         {/* Donut */}
-        <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm xl:col-span-2">
+        <div className="card p-6 xl:col-span-2">
           <h2 className="text-lg font-bold text-slate-900">
             Secured vs. Distributed
           </h2>
@@ -358,7 +356,7 @@ export default async function DashboardPage() {
 
       {/* Bottom row */}
       <div className="mt-4 grid gap-4 xl:grid-cols-3">
-        <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm xl:col-span-2">
+        <div className="card p-6 xl:col-span-2">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold text-slate-900">
               Recent Campaigns
@@ -377,55 +375,43 @@ export default async function DashboardPage() {
             </p>
           ) : (
             <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[560px] text-sm">
+              <table className="w-full min-w-[480px] text-sm">
                 <thead>
                   <tr className="rounded-xl bg-slate-50 text-left text-slate-500">
-                    <th className="px-4 py-3 font-medium">Campaign</th>
-                    <th className="px-4 py-3 font-medium">Period</th>
-                    <th className="px-4 py-3 font-medium">
-                      Eligible Students
+                    <th className="px-4 py-3.5">Campaign</th>
+                    <th className="px-4 py-3.5">
+                      Participants
                     </th>
-                    <th className="px-4 py-3 font-medium">
-                      Products Distributed
-                    </th>
-                    <th className="px-4 py-3 font-medium">Status</th>
+                    <th className="px-4 py-3.5">Distributed</th>
+                    <th className="px-4 py-3.5">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50">
                   {campaigns.map((campaign) => (
-                    <tr key={campaign.id}>
-                      <td className="px-4 py-4 font-medium text-slate-900">
-                        {campaign.name}
+                    <tr key={campaign.id} className="relative hover:bg-violet-50/40">
+                      <td data-label="Campaign" className="px-4 py-4 font-medium text-slate-900">
+                        <Link
+                          href={`/dashboard/campaigns/${campaign.id}/participants`}
+                          title={campaign.name}
+                          className="block max-w-[13rem] truncate after:absolute after:inset-0 hover:text-violet-700 hover:underline"
+                        >
+                          {campaign.name}
+                        </Link>
+                        <span className="mt-0.5 block whitespace-nowrap text-xs font-normal text-slate-500">
+                          {formatDate(campaign.registration_start)} – {formatDate(campaign.registration_end)}
+                        </span>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-4 text-slate-500">
-                        {formatDate(campaign.registration_start)}
-                        {" – "}
-                        {formatDate(campaign.registration_end)}
-                      </td>
-                      <td className="px-4 py-4 text-slate-700">
+                      <td data-label="Participants" className="px-4 py-4 text-slate-700">
                         {campaign._count.participants.toLocaleString()}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-4 text-slate-700">
+                      <td data-label="Distributed" className="whitespace-nowrap px-4 py-4 text-slate-700">
                         {(
                           distributedByCampaign.get(campaign.id) ?? 0
                         ).toLocaleString()}{" "}
                         packs
                       </td>
-                      <td className="px-4 py-4">
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                            campaign.status === "ACTIVE"
-                              ? "bg-emerald-100 text-emerald-700"
-                              : campaign.status === "COMPLETED"
-                                ? "bg-violet-100 text-violet-700"
-                                : "bg-slate-100 text-slate-600"
-                          }`}
-                        >
-                          {campaign.status === "ACTIVE"
-                            ? "Active"
-                            : campaign.status.charAt(0) +
-                              campaign.status.slice(1).toLowerCase()}
-                        </span>
+                      <td data-label="Status" className="px-4 py-4">
+                        <StatusBadge status={campaign.status} />
                       </td>
                     </tr>
                   ))}
@@ -435,7 +421,7 @@ export default async function DashboardPage() {
           )}
         </div>
 
-        <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+        <div className="card p-6">
           <h2 className="text-lg font-bold text-slate-900">
             Quick Actions
           </h2>

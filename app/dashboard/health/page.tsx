@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma"
+import StatusBadge from "@/app/dashboard/StatusBadge"
+import { formatDate } from "@/lib/format"
 import PageHeader from "@/app/dashboard/PageHeader"
 import {
   assignHealthQuestion,
@@ -6,14 +8,10 @@ import {
   setStoryStatus,
   toggleDoctor,
 } from "@/app/actions/health"
+import SubmitButton from "@/app/dashboard/SubmitButton"
+import ActionForm from "@/app/dashboard/ActionForm"
 
 export const dynamic = "force-dynamic"
-
-const dateFormat: Intl.DateTimeFormatOptions = {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-}
 
 export default async function HealthPage() {
   const [questions, doctors, categories, stories] = await Promise.all([
@@ -40,34 +38,34 @@ export default async function HealthPage() {
   const activeDoctors = doctors.filter((doctor) => doctor.is_active)
 
   return (
-    <div className="p-8">
+    <div>
       <PageHeader
         title="Health"
         description="Assign doctors to health questions and review anonymous stories"
       />
 
       {/* Questions */}
-      <h2 className="mb-3 text-lg font-semibold text-gray-900">
+      <h2 className="mb-3 text-lg font-semibold text-slate-900">
         Questions ({questions.length})
       </h2>
 
-      <div className="overflow-x-auto rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+      <div className="card overflow-x-auto">
         <table className="w-full">
-          <thead className="border-b border-slate-100 bg-slate-50/80">
+          <thead>
             <tr>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Question
               </th>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Category
               </th>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Status
               </th>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Doctor
               </th>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Date
               </th>
             </tr>
@@ -76,30 +74,34 @@ export default async function HealthPage() {
           <tbody className="divide-y divide-slate-100">
             {questions.map((question) => (
               <tr key={question.id} className="align-top hover:bg-violet-50/40">
-                <td className="max-w-md whitespace-pre-wrap px-6 py-4 text-sm text-gray-900">
+                <td data-label="Question" className="max-w-md whitespace-pre-wrap px-6 py-4 text-sm text-slate-900">
                   {question.question_text}
                 </td>
 
-                <td className="px-6 py-4 text-sm text-gray-600">
+                <td data-label="Category" className="px-6 py-4 text-sm text-slate-600">
                   {question.health_categories.name}
                 </td>
 
-                <td className="px-6 py-4 text-sm">
-                  <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 ring-1 ring-inset ring-slate-500/20">
-                    {question.status}
-                  </span>
+                <td data-label="Status" className="px-6 py-4 text-sm">
+                  <StatusBadge status={question.status} />
                 </td>
 
-                <td className="px-6 py-4 text-sm">
-                  {question.status === "ANSWERED" ? (
-                    <span className="text-gray-600">
+                <td data-label="Doctor" className="px-6 py-4 text-sm">
+                  {question.status === "ANSWERED" ||
+                  question.status === "CLOSED" ? (
+                    <span className="text-slate-600">
                       {question.doctors?.full_name ?? "—"}
                     </span>
                   ) : (
-                    <form
+                    <ActionForm
                       action={assignHealthQuestion}
-                      className="flex items-center gap-2"
+                      className="flex flex-wrap items-center gap-2"
                     >
+                      {question.doctors && (
+                        <span className="basis-full text-slate-600">
+                          Assigned to {question.doctors.full_name}
+                        </span>
+                      )}
                       <input
                         type="hidden"
                         name="question_id"
@@ -108,9 +110,10 @@ export default async function HealthPage() {
 
                       <select
                         name="doctor_id"
+                        aria-label="Assign doctor"
                         required
                         defaultValue={question.assigned_doctor_id ?? ""}
-                        className="rounded-lg border px-2 py-1.5 text-sm"
+                        className="py-1.5 pl-3"
                       >
                         <option value="" disabled>
                           Select doctor
@@ -125,21 +128,15 @@ export default async function HealthPage() {
                         ))}
                       </select>
 
-                      <button
-                        type="submit"
-                        className="rounded-xl bg-violet-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700"
-                      >
+                      <SubmitButton className="btn btn-primary btn-sm">
                         {question.assigned_doctor_id ? "Reassign" : "Assign"}
-                      </button>
-                    </form>
+                      </SubmitButton>
+                    </ActionForm>
                   )}
                 </td>
 
-                <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
-                  {new Date(question.created_at).toLocaleDateString(
-                    "en-GB",
-                    dateFormat
-                  )}
+                <td data-label="Date" className="whitespace-nowrap px-6 py-4 text-sm text-slate-500">
+                  {formatDate(question.created_at)}
                 </td>
               </tr>
             ))}
@@ -148,7 +145,7 @@ export default async function HealthPage() {
               <tr>
                 <td
                   colSpan={5}
-                  className="px-6 py-10 text-center text-sm text-gray-500"
+                  className="px-6 py-10 text-center text-sm text-slate-500"
                 >
                   No questions yet.
                 </td>
@@ -159,39 +156,39 @@ export default async function HealthPage() {
       </div>
 
       {/* Doctors */}
-      <h2 className="mb-3 mt-10 text-lg font-semibold text-gray-900">
+      <h2 className="mb-3 mt-10 text-lg font-semibold text-slate-900">
         Doctors ({doctors.length})
       </h2>
 
-      <form
+      <ActionForm
         action={createDoctor}
-        className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border bg-white p-4 shadow-sm"
+        className="card mb-4 flex flex-wrap items-end gap-3 p-4"
       >
         <label className="text-sm">
-          <span className="mb-1 block text-gray-600">Name</span>
+          <span className="mb-1 block text-slate-600">Name</span>
           <input
             name="full_name"
             required
-            className="rounded-lg border px-3 py-2 text-sm"
+            className="px-3 py-2"
           />
         </label>
 
         <label className="text-sm">
-          <span className="mb-1 block text-gray-600">Telegram ID</span>
+          <span className="mb-1 block text-slate-600">Telegram ID</span>
           <input
             name="telegram_id"
             inputMode="numeric"
             placeholder="e.g. 123456789"
-            className="rounded-lg border px-3 py-2 text-sm"
+            className="px-3 py-2"
           />
         </label>
 
         <label className="text-sm">
-          <span className="mb-1 block text-gray-600">Specialty</span>
+          <span className="mb-1 block text-slate-600">Specialty</span>
           <select
             name="category_id"
             defaultValue=""
-            className="rounded-lg border px-3 py-2 text-sm"
+            className="py-2 pl-3"
           >
             <option value="">Any</option>
             {categories.map((category) => (
@@ -202,37 +199,32 @@ export default async function HealthPage() {
           </select>
         </label>
 
-        <button
-          type="submit"
-          className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700"
-        >
-          + Add doctor
-        </button>
-      </form>
+        <SubmitButton>+ Add doctor</SubmitButton>
+      </ActionForm>
 
-      <p className="mb-3 text-xs text-gray-500">
+      <p className="mb-3 text-xs text-slate-500">
         A doctor can only receive questions in Telegram if their Telegram ID is
         set. They can find it by messaging @userinfobot, and must have started
         the bot first.
       </p>
 
-      <div className="overflow-x-auto rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+      <div className="card overflow-x-auto">
         <table className="w-full">
-          <thead className="border-b border-slate-100 bg-slate-50/80">
+          <thead>
             <tr>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Name
               </th>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Specialty
               </th>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Telegram ID
               </th>
-              <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5">
                 Status
               </th>
-              <th className="px-6 py-3.5 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-6 py-3.5 text-right">
                 Actions
               </th>
             </tr>
@@ -241,38 +233,34 @@ export default async function HealthPage() {
           <tbody className="divide-y divide-slate-100">
             {doctors.map((doctor) => (
               <tr key={doctor.id} className="hover:bg-violet-50/40">
-                <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                <td data-label="Name" className="px-6 py-4 text-sm font-medium text-slate-900">
                   {doctor.full_name}
                 </td>
-                <td className="px-6 py-4 text-sm text-gray-600">
+                <td data-label="Specialty" className="px-6 py-4 text-sm text-slate-600">
                   {doctor.health_categories?.name ?? "Any"}
                 </td>
-                <td className="px-6 py-4 text-sm text-gray-600">
+                <td data-label="Telegram ID" className="px-6 py-4 text-sm text-slate-600">
                   {doctor.telegram_id?.toString() ?? (
-                    <span className="text-gray-400">Not set</span>
+                    <span className="text-slate-400">Not set</span>
                   )}
                 </td>
-                <td className="px-6 py-4 text-sm">
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-medium ${
-                      doctor.is_active
-                        ? "bg-green-100 text-green-700"
-                        : "bg-gray-100 text-gray-600"
-                    }`}
-                  >
-                    {doctor.is_active ? "ACTIVE" : "INACTIVE"}
-                  </span>
+                <td data-label="Status" className="px-6 py-4 text-sm">
+                  <StatusBadge status={doctor.is_active ? "Active" : "Inactive"} />
                 </td>
-                <td className="px-6 py-4 text-right text-sm">
-                  <form action={toggleDoctor}>
+                <td data-label="Actions" className="px-6 py-4 text-right text-sm">
+                  <ActionForm action={toggleDoctor}>
                     <input type="hidden" name="id" value={doctor.id} />
-                    <button
-                      type="submit"
-                      className="font-medium text-black hover:underline"
+                    <SubmitButton
+                      className="font-medium text-slate-900 hover:underline"
+                      confirm={
+                        doctor.is_active
+                          ? `Deactivate ${doctor.full_name}? They will stop receiving new questions.`
+                          : undefined
+                      }
                     >
                       {doctor.is_active ? "Deactivate" : "Activate"}
-                    </button>
-                  </form>
+                    </SubmitButton>
+                  </ActionForm>
                 </td>
               </tr>
             ))}
@@ -281,7 +269,7 @@ export default async function HealthPage() {
               <tr>
                 <td
                   colSpan={5}
-                  className="px-6 py-10 text-center text-sm text-gray-500"
+                  className="px-6 py-10 text-center text-sm text-slate-500"
                 >
                   No doctors yet.
                 </td>
@@ -292,7 +280,7 @@ export default async function HealthPage() {
       </div>
 
       {/* Stories */}
-      <h2 className="mb-3 mt-10 text-lg font-semibold text-gray-900">
+      <h2 className="mb-3 mt-10 text-lg font-semibold text-slate-900">
         Anonymous stories ({stories.length})
       </h2>
 
@@ -300,60 +288,54 @@ export default async function HealthPage() {
         {stories.map((story) => (
           <div
             key={story.id}
-            className="flex flex-col justify-between rounded-xl border bg-white p-5 shadow-sm"
+            className="card flex flex-col justify-between p-5"
           >
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-violet-700">
                   {story.health_categories.name}
                 </span>
-                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 ring-1 ring-inset ring-slate-500/20">
-                  {story.status}
-                </span>
+                <StatusBadge status={story.status} />
               </div>
 
-              <p className="mt-3 whitespace-pre-wrap text-sm text-gray-900">
+              <p className="mt-3 whitespace-pre-wrap text-sm text-slate-900">
                 {story.story_text}
               </p>
             </div>
 
             <div className="mt-4 flex items-center justify-between border-t pt-3">
-              <span className="text-xs text-gray-500">
-                {new Date(story.created_at).toLocaleDateString(
-                  "en-GB",
-                  dateFormat
-                )}
+              <span className="text-xs text-slate-500">
+                {formatDate(story.created_at)}
               </span>
 
               <div className="flex gap-3 text-sm">
-                <form action={setStoryStatus}>
-                  <input type="hidden" name="id" value={story.id} />
-                  <input type="hidden" name="status" value="APPROVED" />
-                  <button
-                    type="submit"
-                    className="font-medium text-green-700 hover:underline"
-                  >
-                    Approve
-                  </button>
-                </form>
+                {story.status !== "APPROVED" && (
+                  <ActionForm action={setStoryStatus}>
+                    <input type="hidden" name="id" value={story.id} />
+                    <input type="hidden" name="status" value="APPROVED" />
+                    <SubmitButton className="font-medium text-green-700 hover:underline">Approve</SubmitButton>
+                  </ActionForm>
+                )}
 
-                <form action={setStoryStatus}>
-                  <input type="hidden" name="id" value={story.id} />
-                  <input type="hidden" name="status" value="REJECTED" />
-                  <button
-                    type="submit"
-                    className="font-medium text-red-600 hover:underline"
-                  >
-                    Reject
-                  </button>
-                </form>
+                {story.status !== "REJECTED" && (
+                  <ActionForm action={setStoryStatus}>
+                    <input type="hidden" name="id" value={story.id} />
+                    <input type="hidden" name="status" value="REJECTED" />
+                    <SubmitButton
+                      className="font-medium text-red-600 hover:underline"
+                      confirm="Reject this story? It won't be shown to anyone."
+                    >
+                      Reject
+                    </SubmitButton>
+                  </ActionForm>
+                )}
               </div>
             </div>
           </div>
         ))}
 
         {stories.length === 0 && (
-          <div className="col-span-full rounded-xl border bg-white p-10 text-center text-sm text-gray-500">
+          <div className="col-span-full rounded-xl border bg-white p-10 text-center text-sm text-slate-500">
             No stories yet.
           </div>
         )}
